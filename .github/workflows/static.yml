@@ -34,11 +34,18 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
-        env:
-          # The challenge ships; the last longer does not yet. Both are
-          # build-time, so this file is the only place that decides what is
-          # on the live site.
-          VITE_PUBLISH_CHALLENGE: 'true'
+        # Every publish flag is read at build time, so this file is the only
+        # place that decides what is on the live site. A page whose variable
+        # is not set here is left out of the build entirely: its HTML never
+        # reaches dist, so there is no URL to open and none of its code or
+        # its results are in any bundle that does ship.
+        #
+        # The MTT Challenge is held back until enough people have signed up.
+        # With the variable gone the front door greys its card out and says
+        # "Coming soon" by itself. To open it again, uncomment these two
+        # lines and push.
+        # env:
+        #   VITE_PUBLISH_CHALLENGE: 'true'
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
