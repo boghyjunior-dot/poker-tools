@@ -9,7 +9,7 @@ import {
   type EquityPlayer,
   type EquityResult,
 } from '../../lib/equity'
-import { countRangeCombosFromStates, type RangeCellStates } from '../../lib/equityRange'
+import { countRangeCombosFromStates, holeCardsToCombo, type RangeCellStates } from '../../lib/equityRange'
 import {
   bountyAmountToChips,
   buildBountyBreakdown,
@@ -17,7 +17,9 @@ import {
 } from '../../lib/equityBounty'
 import { cellKey, type BoardCard, type RankIndex } from '../../types/poker'
 import { handEquities, type HandEquityGrid } from '../../lib/callingRange'
+import { heroVsCells, type VillainCellGrid } from '../../lib/requiredRange'
 import { CallingRangeSection } from './CallingRangeSection'
+import { RequiredRangeSection } from './RequiredRangeSection'
 import { TableSpotPanel } from './TableSpotPanel'
 import { DrillPanel } from './DrillPanel'
 import { useT } from '../../lib/i18n'
@@ -109,6 +111,7 @@ export function EquityPage() {
   const [running, setRunning] = useState(false)
   const [result, setResult] = useState<EquityResult | null>(null)
   const [grid, setGrid] = useState<HandEquityGrid | null>(null)
+  const [villainGrid, setVillainGrid] = useState<VillainCellGrid | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const currentVillain = villains[activeVillain]
@@ -215,9 +218,20 @@ export function EquityPage() {
         // multiway the price is not a single opponent's to set.
         const lone = villains.length === 1 && villains[0].mode === 'range' ? villains[0] : null
         setGrid(lone ? handEquities(lone.range) : null)
+
+        // The inverse grid wants the opposite thing: hero down to two cards,
+        // because it is hero's hand that is held still while villain's range
+        // is the unknown being varied. Villain's own range is not read at
+        // all here — the question is what range would have to be there.
+        const heroPair =
+          heroMode === 'hand' && heroHand[0] && heroHand[1]
+            ? holeCardsToCombo([heroHand[0], heroHand[1]])
+            : null
+        setVillainGrid(heroPair && villains.length === 1 ? heroVsCells(heroPair) : null)
       } catch (err) {
         setResult(null)
         setGrid(null)
+        setVillainGrid(null)
         setError(err instanceof Error ? err.message : 'Calculation failed')
       } finally {
         setRunning(false)
@@ -519,6 +533,13 @@ export function EquityPage() {
             {grid && result.callEv?.requiredEquityPct !== undefined && (
               <CallingRangeSection
                 grid={grid}
+                thresholdPct={result.callEv.requiredEquityPct}
+                noBountyThresholdPct={result.callEv.requiredEquityNoBountyPct}
+              />
+            )}
+            {villainGrid && result.callEv?.requiredEquityPct !== undefined && (
+              <RequiredRangeSection
+                grid={villainGrid}
                 thresholdPct={result.callEv.requiredEquityPct}
                 noBountyThresholdPct={result.callEv.requiredEquityNoBountyPct}
               />

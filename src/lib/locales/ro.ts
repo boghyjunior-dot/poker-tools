@@ -1513,6 +1513,9 @@ export const ro: Dictionary = {
     "Tu — {position}",
   "This seat is mine":
     "Locul ăsta e al meu",
+  // The range dialog that opens when a seat is given an action on the felt.
+  "What are they doing it with? Pick a preset or paint the grid.":
+    "Cu ce fac asta? Alege un preset sau pictează grila.",
   "To call":
     "De call",
   "on pot odds alone":
@@ -1567,6 +1570,41 @@ export const ro: Dictionary = {
     "Prea aproape ca să le separi la acest eșantion",
   "Equity per hand from {n} simulated hands, so the edge of the range is fuzzy: {marginal} combos sit close enough to break-even that this sample cannot call it either way. Assumes the pot is settled all-in on this street.":
     "Equity pe mână din {n} mâini simulate, deci marginea range-ului e neclară: {marginal} combos sunt destul de aproape de break-even cât acest eșantion nu le poate decide în niciun fel. Presupune că potul se rezolvă all-in pe strada asta.",
+
+  // ------------------------------------------- the ranges you can call --
+  "Ranges you can call against":
+    "Range-urile împotriva cărora poți da call",
+  "Your hand needs {pct}% to break even here":
+    "Mâna ta are nevoie de {pct}% ca să iasă pe zero aici",
+  "Strongest range you beat":
+    "Cel mai puternic range pe care îl bați",
+  "Or any opener at least":
+    "Sau orice deschidere de cel puțin",
+  "Every top-X% range this wide or wider is a call":
+    "Orice range top-X% atât de larg sau mai larg e call",
+  "You hold {equity}% against it, and need {need}%":
+    "Ai {equity}% împotriva lui și îți trebuie {need}%",
+  "Strongest you do not":
+    "Cel mai puternic pe care nu îl bați",
+  // The count goes after the preposition, not in front of a noun: Romanian
+  // wants "de" from twenty up, and "{short} puncte" would be wrong as often
+  // as it was right.
+  "{equity}% there, {short} short":
+    "{equity}% acolo, sub prag cu {short}",
+  "Without the bounty":
+    "Fără bounty",
+  "No range is enough":
+    "Niciun range nu ajunge",
+  "The bounty drops what you need from {without}% to {with}%":
+    "Bounty-ul scade ce îți trebuie de la {without}% la {with}%",
+  "No range here is loose enough.":
+    "Niciun range de aici nu e destul de larg.",
+  "Even against any two cards you hold {equity}%, and this price wants {need}%. Nothing villain could be shoving makes the call pay.":
+    "Chiar și împotriva oricăror două cărți ai {equity}%, iar prețul ăsta cere {need}%. Nimic din ce ar putea da villain shove nu face call-ul profitabil.",
+  "Your equity against each of the 169 hands villain could hold, from {n} simulated boards; a range is the combo-weighted average of the hands in it, with your own two cards out of the deck. Assumes the pot is settled all-in on this street.":
+    "Equity-ul tău împotriva fiecăreia dintre cele 169 de mâini pe care le-ar putea avea villain, pe boarduri simulate: {n}. Un range e media ponderată pe combos a mâinilor din el, cu propriile tale două cărți scoase din pachet. Presupune că potul se rezolvă all-in pe strada asta.",
+  "95% confidence half-width":
+    "Semi-lățimea intervalului de încredere de 95%",
 
   // ------------------------------------------------------------- session --
   "Local only — this page is not on the published site. Build with {variable}=true to ship it.":

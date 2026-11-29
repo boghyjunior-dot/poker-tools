@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { EquityMatrix } from './EquityMatrix'
 import { HoleCardPicker } from './HoleCardPicker'
 import { PokerTable } from './PokerTable'
 import { CallingRangeSection } from './CallingRangeSection'
+import { RangeDialog } from './RangeDialog'
+import { RequiredRangeSection } from './RequiredRangeSection'
 import { EQUITY_PRESET_CATEGORIES, EQUITY_PRESET_RANGES, parsePredefinedRange } from '../../lib/predefinedRanges'
 import {
   ACCURACY_LEVELS,
@@ -14,7 +16,8 @@ import {
   type EquityResult,
 } from '../../lib/equity'
 import { handEquities, type HandEquityGrid } from '../../lib/callingRange'
-import { countRangeCombosFromStates, type RangeCellStates } from '../../lib/equityRange'
+import { heroVsCells, type VillainCellGrid } from '../../lib/requiredRange'
+import { countRangeCombosFromStates, holeCardsToCombo, type RangeCellStates } from '../../lib/equityRange'
 import { formatMoney } from '../../lib/formatNumber'
 import { useNumberField } from '../../lib/numberField'
 import { useT } from '../../lib/i18n'
@@ -193,8 +196,14 @@ export function TableSpotPanel({
   const [selected, setSelected] = useState(() => seatsForTable(8).length - 1)
   const [result, setResult] = useState<EquityResult | null>(null)
   /** The bar the last run was measured against, and the table it ran on. */
-  const [snapshot, setSnapshot] = useState<{ needed: number; key: string } | null>(null)
+  const [snapshot, setSnapshot] = useState<{
+    needed: number
+    /** The same bar without bounties, so the discount can be shown later. */
+    neededNoBounty: number
+    key: string
+  } | null>(null)
   const [grid, setGrid] = useState<HandEquityGrid | null>(null)
+  const [villainGrid, setVillainGrid] = useState<VillainCellGrid | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [running, setRunning] = useState(false)
 
@@ -295,12 +304,7 @@ export function TableSpotPanel({
    * does not: the seat you just named is still in front of you, and so is
    * the button that works the spot out.
    */
-  const presetRef = useRef<HTMLSelectElement | null>(null)
-  const [rangeJump, setRangeJump] = useState(0)
-  useEffect(() => {
-    if (rangeJump === 0) return
-    presetRef.current?.focus({ preventScroll: true })
-  }, [rangeJump])
+  const [rangeFor, setRangeFor] = useState<number | null>(null)
 
   /**
    * What a raise on this seat would be going to.
@@ -363,7 +367,7 @@ export function TableSpotPanel({
       setSelected(index)
       // Folding settles a seat rather than opening a question, so it is the one
       // shortcut that does not go looking for a range.
-      if (action !== 'fold') setRangeJump((count) => count + 1)
+      if (action !== 'fold') setRangeFor(index)
       return
     }
 
@@ -377,7 +381,6 @@ export function TableSpotPanel({
       ),
     )
     setSelected(index)
-    setRangeJump((count) => count + 1)
   }
 
   const setCellWeight = (row: RankIndex, col: RankIndex, weight: number) => {
@@ -395,7 +398,11 @@ export function TableSpotPanel({
     // against is taken with it. Reading today's required equity next to
     // yesterday's simulated equity is how you get a verdict neither number
     // supports, and the table goes on being edited after the run.
-    setSnapshot({ needed: spot.requiredEquityWithBountyPct, key: spotKey })
+    setSnapshot({
+      needed: spot.requiredEquityWithBountyPct,
+      neededNoBounty: spot.requiredEquityPct,
+      key: spotKey,
+    })
     setTimeout(() => {
       try {
         const hero = spot.hero
@@ -409,6 +416,7 @@ export function TableSpotPanel({
         // cards. So the run stops short rather than refusing.
         if (!hasHand) {
           setResult(null)
+          setVillainGrid(null)
           setGrid(
             spot.activeVillains.length === 1
               ? handEquities(spot.activeVillains[0].range, {
@@ -463,9 +471,21 @@ export function TableSpotPanel({
             ? handEquities(spot.activeVillains[0].range, { iterations: level.gridIterations })
             : null,
         )
+        // The mirror of that grid: hero held still, villain's range the
+        // unknown. It reads hero's two cards and never looks at the range
+        // they are facing — the question is what range would have to be
+        // there, so the one they painted is beside the point.
+        setVillainGrid(
+          spot.activeVillains.length === 1
+            ? heroVsCells(holeCardsToCombo([heroCards![0]!, heroCards![1]!]), {
+                iterations: level.gridIterations,
+              })
+            : null,
+        )
       } catch (err) {
         setResult(null)
         setGrid(null)
+        setVillainGrid(null)
         setError(err instanceof Error ? err.message : 'Calculation failed')
       } finally {
         setRunning(false)
@@ -673,7 +693,7 @@ export function TableSpotPanel({
               <span className="text-[10px] uppercase tracking-wider text-slate-500">
                 {t('{position} range', { position: seat.position })}
               </span>
-              {presetPicker(presetRef)}
+              {presetPicker()}
               <span className="text-[10px] text-slate-500">
                 {t('{n} combos', { n: countRangeCombosFromStates(seat.range) })}
               </span>
@@ -920,85 +940,29 @@ export function TableSpotPanel({
         )}
       </section>
 
-      <section className="rounded-lg border border-slate-800 bg-slate-900/60 p-4">
-        <h2 className="mb-3 text-sm font-semibold text-white">{t('The price')}</h2>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Stat label="Pot" value={amount(spot.finalPot)} hint={t('{n} dead', { n: amount(spot.deadChips) })} />
-          <Stat label="To call" value={amount(spot.heroCallAmount)} tone="text-amber-300" hint={spot.potOdds} />
-          <Stat
-            label="Equity you need"
-            value={`${spot.requiredEquityPct.toFixed(1)}%`}
-            hint={bounties ? t('on pot odds alone') : t('to break even on this call')}
-          />
-          {bounties && (
-            <Stat
-              label="With the bounty"
-              value={`${spot.requiredEquityWithBountyPct.toFixed(1)}%`}
-              tone={spot.capturableBountyChips > 0 ? 'text-emerald-400' : 'text-slate-500'}
-              hint={
-                spot.capturableBountyChips > 0
-                  ? t('{n} capturable', { n: amount(spot.capturableBountyChips) })
-                  : t('no bounty you can win')
-              }
-            />
-          )}
-        </div>
-
-        <div className="mt-3 rounded-md border border-slate-800 bg-slate-950/40 px-3 py-2">
-          <p className="mb-1 text-[10px] uppercase tracking-wider text-slate-500">
-            {t('How that is worked out')}
-          </p>
-
-          {/* The chips, not the cash: a head nobody can price — bounties
-              switched off, or no starting stack given — works out to nothing,
-              and "2.31 × (10,000 ÷ 0) = 0 chips" explains nothing. */}
-          {spot.capturableBountyChips > 0 && (
-            <>
-              <Work
-                label={t('Knockout pays')}
-                sum={`${spot.capturableBountyAmount} × (${formatMoney(startingStack)} ÷ ${buyIn})`}
-                result={`${formatMoney(spot.capturableBountyChips)} ${t('chips')}`}
-              />
-              <Work
-                label={t('Bounty in big blinds')}
-                sum={`${formatMoney(spot.capturableBountyChips)} ÷ ${formatMoney(blinds.bigBlind)}`}
-                result={`${spot.capturableBountyBB.toFixed(1)} BB`}
-                tone="text-emerald-400"
-              />
-            </>
-          )}
-
-          <Work
-            label={t('Equity you need')}
-            sum={`${formatMoney(spot.heroCallAmount)} ÷ ${formatMoney(spot.finalPot)}`}
-            result={`${spot.requiredEquityPct.toFixed(1)}%`}
-          />
-          {spot.capturableBountyChips > 0 && (
-            <Work
-              label={t('With the bounty')}
-              sum={`${formatMoney(spot.heroCallAmount)} ÷ (${formatMoney(spot.finalPot)} + ${formatMoney(spot.capturableBountyChips)})`}
-              result={`${spot.requiredEquityWithBountyPct.toFixed(1)}%`}
-              tone="text-emerald-400"
-            />
-          )}
-          <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">
-            {bounties
-              ? t(
-                  'A call breaks even when your share of the pot covers what you put in, so the bar is what you call divided by what the pot pays. A bounty is extra reward on exactly the branch where you win, so it joins the pot on the bottom of that fraction and pulls the bar down.',
-                )
-              : t(
-                  'A call breaks even when your share of the pot covers what you put in, so the bar is what you call divided by what the pot pays. Nothing but chips is at stake here, which is the whole of the price.',
-                )}
-          </p>
-        </div>
-      </section>
-
       {!result && grid && (
         <section className="rounded-lg border border-slate-800 bg-slate-900/60 p-4">
           <CallingRangeSection
             grid={grid}
             thresholdPct={spot.requiredEquityWithBountyPct}
             noBountyThresholdPct={spot.requiredEquityPct}
+          />
+        </section>
+      )}
+
+      {result && villainGrid && snapshot && (
+        <section className="rounded-lg border border-slate-800 bg-slate-900/60 p-4">
+          {/*
+            The bar comes off the snapshot, not off the table as it stands.
+            The grid was simulated against the price at the moment Run was
+            pressed, and the table goes on being edited afterwards — pairing
+            today's price with yesterday's equities is how you get a verdict
+            neither number supports.
+          */}
+          <RequiredRangeSection
+            grid={villainGrid}
+            thresholdPct={snapshot.needed}
+            noBountyThresholdPct={snapshot.neededNoBounty}
           />
         </section>
       )}
@@ -1113,6 +1077,103 @@ export function TableSpotPanel({
           )}
         </section>
       )}
+      {/*
+        Last, because it is working rather than news. The price falls out of
+        the table above it, and what you came for is the verdict and the
+        ranges — so the arithmetic behind the bar sits under them, where you
+        go when you want to check it rather than reading it on the way past.
+      */}
+      <section className="rounded-lg border border-slate-800 bg-slate-900/60 p-4">
+        <h2 className="mb-3 text-sm font-semibold text-white">{t('The price')}</h2>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <Stat label="Pot" value={amount(spot.finalPot)} hint={t('{n} dead', { n: amount(spot.deadChips) })} />
+          <Stat label="To call" value={amount(spot.heroCallAmount)} tone="text-amber-300" hint={spot.potOdds} />
+          <Stat
+            label="Equity you need"
+            value={`${spot.requiredEquityPct.toFixed(1)}%`}
+            hint={bounties ? t('on pot odds alone') : t('to break even on this call')}
+          />
+          {bounties && (
+            <Stat
+              label="With the bounty"
+              value={`${spot.requiredEquityWithBountyPct.toFixed(1)}%`}
+              tone={spot.capturableBountyChips > 0 ? 'text-emerald-400' : 'text-slate-500'}
+              hint={
+                spot.capturableBountyChips > 0
+                  ? t('{n} capturable', { n: amount(spot.capturableBountyChips) })
+                  : t('no bounty you can win')
+              }
+            />
+          )}
+        </div>
+
+        <div className="mt-3 rounded-md border border-slate-800 bg-slate-950/40 px-3 py-2">
+          <p className="mb-1 text-[10px] uppercase tracking-wider text-slate-500">
+            {t('How that is worked out')}
+          </p>
+
+          {/* The chips, not the cash: a head nobody can price — bounties
+              switched off, or no starting stack given — works out to nothing,
+              and "2.31 × (10,000 ÷ 0) = 0 chips" explains nothing. */}
+          {spot.capturableBountyChips > 0 && (
+            <>
+              <Work
+                label={t('Knockout pays')}
+                sum={`${spot.capturableBountyAmount} × (${formatMoney(startingStack)} ÷ ${buyIn})`}
+                result={`${formatMoney(spot.capturableBountyChips)} ${t('chips')}`}
+              />
+              <Work
+                label={t('Bounty in big blinds')}
+                sum={`${formatMoney(spot.capturableBountyChips)} ÷ ${formatMoney(blinds.bigBlind)}`}
+                result={`${spot.capturableBountyBB.toFixed(1)} BB`}
+                tone="text-emerald-400"
+              />
+            </>
+          )}
+
+          <Work
+            label={t('Equity you need')}
+            sum={`${formatMoney(spot.heroCallAmount)} ÷ ${formatMoney(spot.finalPot)}`}
+            result={`${spot.requiredEquityPct.toFixed(1)}%`}
+          />
+          {spot.capturableBountyChips > 0 && (
+            <Work
+              label={t('With the bounty')}
+              sum={`${formatMoney(spot.heroCallAmount)} ÷ (${formatMoney(spot.finalPot)} + ${formatMoney(spot.capturableBountyChips)})`}
+              result={`${spot.requiredEquityWithBountyPct.toFixed(1)}%`}
+              tone="text-emerald-400"
+            />
+          )}
+          <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">
+            {bounties
+              ? t(
+                  'A call breaks even when your share of the pot covers what you put in, so the bar is what you call divided by what the pot pays. A bounty is extra reward on exactly the branch where you win, so it joins the pot on the bottom of that fraction and pulls the bar down.',
+                )
+              : t(
+                  'A call breaks even when your share of the pot covers what you put in, so the bar is what you call divided by what the pot pays. Nothing but chips is at stake here, which is the whole of the price.',
+                )}
+          </p>
+        </div>
+      </section>
+
+      {/*
+        The range for a seat you just gave an action to. It edits the selected
+        seat rather than carrying an index of its own, which is safe because a
+        modal makes the rest of the page inert: nothing can move the selection
+        out from under it while it is open.
+      */}
+      <RangeDialog
+        seat={
+          rangeFor !== null && seats[rangeFor] && !seats[rangeFor].isHero
+            ? { position: seats[rangeFor].position, action: seats[rangeFor].action }
+            : null
+        }
+        range={seat.range}
+        presetPicker={presetPicker()}
+        onSetWeight={setCellWeight}
+        onClear={() => patch(selected, { range: {} })}
+        onClose={() => setRangeFor(null)}
+      />
     </div>
   )
 }
