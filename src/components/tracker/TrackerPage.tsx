@@ -9,6 +9,14 @@ import {
 import type { LoadSource } from '../../lib/persisted'
 import { SiteSelect, SiteTag } from '../SiteTag'
 import { siteOptions, UNKNOWN_SITE } from '../../lib/sites'
+import { loadLibraryFromDb, saveLibraryToDb } from '../../lib/libraryStore'
+import {
+  recordPlay,
+  removeSaved,
+  sortLibrary,
+  tournamentKey,
+  type SavedTournament,
+} from '../../lib/tournamentLibrary'
 import {
   amountFor,
   bankrollFields,
@@ -20,6 +28,7 @@ import {
 } from '../../lib/siteBankrolls'
 import { Footer } from '../Footer'
 import { formatMoney } from '../../lib/formatNumber'
+import { localDay } from '../../lib/localDay'
 import { useT } from '../../lib/i18n'
 import {
   buildViews,
@@ -107,7 +116,13 @@ function BalanceChart({ views, start }: { views: EntryView[]; start: number }) {
   )
 }
 
-const today = () => new Date().toISOString().slice(0, 10)
+/**
+ * Where you are, not where Greenwich is.
+ *
+ * Poker is played at night, so the box opening on yesterday is not a rare
+ * edge — past midnight it is every result you log.
+ */
+const today = () => localDay()
 
 export function TrackerPage() {
   const t = useT()
@@ -135,6 +150,14 @@ export function TrackerPage() {
   /** Set when the migrated single bankroll is still sitting unsplit. */
   const [movedStart, setMovedStart] = useState(false)
 
+  /**
+   * The tournaments you play, for picking rather than retyping.
+   *
+   * Loaded after the log, because an empty list is seeded out of it.
+   */
+  const [library, setLibrary] = useState<SavedTournament[]>([])
+  const [libraryReady, setLibraryReady] = useState(false)
+
   const [draft, setDraft] = useState({
     date: today(),
     name: '',
@@ -156,6 +179,12 @@ export function TrackerPage() {
         setReady(true)
         setStorage({ kind: plan.source, count: plan.records.length })
         if (plan.writeBack) void saveEntriesToDb(plan.records)
+        // Needs the log, so it waits for it rather than racing it.
+        return loadLibraryFromDb(plan.records).then((saved) => {
+          if (cancelled) return
+          setLibrary(saved.records)
+          setLibraryReady(true)
+        })
       })
       .catch((error: unknown) => {
         if (cancelled) return
@@ -183,6 +212,14 @@ export function TrackerPage() {
         setDbError(error instanceof Error ? error.message : String(error)),
       )
   }, [entries, ready])
+
+  // Not before the load, for the same reason as the log above.
+  useEffect(() => {
+    if (!libraryReady) return
+    saveLibraryToDb(library).catch((error: unknown) =>
+      setDbError(error instanceof Error ? error.message : String(error)),
+    )
+  }, [library, libraryReady])
 
   // The bankrolls, read once, same order as the log: read, then allow saving.
   useEffect(() => {
@@ -244,22 +281,44 @@ export function TrackerPage() {
       return
     }
     setDbError(null)
-    setEntries((prev) => [
-      ...prev,
-      {
-        id: newEntryId(),
-        date: draft.date || today(),
-        name: draft.name.trim() || t('Untitled'),
-        site: draft.site.trim(),
-        buyIn: num(draft.buyIn),
-        fee: 0,
-        cashed: num(draft.cashed),
-        bounties: num(draft.bounties),
-        position: num(draft.position) > 0 ? Math.floor(num(draft.position)) : undefined,
-      },
-    ])
+    const entry: Entry = {
+      id: newEntryId(),
+      date: draft.date || today(),
+      name: draft.name.trim() || t('Untitled'),
+      site: draft.site.trim(),
+      buyIn: num(draft.buyIn),
+      fee: 0,
+      cashed: num(draft.cashed),
+      bounties: num(draft.bounties),
+      position: num(draft.position) > 0 ? Math.floor(num(draft.position)) : undefined,
+    }
+    setEntries((prev) => [...prev, entry])
+    // Logging it is the strongest evidence it belongs in the list, so the
+    // list learns from the log rather than having to be kept beside it.
+    // Untitled is not a tournament, so it is not remembered as one.
+    if (entry.name !== t('Untitled')) setLibrary((prev) => recordPlay(prev, entry))
     setDraft((prev) => ({ ...prev, name: '', buyIn: '', cashed: '', bounties: '', position: '' }))
   }
+
+  /**
+   * Put a saved tournament into the boxes.
+   *
+   * Name, room and price only. The result fields are the part you are
+   * actually here to type, and clearing them because you picked the wrong
+   * chip first would be the tool undoing your work.
+   */
+  const fill = (saved: SavedTournament) =>
+    setDraft((prev) => ({
+      ...prev,
+      name: saved.name,
+      site: saved.site,
+      buyIn: saved.buyIn > 0 ? String(saved.buyIn) : prev.buyIn,
+    }))
+
+  /** Whether the boxes currently hold this one, so the chip can show it. */
+  const picked = (saved: SavedTournament) =>
+    draft.name.trim() !== '' &&
+    tournamentKey(draft.name, draft.site) === tournamentKey(saved.name, saved.site)
 
   const exportCsv = () => {
     const blob = new Blob([toCsv(views)], { type: 'text/csv' })
@@ -480,7 +539,52 @@ export function TrackerPage() {
           )}
 
           <Panel>
-            <h2 className="mb-3 text-sm font-semibold text-white">{t('Log a tournament')}</h2>
+            <h2 className="mb-1 text-sm font-semibold text-white">{t('Log a tournament')}</h2>
+            {library.length > 0 && (
+              <div className="mb-3">
+                <p className="text-[10px] uppercase tracking-wider text-slate-500">
+                  {t('The ones you play')}
+                </p>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {sortLibrary(library).map((saved) => (
+                    <span
+                      key={saved.id}
+                      className={`inline-flex items-center overflow-hidden rounded-full border text-xs transition-colors ${
+                        picked(saved)
+                          ? 'border-indigo-500 bg-indigo-950/60 text-indigo-200'
+                          : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => fill(saved)}
+                        title={t('{played} logged, last on {date}', {
+                          played: saved.played,
+                          date: saved.lastPlayed ?? '—',
+                        })}
+                        className="py-1 pl-2.5 pr-1.5 font-medium"
+                      >
+                        {saved.name}
+                        {saved.buyIn > 0 && (
+                          <span className="ml-1.5 tabular-nums text-slate-500">
+                            ${formatMoney(saved.buyIn)}
+                          </span>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setLibrary((prev) => removeSaved(prev, saved.id))}
+                        aria-label={t('Forget {name}', { name: saved.name })}
+                        title={t('Forget {name}', { name: saved.name })}
+                        className="py-1 pl-0.5 pr-2 text-slate-600 transition-colors hover:text-rose-400"
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
               {field('date', t('Date'))}
               {field('name', t('Name'), t('Nightly'))}

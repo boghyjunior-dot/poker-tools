@@ -134,3 +134,49 @@ export function writeAll<T extends { id: string }>(
 export function writeOne<T extends { id: string }>(store: StoreName, record: T): Promise<void> {
   return run(store, 'readwrite', (objectStore) => objectStore.put(record)).then(() => undefined)
 }
+
+/**
+ * Replace several stores at once, or none of them.
+ *
+ * Restoring a backup one store at a time can stop in the middle, and what it
+ * leaves behind is the worst state this app can be in: last week's results
+ * beside this week's schedule, with nothing on screen admitting the two came
+ * from different days. One transaction across every store named means a
+ * failure anywhere rolls the whole restore back, and the database is either
+ * the backup or exactly what it was before.
+ *
+ * Same ordering discipline as writeAll: handlers first, then the clears and
+ * the puts, so a throw while issuing them aborts rather than committing a
+ * set of emptied stores.
+ */
+export function writeStores(
+  batch: Partial<Record<StoreName, readonly { id: string }[]>>,
+): Promise<void> {
+  const names = (Object.keys(batch) as StoreName[]).filter((name) => STORES.includes(name))
+  if (names.length === 0) return Promise.resolve()
+
+  return openDb().then(
+    (db) =>
+      new Promise<void>((resolve, reject) => {
+        const tx = db.transaction(names, 'readwrite')
+        tx.oncomplete = () => resolve()
+        tx.onerror = () => reject(tx.error ?? new Error('Database write failed'))
+        tx.onabort = () => reject(tx.error ?? new Error('Database write aborted'))
+
+        try {
+          for (const name of names) {
+            const objectStore = tx.objectStore(name)
+            objectStore.clear()
+            for (const record of batch[name] ?? []) objectStore.put(record)
+          }
+        } catch (error) {
+          try {
+            tx.abort()
+          } catch {
+            // Already aborting; onabort will do the rejecting.
+          }
+          reject(error instanceof Error ? error : new Error(String(error)))
+        }
+      }),
+  )
+}

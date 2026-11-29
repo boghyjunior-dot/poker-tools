@@ -12,17 +12,15 @@
  * keeping the two in step.
  */
 
+import { localDay } from './localDay'
 import type { Tournament, TournamentResult } from './schedule'
 import { newEntryId, type Entry } from './tracker'
 
 /** The day a tournament belongs to in a results log: the day it started. */
 export function entryDate(startsAt: string): string {
-  const date = new Date(startsAt)
-  if (Number.isNaN(date.getTime())) return new Date().toISOString().slice(0, 10)
   // Local, not UTC: a tournament you played on Saturday night belongs to
   // Saturday, even when that is already Sunday in Greenwich.
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+  return localDay(startsAt)
 }
 
 /**

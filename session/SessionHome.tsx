@@ -1,4 +1,5 @@
 import { useT } from '../src/lib/i18n'
+import { BackupPanel } from '../src/components/session/BackupPanel'
 import { LanguageSwitcher } from '../src/components/LanguageSwitcher'
 
 /**
@@ -133,6 +134,8 @@ export function SessionHome() {
             .
           </p>
         </section>
+
+        <BackupPanel />
 
         <div className="mt-8 flex justify-center">
           <LanguageSwitcher />

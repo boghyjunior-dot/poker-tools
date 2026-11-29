@@ -1708,6 +1708,12 @@ export const ro: Dictionary = {
     "Exportă CSV",
   "Log a tournament":
     "Notează un turneu",
+  "The ones you play":
+    "Cele pe care le joci",
+  "{played} logged, last on {date}":
+    "Notate: {played}, ultima pe {date}.",
+  "Forget {name}":
+    "Uită {name}",
   "Nightly":
     "Nightly",
   "Cashed":
@@ -2016,4 +2022,78 @@ export const ro: Dictionary = {
   Preflop: 'Preflop',
   Postflop: 'Postflop',
   Winrate: 'Winrate',
+
+  // Snap Cash, the local app
+  "Snap Cash":
+    "Snap Cash",
+  "Your schedule, your results, and what they add up to \u2014 kept on this machine. This app is never deployed: it holds a database, and a database belongs somewhere you control.":
+    "Programul tău, rezultatele tale și cât fac ele la un loc \u2014 ținute pe mașina asta. Aplicația asta nu se publică niciodată: ține o bază de date, iar o bază de date stă undeva unde ai tu controlul.",
+  "Tonight\u2019s card: what you are playing, what you have passed on, and an alarm before late registration shuts.":
+    "Cardul de diseară: ce joci, ce ai lăsat să treacă și o alarmă înainte să se închidă late reg-ul.",
+  "Every result you have logged, and what it adds up to \u2014 profit, ROI, ITM, and the worst stretch you have sat through.":
+    "Fiecare rezultat notat și cât fac toate la un loc \u2014 profit, ROI, ITM și cea mai rea perioadă prin care ai trecut.",
+  "Stats":
+    "Statistici",
+  "The same results read sideways: which stakes you are beating, which rooms earn their hours, and how this month compares.":
+    "Aceleași rezultate citite din lateral: ce stake-uri bați, ce camere își merită orele și cum arată luna asta față de restul.",
+  "Nothing logged yet?":
+    "Încă nimic notat?",
+  "Fill it with demo data":
+    "Umple-o cu date demo",
+  "to see what the pages look like with six months behind them.":
+    "ca să vezi cum arată paginile cu șase luni în spate.",
+  "Why this is separate":
+    "De ce stă separat",
+  "The published tools are a folder of static files with nothing behind them, which is what makes them free to host and impossible to break. These two keep what you put in, so they run locally on their own port. Nothing here is uploaded anywhere.":
+    "Instrumentele publicate sunt un folder de fișiere statice cu nimic în spate, de asta sunt gratis de găzduit și imposibil de stricat. Astea două țin ce pui în ele, așa că rulează local, pe portul lor. Nimic de aici nu se încarcă nicăieri.",
+  "The calculators are at":
+    "Calculatoarele sunt la",
+
+  // Backup and restore
+  "Backup":
+    "Backup",
+  "Everything here lives in one browser on this machine, and goes with it. This writes the lot \u2014 results, schedule, saved tournaments and bankrolls \u2014 to a single file you can keep somewhere else, and reads one back.":
+    "Tot ce e aici stă într-un singur browser de pe mașina asta și dispare odată cu el. Asta scrie tot \u2014 rezultate, program, turnee salvate și bankroll-uri \u2014 într-un singur fișier pe care îl poți ține în altă parte, și citește unul înapoi.",
+  "In here now":
+    "Acum înăuntru",
+  "Results":
+    "Rezultate",
+  "Saved tournaments":
+    "Turnee salvate",
+  "Bankrolls":
+    "Bankroll-uri",
+  "Download backup":
+    "Descarcă backup",
+  "Restore from a file":
+    "Restaurează dintr-un fișier",
+  "Nothing to back up yet \u2014 the database is empty.":
+    "Încă nu e nimic de salvat \u2014 baza de date e goală.",
+  "{n} rows written to {name}.":
+    "Rânduri scrise în {name}: {n}.",
+  "{name}, taken {date}":
+    "{name}, luat pe {date}",
+  "Restoring replaces all four stores with these. What is in here now is gone, so download a backup of it first if you have not.":
+    "Restaurarea înlocuiește toate cele patru depozite cu astea. Ce e acum înăuntru dispare, așa că descarcă întâi un backup dacă nu ai unul.",
+  "Close any Schedule or Tracker tab you have open before you do: one still holding the old data writes it back the next time you change anything there.":
+    "Închide orice tab de Program sau de Tracker ai deschis înainte s-o faci: unul care încă ține datele vechi le scrie înapoi la prima modificare făcută acolo.",
+  "Replace everything":
+    "Înlocuiește tot",
+  "Restoring\u2026":
+    "Se restaurează\u2026",
+  "Restored {n} rows from {name}.":
+    "Restaurat din {name}. Rânduri: {n}.",
+  "Restored {n} of {wanted} rows \u2014 this browser did not keep the rest. Check whether it is set to clear site data on exit.":
+    "Rânduri restaurate: {n} din {wanted} \u2014 browserul ăsta nu le-a păstrat pe toate. Verifică dacă e setat să șteargă datele site-ului la ieșire.",
+  "That file could not be read.":
+    "Fișierul nu a putut fi citit.",
+  "That file is not readable as JSON.":
+    "Fișierul nu se poate citi ca JSON.",
+  "That file is not a Snap Cash backup.":
+    "Fișierul nu e un backup Snap Cash.",
+  "That file is not a Snap Cash backup \u2014 it has no Snap Cash marker in it.":
+    "Fișierul nu e un backup Snap Cash \u2014 nu are marcajul Snap Cash în el.",
+  "That backup does not say which version it is.":
+    "Backup-ul nu spune ce versiune e.",
+  "That backup was written by a newer version of Snap Cash, so this one would drop part of it. Update first.":
+    "Backup-ul a fost scris de o versiune mai nouă de Snap Cash, deci asta ar pierde o parte din el. Actualizează întâi.",
 }

@@ -1,0 +1,187 @@
+/**
+ * The whole database, in one file you can keep somewhere else.
+ *
+ * Snap Cash holds the only copy of things nobody can reconstruct. A schedule
+ * can be remade in an evening and the cards can be loaded again, but no one
+ * remembers what two hundred tournaments paid. That copy lives in one
+ * browser's IndexedDB, keyed to one origin — which is why the port is pinned
+ * — and it goes the moment site data is cleared, the profile is replaced or
+ * the machine is.
+ *
+ * The Tracker could already write a CSV, but a CSV is a report and not a
+ * backup: it loses the schedule and the bankrolls entirely, and nothing reads
+ * it back in, so the only thing you could do with it after the fact is retype
+ * it. This is the round trip — everything out, everything in.
+ *
+ * The file is JSON, and deliberately plain: a format marker, a version, the
+ * day it was taken, and the four stores under their own names. Somebody
+ * opening it in a text editor in two years should be able to see what it is
+ * and pull a number out of it by hand.
+ */
+
+import { localDay } from './localDay'
+import { parseStored as parseEntries, type Entry } from './tracker'
+import { parseStored as parseTournaments, type Tournament } from './schedule'
+import { parseBankrolls, type SiteBankroll } from './siteBankrolls'
+import { parseStoredLibrary, type SavedTournament } from './tournamentLibrary'
+
+/** What the file says it is, so another JSON file cannot be mistaken for one. */
+export const BACKUP_FORMAT = 'snap-cash-backup'
+
+/**
+ * Raise this only when an old file would be read wrongly rather than just
+ * incompletely. A store added later is missing from an old backup, and
+ * missing reads as empty, which is already the right answer.
+ */
+export const BACKUP_VERSION = 1
+
+/** The four stores, in the order the panel counts them out. */
+export const STORE_LABELS = {
+  entries: 'Results',
+  schedule: 'Schedule',
+  library: 'Saved tournaments',
+  bankrolls: 'Bankrolls',
+} as const
+
+export type StoreKey = keyof typeof STORE_LABELS
+
+export interface BackupStores {
+  entries: Entry[]
+  schedule: Tournament[]
+  library: SavedTournament[]
+  bankrolls: SiteBankroll[]
+}
+
+export interface Backup {
+  format: string
+  version: number
+  /** ISO timestamp. Shown when restoring, so you know which one you picked. */
+  takenAt: string
+  stores: BackupStores
+}
+
+export const STORE_KEYS: readonly StoreKey[] = ['entries', 'schedule', 'library', 'bankrolls']
+
+export function emptyStores(): BackupStores {
+  return { entries: [], schedule: [], library: [], bankrolls: [] }
+}
+
+export function buildBackup(
+  stores: BackupStores,
+  takenAt: string = new Date().toISOString(),
+): Backup {
+  return { format: BACKUP_FORMAT, version: BACKUP_VERSION, takenAt, stores }
+}
+
+/** How many rows are in each store, for the before-and-after on screen. */
+export function counts(stores: BackupStores): Record<StoreKey, number> {
+  return {
+    entries: stores.entries.length,
+    schedule: stores.schedule.length,
+    library: stores.library.length,
+    bankrolls: stores.bankrolls.length,
+  }
+}
+
+export function totalRows(stores: BackupStores): number {
+  return STORE_KEYS.reduce((sum, key) => sum + stores[key].length, 0)
+}
+
+/**
+ * takenAt is a UTC instant, which is the right thing to store and the wrong
+ * thing to show — see localDay, which the filename and the panel both go
+ * through.
+ */
+export { localDay }
+
+/**
+ * A name that sorts by date and says what it came from.
+ *
+ * Day resolution: two backups on one day overwriting each other in a
+ * downloads folder is a browser's problem to solve, and it solves it by
+ * adding a number, which is better than a filename nobody can read.
+ */
+export function backupFilename(takenAt: string = new Date().toISOString()): string {
+  return `snap-cash-${localDay(takenAt)}.json`
+}
+
+export interface BackupRead {
+  backup: Backup | null
+  /** Why it was refused, ready to show. Null when it was not. */
+  error: string | null
+}
+
+/**
+ * Read a file back, trusting none of it.
+ *
+ * Every row goes through the same parser the app uses on its own database,
+ * because a backup is exactly as untrusted as anything else that arrives from
+ * outside the running page — it may have been hand-edited, written by an
+ * older build, or be some other tool's JSON entirely.
+ *
+ * The three refusals are the ones where carrying on would be worse than
+ * stopping: something that is not an object at all, something that does not
+ * claim to be one of these, and something from a future version, which may
+ * mean things this build would quietly drop on the floor.
+ */
+export function parseBackup(raw: unknown): BackupRead {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    return { backup: null, error: 'That file is not a Snap Cash backup.' }
+  }
+
+  const record = raw as Record<string, unknown>
+  if (record.format !== BACKUP_FORMAT) {
+    return {
+      backup: null,
+      error: 'That file is not a Snap Cash backup — it has no Snap Cash marker in it.',
+    }
+  }
+
+  const version = Number(record.version)
+  if (!Number.isFinite(version) || version < 1) {
+    return { backup: null, error: 'That backup does not say which version it is.' }
+  }
+  if (version > BACKUP_VERSION) {
+    return {
+      backup: null,
+      error:
+        'That backup was written by a newer version of Snap Cash, so this one would drop part of it. Update first.',
+    }
+  }
+
+  const held =
+    typeof record.stores === 'object' && record.stores !== null && !Array.isArray(record.stores)
+      ? (record.stores as Record<string, unknown>)
+      : {}
+
+  return {
+    backup: {
+      format: BACKUP_FORMAT,
+      version,
+      takenAt: typeof record.takenAt === 'string' ? record.takenAt : '',
+      stores: {
+        entries: parseEntries(held.entries),
+        schedule: parseTournaments(held.schedule),
+        library: parseStoredLibrary(held.library),
+        bankrolls: parseBankrolls(held.bankrolls),
+      },
+    },
+    error: null,
+  }
+}
+
+/** Text in, backup out, with a bad file reported rather than thrown. */
+export function readBackupText(text: string): BackupRead {
+  let raw: unknown
+  try {
+    raw = JSON.parse(text)
+  } catch {
+    return { backup: null, error: 'That file is not readable as JSON.' }
+  }
+  return parseBackup(raw)
+}
+
+/** The file's contents, indented, because a backup is also a thing people read. */
+export function backupToText(backup: Backup): string {
+  return `${JSON.stringify(backup, null, 2)}\n`
+}
