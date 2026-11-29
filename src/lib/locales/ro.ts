@@ -1738,7 +1738,7 @@ export const ro: Dictionary = {
   // ------------------------------------------------------- the challenge --
   // The competition's own name stays as it is: it is what people call it in
   // the group chat, and a translated name would be a second name.
-  'MTT December Challenge 2026': 'MTT December Challenge 2026',
+  'MTT Challenge 2027': 'MTT Challenge 2027',
   Monthly: 'Lunar',
   Yearly: 'Anual',
   // Not translated: this is what the contest is called, in English, by
