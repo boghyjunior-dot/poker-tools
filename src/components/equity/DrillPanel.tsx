@@ -5,6 +5,7 @@ import { useT } from '../../lib/i18n'
 import { countRangeCombosFromStates } from '../../lib/equityRange'
 import {
   DRILL_SPOTS,
+  dealRound,
   parseCardToken,
   priceOf,
   requiredEquityFor,
@@ -35,11 +36,14 @@ function Stat({ label, value, tone = 'text-white' }: { label: string; value: str
  */
 export function DrillPanel() {
   const t = useT()
+  // A round is dealt once, not recomputed on every render, or answering a
+  // question would reshuffle the questions.
+  const [round, setRound] = useState(() => dealRound(DRILL_SPOTS))
   const [index, setIndex] = useState(0)
   const [answered, setAnswered] = useState<{ said: boolean; solution: DrillSolution } | null>(null)
   const [score, setScore] = useState({ right: 0, wrong: 0 })
 
-  const spot: DrillSpot | undefined = DRILL_SPOTS[index]
+  const spot: DrillSpot | undefined = round[index]
   const villain = useMemo(() => (spot ? villainRangeOf(spot) : null), [spot])
 
   if (!spot || !villain) {
@@ -52,7 +56,7 @@ export function DrillPanel() {
 
   const needed = requiredEquityFor(spot)
   const cards = spot.hand.map(parseCardToken)
-  const done = index >= DRILL_SPOTS.length - 1 && answered !== null
+  const done = index >= round.length - 1 && answered !== null
 
   const answer = (said: boolean) => {
     if (answered) return
@@ -71,6 +75,10 @@ export function DrillPanel() {
   }
 
   const restart = () => {
+    // A fresh deal rather than the same round again: the pool is a hundred
+    // spots, and playing back the ten you have just been told the answers to
+    // measures your memory instead of your reading of a price.
+    setRound(dealRound(DRILL_SPOTS))
     setAnswered(null)
     setIndex(0)
     setScore({ right: 0, wrong: 0 })
@@ -83,7 +91,7 @@ export function DrillPanel() {
       <section className="rounded-lg border border-slate-800 bg-slate-900/60 p-4">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-sm font-semibold text-white">
-            {t('Spot {n} of {total}', { n: index + 1, total: DRILL_SPOTS.length })}
+            {t('Spot {n} of {total}', { n: index + 1, total: round.length })}
           </h2>
           <p className="text-xs text-slate-500">
             {t('{right} right · {wrong} wrong', { right: score.right, wrong: score.wrong })}
