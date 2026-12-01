@@ -11,6 +11,8 @@ import {
   TIER_DEFINITIONS,
   type RiskTier,
 } from '../../lib/bankroll'
+import { analyzeKelly, growthAtBuyIn, type KellyStake } from '../../lib/kelly'
+import { GrowthCurve } from './GrowthCurve'
 
 interface FormState {
   bankroll: string
@@ -49,6 +51,59 @@ const TIER_STYLES: Record<RiskTier, { border: string; badge: string; text: strin
     border: 'border-emerald-800/60',
     badge: 'bg-emerald-900/60 text-emerald-300',
     text: 'text-emerald-300',
+  },
+}
+
+/**
+ * The three stakes worth naming, left to right in the order the curve below
+ * them runs: the one to use, the one that is optimal, and the one where the
+ * growth it was all for has gone.
+ */
+const KELLY_CARDS = [
+  {
+    id: 'half',
+    label: 'Half Kelly',
+    badge: 'use this',
+    tone: 'emerald',
+    note: '',
+  },
+  {
+    id: 'full',
+    label: 'Full Kelly',
+    badge: 'the optimum',
+    tone: 'indigo',
+    note: 'The fastest this edge can compound a roll. Correct, and unpleasant to live through.',
+  },
+  {
+    id: 'zeroGrowth',
+    label: 'Growth stops',
+    badge: 'the ceiling',
+    tone: 'rose',
+    note: 'Still a winning player, still unlikely to go broke over a few hundred tournaments, and the roll never gets anywhere.',
+  },
+] as const satisfies readonly {
+  id: 'half' | 'full' | 'zeroGrowth'
+  label: string
+  badge: string
+  tone: 'emerald' | 'indigo' | 'rose'
+  note: string
+}[]
+
+const KELLY_STYLES: Record<'emerald' | 'indigo' | 'rose', { border: string; badge: string; text: string }> = {
+  emerald: {
+    border: 'border-emerald-800/60',
+    badge: 'bg-emerald-900/60 text-emerald-300',
+    text: 'text-emerald-300',
+  },
+  indigo: {
+    border: 'border-indigo-800/60',
+    badge: 'bg-indigo-900/60 text-indigo-300',
+    text: 'text-indigo-300',
+  },
+  rose: {
+    border: 'border-rose-800/60',
+    badge: 'bg-rose-900/60 text-rose-300',
+    text: 'text-rose-300',
   },
 }
 
@@ -113,6 +168,24 @@ const pct = (value: number) => `${(value * 100).toFixed(1)}%`
 /** Money on this page is cash you check against an account, so it gets a symbol. */
 const money = (value: number) => `$${formatMoney(value)}`
 
+/**
+ * Log growth per tournament, restated as the roll's change over a hundred of
+ * them.
+ *
+ * Per tournament the number is 0.04% and reads as nothing at all. Compounded
+ * over a block of a hundred it reads as the thing it is, and compounding is
+ * the whole reason Kelly is the criterion here — so the conversion is
+ * exponential rather than a multiplication by a hundred.
+ */
+const per100 = (growth: number) => (Number.isFinite(growth) ? Math.exp(100 * growth) - 1 : 0)
+
+/** A rate with its sign kept, since the sign is the point. */
+const signedPct = (value: number) => {
+  const shown = value * 100
+  if (Math.abs(shown) < 0.05) return '0%'
+  return `${shown > 0 ? '+' : '−'}${Math.abs(shown).toFixed(1)}%`
+}
+
 export function BankrollPage() {
   const t = useT()
   const [form, setForm] = useState<FormState>(DEFAULTS)
@@ -156,6 +229,17 @@ export function BankrollPage() {
     () => (result ? classifyBuyIns(result, bankroll, feePct) : []),
     [result, bankroll, feePct],
   )
+
+  /**
+   * Kelly is exact and asks nothing of the simulation, so it is kept apart
+   * from `result` — and it deliberately ignores `tournaments`, because the
+   * growth-maximising size is a property of the games and not of how long
+   * you intend to sit in them.
+   */
+  const kelly = useMemo(() => {
+    if (error) return null
+    return analyzeKelly({ bankroll, roiPct, fieldSize, itmPct, feePct })
+  }, [error, bankroll, roiPct, fieldSize, itmPct, feePct])
 
   const current = useMemo(() => {
     if (!result || currentBuyIn <= 0) return null
@@ -267,6 +351,107 @@ export function BankrollPage() {
                 </div>
               </Panel>
 
+              {kelly && kelly.hasEdge && (
+                <Panel>
+                  <h2 className="mb-1 text-sm font-semibold text-white">
+                    {t('What grows the roll fastest')}
+                  </h2>
+                  <p className="mb-4 text-xs text-slate-500">
+                    {t(
+                      'Kelly sizing: the stake that compounds a bankroll quickest. A different question from the tiers above — those ask what keeps you solvent, this asks what makes the roll grow — and the answers need not agree. Worked out exactly from the same payout model, so it does not depend on the horizon or the number of simulations.',
+                    )}
+                  </p>
+
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    {KELLY_CARDS.map((card) => {
+                      const stake: KellyStake = kelly[card.id]
+                      const styles = KELLY_STYLES[card.tone]
+                      return (
+                        <div
+                          key={card.id}
+                          className={`rounded-lg border bg-slate-950/40 p-4 ${styles.border}`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <h3 className="text-sm font-semibold text-white">{t(card.label)}</h3>
+                            <span
+                              className={`rounded px-2 py-0.5 text-[10px] font-semibold ${styles.badge}`}
+                            >
+                              {t(card.badge)}
+                            </span>
+                          </div>
+                          <p className="mt-2 text-3xl font-bold text-white">
+                            {money(stake.buyIn)}
+                          </p>
+                          <p className={`text-xs ${styles.text}`}>{t('buy-in')}</p>
+                          <p className="mt-2 text-sm text-slate-300">
+                            {/* Count last: Romanian needs "de" from twenty up,
+                                and these are always in the hundreds. */}
+                            {t('Buy-ins deep: {n}', { n: stake.buyInsDeep.toFixed(0) })}
+                          </p>
+                          <p className="mt-1 text-xs text-slate-400">
+                            {t('{pct} a hundred tournaments', {
+                              pct: signedPct(per100(stake.growth)),
+                            })}
+                          </p>
+                          <p className="mt-1 text-xs text-slate-500">
+                            {stake.doubling === null
+                              ? t('Never doubles the roll')
+                              : t('Tournaments to double it: {n}', {
+                                  n: stake.doubling.toLocaleString('en-US'),
+                                })}
+                          </p>
+                          <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
+                            {card.id === 'half'
+                              ? t(
+                                  'Keeps {pct} of the growth for half the stake, and most of the ROI you typed in is a guess.',
+                                  { pct: pct(kelly.half.growthShare) },
+                                )
+                              : t(card.note)}
+                          </p>
+                        </div>
+                      )
+                    })}
+                  </div>
+
+                  <div className="mt-4 rounded-lg border border-slate-800 bg-slate-950/40 p-3">
+                    <GrowthCurve
+                      result={kelly}
+                      currentBuyIn={currentBuyIn}
+                      labels={{
+                        half: t('half'),
+                        kelly: t('fastest'),
+                        stops: t('stops'),
+                        yours: t('yours'),
+                        grows: t('roll grows'),
+                        shrinks: t('roll shrinks'),
+                      }}
+                    />
+                    <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
+                      {t(
+                        'Growth against buy-in. The climb to the optimum is gentle and the far side of it is a cliff, which is why every sensible version of this advice errs low: half the right size costs you a fifth of the growth, while double it costs you about two thirds.',
+                      )}
+                    </p>
+                  </div>
+
+                  <p className="mt-3 text-xs leading-relaxed text-slate-400">
+                    {t(
+                      'A hundred buy-ins — the rule of thumb — is {amount} here, which this model has growing {pct} a hundred tournaments.',
+                      {
+                        amount: money(bankroll / 100),
+                        pct: signedPct(
+                          per100(
+                            growthAtBuyIn(kelly.outcomes, bankroll, feePct, bankroll / 100),
+                          ),
+                        ),
+                      },
+                    )}{' '}
+                    {t(
+                      'Flat buy-in counts cannot know your field size or your edge, and both of those move the answer by more than the count does.',
+                    )}
+                  </p>
+                </Panel>
+              )}
+
               {current && (
                 <Panel>
                   <h2 className="mb-3 text-sm font-semibold text-white">
@@ -337,7 +522,7 @@ export function BankrollPage() {
                   )}
                 </p>
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[620px] text-sm">
+                  <table className="w-full min-w-[700px] text-sm">
                     <thead>
                       <tr className="border-b border-slate-800 text-left text-[11px] uppercase tracking-wide text-slate-500">
                         <th className="pb-2 font-medium">{t('Buy-in')}</th>
@@ -346,6 +531,7 @@ export function BankrollPage() {
                         <th className="pb-2 font-medium">· normal</th>
                         <th className="pb-2 font-medium">· conservative</th>
                         <th className="pb-2 font-medium">{t('Risk of ruin')}</th>
+                        <th className="pb-2 font-medium">{t('Growth / 100')}</th>
                         <th className="pb-2 font-medium">{t('Verdict')}</th>
                       </tr>
                     </thead>
@@ -374,6 +560,35 @@ export function BankrollPage() {
                             </td>
                           ))}
                           <td className="py-2 tabular-nums">{pct(verdict.ruinRisk)}</td>
+                          <td className="py-2 tabular-nums">
+                            {kelly ? (
+                              (() => {
+                                const growth = per100(
+                                  growthAtBuyIn(
+                                    kelly.outcomes,
+                                    bankroll,
+                                    feePct,
+                                    verdict.buyIn,
+                                  ),
+                                )
+                                return (
+                                  <span
+                                    className={
+                                      growth > 0.0005
+                                        ? 'text-emerald-300'
+                                        : growth < -0.0005
+                                          ? 'text-rose-400'
+                                          : 'text-slate-500'
+                                    }
+                                  >
+                                    {signedPct(growth)}
+                                  </span>
+                                )
+                              })()
+                            ) : (
+                              <span className="text-slate-600">—</span>
+                            )}
+                          </td>
                           <td
                             className={`py-2 ${
                               verdict.tier ? TIER_STYLES[verdict.tier].text : 'text-slate-600'
@@ -411,6 +626,30 @@ export function BankrollPage() {
                       normal: pct(TIER_DEFINITIONS.normal.ruinTolerance),
                       conservative: pct(TIER_DEFINITIONS.conservative.ruinTolerance),
                     },
+                  )}
+                </p>
+                <p>
+                  <span className="text-slate-300">{t('What Kelly adds.')}</span>{' '}
+                  {t(
+                    'The tiers are about survival, and survival is a low bar: a stake can be almost certain not to bust you and still be too big to grow your roll. Kelly asks the other question — which stake compounds fastest — by maximising the expected logarithm of the bankroll rather than its average. The log is the right thing to average because you are compounding one roll and not living many lives: a run that halves and then doubles is back where it started, and only a log notices that.',
+                  )}
+                </p>
+                <p>
+                  <span className="text-slate-300">{t('Why it is so much tighter than it sounds.')}</span>{' '}
+                  {t(
+                    'An MTT is a lottery ticket with an edge on it: you lose the whole stake four times in five and your profit arrives in rare lumps. Log utility hates that shape, so the optimal slice of a roll per tournament comes out at a fraction of a percent — which is hundreds of buy-ins, not dozens. It is not caution, it is arithmetic: the same formula on a cash-game session, where the per-hand outcomes are small, allows a far bigger share.',
+                  )}
+                </p>
+                <p>
+                  <span className="text-slate-300">{t('Half, not full.')}</span>{' '}
+                  {t(
+                    'Overstating your edge is punished far harder than understating it. Believe 40% when the truth is 20% and you keep almost none of the growth you were playing for; believe 10% when the truth is 20% and you keep three quarters of it. Since nobody knows their real ROI to within a few points, the honest play is to size for less than you think you have.',
+                  )}
+                </p>
+                <p>
+                  <span className="text-slate-300">{t('Tables at once do not change it.')}</span>{' '}
+                  {t(
+                    'Firing twelve tournaments at the same time stakes twelve times as much at once, but the right size for each one barely moves — they are independent, so the risk grows in proportion while the swings partly cancel. Correlated bets would be another matter; a dozen different lobbies are not correlated.',
                   )}
                 </p>
                 <p>

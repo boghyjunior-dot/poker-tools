@@ -173,6 +173,40 @@ export const ro: Dictionary = {
   'Simulate at least 1 tournament.': 'Simulează cel puțin 1 turneu.',
   'Run at least 1 simulation.': 'Rulează cel puțin 1 simulare.',
 
+  'What grows the roll fastest': 'Ce îți crește rollul cel mai repede',
+  'Kelly sizing: the stake that compounds a bankroll quickest. A different question from the tiers above — those ask what keeps you solvent, this asks what makes the roll grow — and the answers need not agree. Worked out exactly from the same payout model, so it does not depend on the horizon or the number of simulations.':
+    'Dimensionare Kelly: suma care compune un bankroll cel mai repede. Altă întrebare decât nivelurile de mai sus — acelea întreabă ce te ține solvabil, asta întreabă ce îți face rollul să crească — și răspunsurile nu trebuie să coincidă. Calculată exact din același model de premii, deci nu depinde de orizont și nici de numărul de simulări.',
+  'Half Kelly': 'Jumătate de Kelly',
+  'Full Kelly': 'Kelly întreg',
+  'Growth stops': 'Creșterea se oprește',
+  'use this': 'folosește asta',
+  'the optimum': 'optimul',
+  'the ceiling': 'plafonul',
+  'buy-in': 'buy-in',
+  'Buy-ins deep: {n}': 'Buy-in-uri acoperite: {n}',
+  '{pct} a hundred tournaments': '{pct} la o sută de turnee',
+  'Never doubles the roll': 'Nu dublează niciodată rollul',
+  'Tournaments to double it: {n}': 'Turnee până la dublare: {n}',
+  'Keeps {pct} of the growth for half the stake, and most of the ROI you typed in is a guess.':
+    'Păstrează {pct} din creștere la jumătate de sumă, iar ROI-ul pe care l-ai introdus e în mare parte o presupunere.',
+  'The fastest this edge can compound a roll. Correct, and unpleasant to live through.':
+    'Cel mai repede în care edge-ul ăsta poate compune un roll. Corect, și neplăcut de trăit.',
+  'Still a winning player, still unlikely to go broke over a few hundred tournaments, and the roll never gets anywhere.':
+    'Tot jucător pe profit, tot puțin probabil să rămâi fără bani în câteva sute de turnee, și rollul nu ajunge niciodată nicăieri.',
+  'half': 'jumătate',
+  'fastest': 'cel mai rapid',
+  'stops': 'se oprește',
+  'yours': 'al tău',
+  'roll grows': 'rollul crește',
+  'roll shrinks': 'rollul scade',
+  'Growth against buy-in. The climb to the optimum is gentle and the far side of it is a cliff, which is why every sensible version of this advice errs low: half the right size costs you a fifth of the growth, while double it costs you about two thirds.':
+    'Creșterea în funcție de buy-in. Urcarea spre optim e lină, iar partea de dincolo e o prăpastie — de aceea orice variantă rezonabilă a sfatului greșește în jos: jumătate din mărimea corectă te costă o cincime din creștere, iar dublul te costă cam două treimi.',
+  'A hundred buy-ins — the rule of thumb — is {amount} here, which this model has growing {pct} a hundred tournaments.':
+    'O sută de buy-in-uri — regula populară — înseamnă {amount} aici, iar modelul ăsta o vede crescând {pct} la o sută de turnee.',
+  'Flat buy-in counts cannot know your field size or your edge, and both of those move the answer by more than the count does.':
+    'O cifră fixă de buy-in-uri nu poate ști cât de mare e field-ul tău sau cât edge ai, iar amândouă mișcă răspunsul mai mult decât cifra însăși.',
+  'Growth / 100': 'Creștere / 100',
+
   "Why not just say 100 buy-ins.":
     "De ce nu pur și simplu 100 de buy-in-uri.",
   "A 180-man turbo and a 5,000-runner major have completely different variance, and a 25% ROI grinder needs far less cushion than a 3% one. A flat number has to be wrong for almost everybody, so this simulates the tournaments you actually play — the same model the MTT Variance tool uses — and reads the answer off the results.":
@@ -185,6 +219,22 @@ export const ro: Dictionary = {
     "Orizontul contează.",
   "Risk of ruin is not a fixed property of a bankroll — it grows with how long you play, because a longer stretch gives the downswing more chances to happen. Doubling the tournaments raises what you need. Set it to the volume you actually expect to put in.":
     "Risk of ruin nu e o proprietate fixă a unui bankroll — crește cu cât joci mai mult, fiindcă un interval mai lung dă downswing-ului mai multe ocazii să apară. Dublarea numărului de turnee crește cât îți trebuie. Pune volumul pe care chiar te aștepți să îl joci.",
+  "What Kelly adds.":
+    "Ce aduce Kelly.",
+  "The tiers are about survival, and survival is a low bar: a stake can be almost certain not to bust you and still be too big to grow your roll. Kelly asks the other question — which stake compounds fastest — by maximising the expected logarithm of the bankroll rather than its average. The log is the right thing to average because you are compounding one roll and not living many lives: a run that halves and then doubles is back where it started, and only a log notices that.":
+    "Nivelurile sunt despre supraviețuire, iar supraviețuirea e un prag jos: o sumă poate fi aproape sigur incapabilă să te rupă și totuși prea mare ca să îți crească rollul. Kelly pune cealaltă întrebare — care sumă compune cel mai repede — maximizând logaritmul așteptat al bankroll-ului, nu media lui. Logaritmul e media corectă fiindcă tu compui un singur roll, nu trăiești multe vieți: o rulare care se înjumătățește și apoi se dublează e exact de unde a plecat, iar doar logaritmul observă asta.",
+  "Why it is so much tighter than it sounds.":
+    "De ce e mult mai strâns decât pare.",
+  "An MTT is a lottery ticket with an edge on it: you lose the whole stake four times in five and your profit arrives in rare lumps. Log utility hates that shape, so the optimal slice of a roll per tournament comes out at a fraction of a percent — which is hundreds of buy-ins, not dozens. It is not caution, it is arithmetic: the same formula on a cash-game session, where the per-hand outcomes are small, allows a far bigger share.":
+    "Un MTT e un bilet de loterie cu edge pe el: pierzi toată suma în patru cazuri din cinci, iar profitul vine în bucăți rare. Utilitatea logaritmică detestă forma asta, așa că felia optimă din roll pentru un turneu iese o fracțiune de procent — adică sute de buy-in-uri, nu zeci. Nu e prudență, e aritmetică: aceeași formulă pe o sesiune de cash, unde rezultatele pe mână sunt mici, permite o felie mult mai mare.",
+  "Half, not full.":
+    "Jumătate, nu întreg.",
+  "Overstating your edge is punished far harder than understating it. Believe 40% when the truth is 20% and you keep almost none of the growth you were playing for; believe 10% when the truth is 20% and you keep three quarters of it. Since nobody knows their real ROI to within a few points, the honest play is to size for less than you think you have.":
+    "Supraestimarea edge-ului e pedepsită mult mai dur decât subestimarea. Crezi 40% când adevărul e 20% și nu îți rămâne aproape nimic din creșterea pentru care jucai; crezi 10% când adevărul e 20% și păstrezi trei sferturi din ea. Fiindcă nimeni nu își cunoaște ROI-ul real la câteva puncte, varianta onestă e să dimensionezi pentru mai puțin decât crezi că ai.",
+  "Tables at once do not change it.":
+    "Mesele jucate simultan nu schimbă nimic.",
+  "Firing twelve tournaments at the same time stakes twelve times as much at once, but the right size for each one barely moves — they are independent, so the risk grows in proportion while the swings partly cancel. Correlated bets would be another matter; a dozen different lobbies are not correlated.":
+    "Dacă tragi douăsprezece turnee în același timp pui de douăsprezece ori mai mult pe masă dintr-o dată, dar mărimea corectă pentru fiecare aproape nu se mișcă — sunt independente, deci riscul crește proporțional, iar oscilațiile se anulează parțial. Pariurile corelate ar fi altă discuție; douăsprezece lobby-uri diferite nu sunt corelate.",
   "It is only as good as your ROI.":
     "Valorează exact cât ROI-ul tău.",
   "Everything here hangs on the edge you type in, and most players guess high. If your ROI came from a few hundred tournaments it is mostly noise — use the low end of what you believe, and remember that the number you enter is over the total cost including the fee.":
