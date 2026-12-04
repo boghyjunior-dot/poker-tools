@@ -1,24 +1,28 @@
 @import 'tailwindcss';
 
-/* Tailwind scans the root it is given, and this app's root is `session/`.
-   The screens it renders live in ../src, so they have to be pointed at or
-   half the classes in the build would never be generated. */
-@source '../src';
-
 /*
- * The green app.
+ * Grind, in green.
  *
- * Every screen here was written for the published site's slate-and-indigo,
- * in Tailwind classes spread over thousands of lines. Rather than rewrite
- * those — and leave two copies of each screen to keep in step — this
- * redefines what the colours mean. `bg-slate-900` still says `bg-slate-900`
- * in the component; here it resolves to a green.
+ * The four Grind pages load this instead of index.css, and it is the only
+ * difference between them and the rest of the site. Their screens are written
+ * in the same slate-and-indigo Tailwind classes as every other tool, spread
+ * over thousands of lines. Rather than rewrite those, this redefines what the
+ * colours mean: `bg-slate-900` still says `bg-slate-900` in the component;
+ * here it resolves to a green.
+ *
+ * The colour is doing a job. Everything else on the site answers a question
+ * and forgets it. These pages keep what you put into them — a schedule, a
+ * year of results — and a different-looking room is the cheapest honest
+ * signal that what you type here is still going to be here tomorrow.
  *
  * Slate carries the surfaces and the text, so it becomes a green-black
  * neutral ramp. Indigo is the primary action, so it becomes the brightest
  * green in the app. Amber, rose and sky keep their own hues, because warning,
  * loss and information have to stay legible as themselves — an app where
  * everything is green says nothing with colour at all.
+ *
+ * A page must load this or index.css, never both: each defines the same
+ * variables, and whichever came second would win for the whole document.
  */
 @theme {
   --color-slate-50: #f2faf5;

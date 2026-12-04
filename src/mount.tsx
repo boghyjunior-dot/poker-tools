@@ -1,5 +1,5 @@
 /**
- * How every page in both apps starts.
+ * How every page on the site starts.
  *
  * There are twenty entry points and they were twenty copies of the same six
  * lines, which is fine until something has to wrap all of them — then it is
@@ -7,9 +7,10 @@
  * screens. So the shell lives here and each entry is the one thing about it
  * that differs: which page to render.
  *
- * The stylesheet is deliberately not imported here. The published site and
- * Snap Cash load different ones, and pulling both into a shared module would
- * put each app's CSS in the other's bundle.
+ * The stylesheet is deliberately not imported here. Most pages load
+ * index.css and the Grind pages load grind.css, which redefines the same
+ * colour variables in green. Importing either from a module every page
+ * shares would put both in one document, and the second would win.
  */
 
 import { StrictMode, type ReactNode } from 'react'

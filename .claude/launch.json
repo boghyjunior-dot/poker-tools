@@ -11,7 +11,7 @@
       "port": 5174
     },
     {
-      "name": "snap-cash",
+      "name": "grind-old-data",
       "runtimeExecutable": "npm",
       "runtimeArgs": [
         "run",

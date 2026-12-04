@@ -3,9 +3,6 @@ import {
   DAILY_MAIN,
   FORMATS,
   MIN_CONTESTED,
-  OPENING_MONTH,
-  PRIZE_SHARES,
-  SEASON,
   STAKE_CEILING,
   STAKE_EXPONENT,
   STAKE_FLOOR,
@@ -20,7 +17,6 @@ import {
   eligible,
   history,
   isEligible,
-  isPlaceholder,
   isLastLonger,
   ineligible,
   lastLongerRounds,
@@ -28,16 +24,13 @@ import {
   moneyByPlayer,
   monthlyQualifiers,
   monthsIn,
-  payouts,
   placeNeeded,
-  pot,
   openingMonth,
   openingYear,
-  prizes,
+  monthsToOffer,
+  yearsToOffer,
   score,
   scoreToReach,
-  seasonMonths,
-  seasonYears,
   stakeFactor,
   wholeShares,
   standings,
@@ -279,15 +272,14 @@ describe('what is in the challenge', () => {
 })
 
 describe('the two competitions', () => {
-  it('are best ten for twenty-five, and best fifty for a hundred', () => {
-    expect(FORMATS.monthly).toMatchObject({ best: 10, fee: 25 })
-    expect(FORMATS.yearly).toMatchObject({ best: 50, fee: 100 })
+  it('are best ten in a month, and best fifty in a year', () => {
+    expect(FORMATS.monthly).toMatchObject({ best: 10, period: 'month' })
+    expect(FORMATS.yearly).toMatchObject({ best: 50, period: 'year' })
   })
 
-  it('pool the fee once per entrant', () => {
-    expect(pot(10, FORMATS.monthly)).toBe(250)
-    expect(pot(10, FORMATS.yearly)).toBe(1000)
-    expect(pot(-3, FORMATS.monthly)).toBe(0)
+  it('carry no price: nothing on the site is paid into', () => {
+    expect(FORMATS.monthly).not.toHaveProperty('fee')
+    expect(FORMATS.yearly).not.toHaveProperty('fee')
   })
 })
 
@@ -481,184 +473,44 @@ describe('the last longer table', () => {
   })
 })
 
-describe('the season', () => {
+describe('the periods on offer', () => {
   const log = [
     result({ date: '2027-03-04' }),
     result({ date: '2027-03-19' }),
     result({ date: '2026-11-02' }),
   ]
 
-  it('is a year the page knows without being told by the results', () => {
-    // A leaderboard that only exists once somebody has played is one nobody
-    // can sign up to.
-    expect(SEASON).toMatch(/^\d{4}$/)
-    // The opening month sits in the year before, so that year is offered too.
-    expect(seasonYears([])).toEqual([SEASON, OPENING_MONTH.slice(0, 4)])
+  it('offers this month before anybody has played, so a new leaderboard opens on something', () => {
+    expect(monthsToOffer([], '2026-12-04')).toEqual(['2026-12'])
+    expect(yearsToOffer([], '2026-12-04')).toEqual(['2026'])
   })
 
-  it('offers every month of it, played or not, and the one it opened in', () => {
-    const months = seasonMonths([], '2027')
-    expect(months).toHaveLength(13)
-    expect(months[0]).toBe('2027-12')
-    expect(months[11]).toBe('2027-01')
-    expect(months[12]).toBe(OPENING_MONTH)
+  it('offers every month played in, and this one, newest first', () => {
+    expect(monthsToOffer(log, '2027-04-10')).toEqual(['2027-04', '2027-03', '2026-11'])
   })
 
-  it('keeps a month from outside the season when something was played in it', () => {
-    expect(seasonMonths(log, '2027')).toContain('2026-11')
-    expect(seasonMonths(log, '2027')).toHaveLength(14)
+  it('does not list this month twice when it has results in it', () => {
+    expect(monthsToOffer(log, '2027-03-30')).toEqual(['2027-03', '2026-11'])
   })
 
-  it('does not list a month twice when the season has results in it', () => {
-    const months = seasonMonths(log, '2027')
-    expect(new Set(months).size).toBe(months.length)
+  it('offers no month nobody played in, other than the one in progress', () => {
+    // Twelve empty months of a season nobody declared would be twelve tables
+    // of noughts.
+    expect(monthsToOffer(log, '2027-04-10')).not.toContain('2027-01')
   })
 
-  it('lists the years newest first, with the season among them', () => {
-    expect(seasonYears(log, '2027')).toEqual(['2027', '2026'])
+  it('lists the years newest first, with this one among them', () => {
+    expect(yearsToOffer(log, '2028-01-02')).toEqual(['2028', '2027', '2026'])
   })
 
   it('opens on the newest month anybody has played', () => {
-    expect(openingMonth(log)).toBe('2027-03')
+    // Not on the month in progress: on the first of April that would hide
+    // how March finished behind an empty table.
+    expect(openingMonth(log, '2027-04-01')).toBe('2027-03')
   })
 
-  it('opens on the month the challenge started when nobody has played yet', () => {
-    expect(openingMonth([])).toBe(OPENING_MONTH)
-  })
-
-  it('offers the opening month, which is before the season', () => {
-    // December 2026 is a monthly round of its own; a year is still a year,
-    // so it is not part of the 2027 yearly race.
-    expect(seasonMonths([], '2027')).toContain(OPENING_MONTH)
-    expect(seasonMonths([], '2027')).toHaveLength(13)
-    expect(seasonYears([])).toEqual(['2027', '2026'])
-  })
-})
-
-describe('the prize money', () => {
-  const table = (points: number[]) =>
-    standings(
-      points.flatMap((value, index) =>
-        Array.from({ length: value }, () =>
-          result({ player: `P${index}`, entrants: 1000, place: 10 }),
-        ),
-      ),
-      { ...FORMATS.monthly, best: 1000 },
-    )
-
-  it('splits half, a third and a fifth', () => {
-    expect(PRIZE_SHARES).toEqual([0.5, 0.3, 0.2])
-  })
-
-  it('pays the top three out of the pot the entrants made', () => {
-    const rows = table([5, 4, 3, 2, 1])
-    const paid = prizes(rows, FORMATS.monthly)
-    const total = pot(rows.length, FORMATS.monthly)
-    expect(total).toBe(125)
-    expect(paid.get('P0')).toBeCloseTo(62.5, 6)
-    expect(paid.get('P1')).toBeCloseTo(37.5, 6)
-    expect(paid.get('P2')).toBeCloseTo(25, 6)
-  })
-
-  it('pays nobody below third', () => {
-    const paid = prizes(table([5, 4, 3, 2, 1]), FORMATS.monthly)
-    expect(paid.has('P3')).toBe(false)
-    expect(paid.has('P4')).toBe(false)
-  })
-
-  it('pays out the whole pot and not a penny more', () => {
-    const rows = table([5, 4, 3, 2, 1])
-    const paid = prizes(rows, FORMATS.monthly)
-    const handed = [...paid.values()].reduce((sum, value) => sum + value, 0)
-    expect(handed).toBeCloseTo(pot(rows.length, FORMATS.monthly), 6)
-  })
-
-  it('makes a tie share the places it occupies, not the better one', () => {
-    // Level at the top takes first and second between them; the next player
-    // is third, which is how every prize pool in poker has worked.
-    const rows = table([4, 4, 2, 1])
-    const paid = prizes(rows, FORMATS.monthly)
-    expect(rows.map((row) => row.rank)).toEqual([1, 1, 3, 4])
-    expect(paid.get('P0')).toBeCloseTo(40, 6)
-    expect(paid.get('P1')).toBeCloseTo(40, 6)
-    expect(paid.get('P2')).toBeCloseTo(20, 6)
-  })
-
-  it('still pays out everything when a tie spans the bubble', () => {
-    const rows = table([5, 3, 3, 3])
-    const paid = prizes(rows, FORMATS.monthly)
-    const handed = [...paid.values()].reduce((sum, value) => sum + value, 0)
-    expect(handed).toBeCloseTo(pot(rows.length, FORMATS.monthly), 6)
-  })
-
-  it('scales back up when the field is smaller than the places paid', () => {
-    // Three places out of two entrants would leave a fifth of the pot
-    // belonging to nobody.
-    const rows = table([5, 3])
-    const paid = prizes(rows, FORMATS.monthly)
-    expect([...paid.values()].reduce((sum, value) => sum + value, 0)).toBeCloseTo(50, 6)
-    expect(paid.get('P0')).toBeCloseTo(31.25, 6)
-    expect(paid.get('P1')).toBeCloseTo(18.75, 6)
-  })
-
-  it('gives one entrant the lot', () => {
-    const rows = table([3])
-    expect(prizes(rows, FORMATS.monthly).get('P0')).toBeCloseTo(25, 6)
-  })
-
-  it('has nothing to pay out of an empty table', () => {
-    expect(prizes([], FORMATS.yearly).size).toBe(0)
-  })
-
-  it('pays more out of the yearly pot than the monthly one', () => {
-    const rows = table([5, 4, 3])
-    const monthly = prizes(rows, FORMATS.monthly).get('P0') ?? 0
-    const yearly = prizes(rows, FORMATS.yearly).get('P0') ?? 0
-    expect(yearly).toBeCloseTo(monthly * (FORMATS.yearly.fee / FORMATS.monthly.fee), 6)
-  })
-
-  describe('in whole dollars', () => {
-    it('hands out every dollar that was put in, and no more', () => {
-      // Eleven at $25 is $275, and the exact shares are $137.50, $82.50
-      // and $55 — the case that rounds to $276 if each is rounded alone.
-      const rows = table([5, 4, 3, 2, 1])
-      const paid = payouts(rows, FORMATS.monthly, 11)
-      const handed = [...paid.values()].reduce((sum, value) => sum + value, 0)
-      expect(pot(11, FORMATS.monthly)).toBe(275)
-      expect(handed).toBe(275)
-      expect(paid.get('P0')).toBe(138)
-      expect(paid.get('P1')).toBe(82)
-      expect(paid.get('P2')).toBe(55)
-    })
-
-    it('gives nobody a fraction of a dollar', () => {
-      const paid = payouts(table([5, 4, 3, 2, 1]), FORMATS.monthly, 11)
-      for (const value of paid.values()) expect(Number.isInteger(value)).toBe(true)
-    })
-
-    it('adds up whatever the number of entrants', () => {
-      for (let entrants = 1; entrants <= 40; entrants += 1) {
-        const paid = payouts(table([5, 4, 3, 2, 1]), FORMATS.monthly, entrants)
-        const handed = [...paid.values()].reduce((sum, value) => sum + value, 0)
-        expect(handed).toBe(pot(entrants, FORMATS.monthly))
-      }
-    })
-
-    it('sends the odd dollar up the standings, not down', () => {
-      const paid = payouts(table([5, 4, 3, 2, 1]), FORMATS.monthly, 11)
-      expect(paid.get('P0')).toBeGreaterThan(paid.get('P1') ?? 0)
-    })
-
-    it('pays the same people prizes does', () => {
-      const rows = table([5, 4, 3, 2, 1])
-      expect([...payouts(rows, FORMATS.monthly, 11).keys()].sort()).toEqual(
-        [...prizes(rows, FORMATS.monthly, 11).keys()].sort(),
-      )
-    })
-
-    it('has nothing to hand out of an empty table', () => {
-      expect(payouts([], FORMATS.monthly, 11).size).toBe(0)
-    })
+  it('opens on this month when nobody has played yet', () => {
+    expect(openingMonth([], '2026-12-04')).toBe('2026-12')
   })
 })
 
@@ -854,68 +706,21 @@ describe('a roster of players who have not played', () => {
     const table = standings([result({ player: 'Guest' })], FORMATS.monthly, roster)
     expect(table.map((row) => row.player)).toContain('Guest')
   })
-
-  it('pays nobody while nobody has scored', () => {
-    const table = standings([], FORMATS.monthly, roster)
-    expect(prizes(table, FORMATS.monthly, roster.length).size).toBe(0)
-  })
-
-  it('pays only those who have scored, out of the whole pot', () => {
-    const table = standings(
-      [
-        result({ player: 'Ana', entrants: 1000, place: 5 }),
-        result({ player: 'Bogdan', entrants: 1000, place: 50 }),
-      ],
-      FORMATS.monthly,
-      roster,
-    )
-    const paid = prizes(table, FORMATS.monthly, roster.length)
-    // Four entrants paid in; two of them are in the money and split the lot.
-    expect(paid.size).toBe(2)
-    expect([...paid.values()].reduce((sum, v) => sum + v, 0)).toBeCloseTo(
-      pot(roster.length, FORMATS.monthly),
-      6,
-    )
-  })
-
-  it('pots the fee for everybody entered, not just those who played', () => {
-    expect(pot(roster.length, FORMATS.monthly)).toBe(100)
-    expect(pot(roster.length, FORMATS.yearly)).toBe(400)
-  })
 })
 
 describe('the year to open on', () => {
   it('is the newest with anything in it', () => {
-    expect(openingYear([result({ date: '2026-12-04' })])).toBe('2026')
+    expect(openingYear([result({ date: '2026-12-04' })], '2027-02-01')).toBe('2026')
   })
 
-  it('falls back to the season before anybody plays', () => {
-    // Defaulting to the season year would show an empty table during the
-    // only month that has results in it.
-    expect(openingYear([])).toBe(SEASON)
+  it('falls back to this year before anybody plays', () => {
+    expect(openingYear([], '2027-02-01')).toBe('2027')
   })
 
   it('prefers the newest when both years have results', () => {
-    expect(openingYear([result({ date: '2026-12-04' }), result({ date: '2027-02-01' })])).toBe('2027')
-  })
-})
-
-describe('telling a demonstration from a competition', () => {
-  it('spots a placeholder row by its id', () => {
-    expect(isPlaceholder([result({ id: 'demo-0001' })])).toBe(true)
-  })
-
-  it('says no for a log of real results', () => {
-    expect(isPlaceholder([result({ id: 'r-0001' }), result({ id: '2026-12-04-ferdi' })])).toBe(false)
-  })
-
-  it('says no for an empty log, which is a competition nobody has played', () => {
-    expect(isPlaceholder([])).toBe(false)
-  })
-
-  it('still says yes when one placeholder is left among real rows', () => {
-    // A half-cleared file is the dangerous case: it reads as real.
-    expect(isPlaceholder([result({ id: 'r-0001' }), result({ id: 'demo-0099' })])).toBe(true)
+    expect(
+      openingYear([result({ date: '2026-12-04' }), result({ date: '2027-02-01' })], '2027-02-01'),
+    ).toBe('2027')
   })
 })
 

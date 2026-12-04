@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest'
 import {
   BACKUP_FORMAT,
   BACKUP_VERSION,
+  LEGACY_BACKUP_FORMATS,
   STORE_KEYS,
   backupFilename,
   backupToText,
   buildBackup,
   counts,
   emptyStores,
+  isBackupFormat,
   localDay,
   parseBackup,
   readBackupText,
@@ -73,7 +75,7 @@ describe('building a backup', () => {
 
   it('names the file for the day it was taken', () => {
     const noon = new Date(2026, 10, 27, 12, 0, 0).toISOString()
-    expect(backupFilename(noon)).toBe('snap-cash-2026-11-27.json')
+    expect(backupFilename(noon)).toBe('grind-2026-11-27.json')
   })
 
   it('names it for the day where you are, not the day in Greenwich', () => {
@@ -83,13 +85,13 @@ describe('building a backup', () => {
     const oneAm = new Date(2026, 10, 27, 1, 0, 0).toISOString()
     expect(localDay(oneAm)).toBe('2026-11-27')
     if (oneAm.slice(0, 10) !== '2026-11-27') {
-      expect(backupFilename(oneAm)).toBe('snap-cash-2026-11-27.json')
+      expect(backupFilename(oneAm)).toBe('grind-2026-11-27.json')
       expect(backupFilename(oneAm)).not.toContain(oneAm.slice(0, 10))
     }
   })
 
   it('falls back to today rather than writing a broken filename', () => {
-    expect(backupFilename('nonsense')).toMatch(/^snap-cash-\d{4}-\d{2}-\d{2}\.json$/)
+    expect(backupFilename('nonsense')).toMatch(/^grind-\d{4}-\d{2}-\d{2}\.json$/)
     expect(localDay('nonsense')).toMatch(/^\d{4}-\d{2}-\d{2}$/)
   })
 
@@ -119,6 +121,51 @@ describe('the round trip', () => {
   })
 })
 
+describe('backups from before the rename', () => {
+  // Grind was Snap Cash while it ran as its own local app. A backup taken
+  // then is the only way those results reach this one, so these tests are
+  // what stands between a rename and somebody losing a year of them.
+  const legacy = (stores: BackupStores) => ({
+    ...buildBackup(stores),
+    format: 'snap-cash-backup',
+  })
+
+  it('still knows the old marker by name', () => {
+    expect(LEGACY_BACKUP_FORMATS).toContain('snap-cash-backup')
+    expect(isBackupFormat('snap-cash-backup')).toBe(true)
+    expect(isBackupFormat(BACKUP_FORMAT)).toBe(true)
+  })
+
+  it('restores a Snap Cash backup with every row intact', () => {
+    const before = full()
+    const read = parseBackup(legacy(before))
+    expect(read.error).toBeNull()
+    expect(read.backup?.stores).toEqual(before)
+  })
+
+  it('reads one that has been through a file, not just an object', () => {
+    const read = readBackupText(JSON.stringify(legacy(full()), null, 2))
+    expect(read.error).toBeNull()
+    expect(read.backup?.stores.entries).toHaveLength(full().entries.length)
+  })
+
+  it('hands it back under the current marker, so the next backup is a new one', () => {
+    expect(parseBackup(legacy(full())).backup?.format).toBe(BACKUP_FORMAT)
+  })
+
+  it('writes the new marker and never the old one', () => {
+    expect(buildBackup(full()).format).toBe('grind-backup')
+    expect(backupToText(buildBackup(full()))).not.toContain('snap-cash')
+  })
+
+  it('does not take a near miss for an old backup', () => {
+    for (const format of ['snap-cash', 'Snap-Cash-Backup', 'snap-cash-backup ', '', 42, null]) {
+      expect(isBackupFormat(format)).toBe(false)
+      expect(parseBackup({ format, version: 1, stores: {} }).backup).toBeNull()
+    }
+  })
+})
+
 describe('refusing a file', () => {
   it('turns down something that is not JSON at all', () => {
     const read = readBackupText('not json {{{')
@@ -138,7 +185,7 @@ describe('refusing a file', () => {
     // log with a guess.
     const read = parseBackup({ version: 1, stores: { entries: [entry()] } })
     expect(read.backup).toBeNull()
-    expect(read.error).toContain('Snap Cash')
+    expect(read.error).toContain('Grind')
   })
 
   it('turns down a backup from a newer version', () => {

@@ -178,20 +178,6 @@ export function history(results: readonly ChallengeResult[]): HistoryEntry[] {
     .map((result) => ({ result, score: score(result), counts: isEligible(result) }))
 }
 
-/**
- * What an invented row's id begins with.
- *
- * Nothing real ever will, so a page can tell whether it is showing a
- * competition or a demonstration of one without being told separately —
- * and the notice clears itself the moment the placeholder rows go, which
- * is the only way a notice like that stays honest.
- */
-export const PLACEHOLDER_PREFIX = 'demo-'
-
-export function isPlaceholder(results: readonly ChallengeResult[]): boolean {
-  return results.some((result) => result.id.startsWith(PLACEHOLDER_PREFIX))
-}
-
 /** The results that count. */
 export function eligible(results: readonly ChallengeResult[]): ChallengeResult[] {
   return results.filter(isEligible)
@@ -263,15 +249,13 @@ export interface Format {
   label: string
   /** How many of a player's best scores count. */
   best: number
-  /** What it costs to enter, per period. */
-  fee: number
   /** How long a period runs, for the labels. */
   period: 'month' | 'year'
 }
 
 export const FORMATS: Record<FormatId, Format> = {
-  monthly: { id: 'monthly', label: 'Monthly', best: 10, fee: 25, period: 'month' },
-  yearly: { id: 'yearly', label: 'Yearly', best: 50, fee: 100, period: 'year' },
+  monthly: { id: 'monthly', label: 'Monthly', best: 10, period: 'month' },
+  yearly: { id: 'yearly', label: 'Yearly', best: 50, period: 'year' },
 }
 
 export interface Standing {
@@ -431,89 +415,6 @@ function sumByPlayer(
     out.set(result.player, (out.get(result.player) ?? 0) + Math.max(0, amount(result)))
   }
   return out
-}
-
-/** What the entrants have put in. */
-export function pot(entrants: number, format: Format): number {
-  return Math.max(0, entrants) * format.fee
-}
-
-/** How the pot splits: half, then a third, then a fifth. */
-export const PRIZE_SHARES = [0.5, 0.3, 0.2] as const
-
-/**
- * What each player is owed, by where they finished.
- *
- * Two things this has to get right that a lookup table would not. A tie
- * shares the places it occupies rather than both taking the better one — two
- * players level at the top split first and second between them, and the next
- * player is third, which is how every prize pool in poker has ever worked.
- * And a field smaller than the paid places is scaled back up, because the
- * money people put in is the money that comes out: three places paid out of
- * two entrants would leave a fifth of the pot belonging to nobody.
- */
-export function prizes(
-  table: readonly Standing[],
-  format: Format,
-  entrants: number = table.length,
-): Map<string, number> {
-  const out = new Map<string, number>()
-  // Somebody who has not scored is not in the money, however few others
-  // there are: a prize for nought points would be paid for playing nothing.
-  const scoring = table.filter((row) => row.points > 0)
-  const paid = Math.min(PRIZE_SHARES.length, scoring.length)
-  if (paid === 0) return out
-
-  const total = pot(entrants, format)
-  const awarded = PRIZE_SHARES.slice(0, paid).reduce((sum, share) => sum + share, 0)
-  if (total <= 0 || awarded <= 0) return out
-
-  let start = 0
-  while (start < scoring.length) {
-    let end = start
-    while (end < scoring.length && scoring[end].rank === scoring[start].rank) end += 1
-
-    const shared = PRIZE_SHARES.slice(start, end).reduce((sum, share) => sum + share, 0)
-    if (shared > 0) {
-      const each = (total * shared) / awarded / (end - start)
-      for (let i = start; i < end; i += 1) out.set(scoring[i].player, each)
-    }
-    start = end
-  }
-
-  return out
-}
-
-/**
- * The same split, in whole dollars that add up to the pot.
- *
- * `prizes` works in exact shares, which is right for the arithmetic and
- * wrong for a page. Eleven players at $25 make a $275 pot, and the shares
- * come to $137.50, $82.50 and $55 — rounded one at a time that reads
- * $138, $83 and $55, so anyone adding the column finds a dollar nobody put
- * in. A pot that pays out more than it took is the one mistake a leaderboard
- * people have paid into cannot make.
- *
- * So the dollars are apportioned rather than rounded: everybody takes their
- * floor, and the remainder goes a dollar at a time to the largest fractions,
- * highest finisher first. That is the odd-chip rule every live room already
- * uses, and it means a tie can be split a dollar apart — which is what
- * happens at a real table when the chips do not divide.
- */
-export function payouts(
-  table: readonly Standing[],
-  format: Format,
-  entrants: number = table.length,
-): Map<string, number> {
-  const exact = prizes(table, format, entrants)
-  if (exact.size === 0) return exact
-
-  // Walked in table order rather than the map's, so the odd dollar goes up
-  // the standings instead of wherever the entries happened to be made.
-  const rows = table.filter((row) => exact.has(row.player))
-  const whole = wholeShares(rows.map((row) => exact.get(row.player) ?? 0))
-
-  return new Map(rows.map((row, index) => [row.player, whole[index]]))
 }
 
 /**
@@ -751,81 +652,45 @@ export function monthsIn(results: readonly ChallengeResult[]): string[] {
 }
 
 /**
- * The season the challenge is running.
- *
- * A year, because the yearly competition is a calendar year and the monthly
- * one is its twelve rounds. Named rather than inferred from the results, so
- * the page has something to show on the first of January: a leaderboard that
- * only exists once somebody has played is a leaderboard nobody can sign up
- * to.
- */
-/**
- * What the competition is called, wherever it is named.
+ * What the feature is called, wherever it is named.
  *
  * One constant rather than a string in six components, because a half
- * renamed competition is worse than one with the old name throughout.
+ * renamed feature is worse than one with the old name throughout.
  */
-export const CHALLENGE_NAME = 'MTT Challenge 2027'
-
-export const SEASON = '2027'
+export const CHALLENGE_NAME = 'MTT Leaderboard'
 
 /**
- * The month the challenge opened, ahead of the season proper.
+ * The months to offer, newest first: every month somebody has played in,
+ * and the one it is now.
  *
- * December 2026 is a monthly round like any other and is not part of the
- * 2027 yearly race — a year is a year. It is named here so the month picker
- * offers it from the start rather than waiting for somebody to play in it.
+ * This month is always among them, because a leaderboard that only shows a
+ * month once it has a result in it gives a new one nothing to open on — and
+ * an empty table for the month in progress is the truth about it.
+ *
+ * `today` is a YYYY-MM-DD day, passed in so the function needs no clock.
  */
-export const OPENING_MONTH = '2026-12'
+export function monthsToOffer(results: readonly ChallengeResult[], today: string): string[] {
+  return [...new Set([today.slice(0, 7), ...monthsIn(results)])].sort((a, b) => b.localeCompare(a))
+}
 
-/** The years to offer, newest first, with the season always among them. */
-export function seasonYears(
-  results: readonly ChallengeResult[],
-  season: string = SEASON,
-): string[] {
-  return [
-    ...new Set([
-      season,
-      OPENING_MONTH.slice(0, 4),
-      ...results.map((result) => result.date.slice(0, 4)),
-    ]),
-  ].sort((a, b) => b.localeCompare(a))
+/** The years to offer, newest first: every year played in, and this one. */
+export function yearsToOffer(results: readonly ChallengeResult[], today: string): string[] {
+  return [...new Set([today.slice(0, 4), ...yearsIn(results)])].sort((a, b) => b.localeCompare(a))
 }
 
 /**
- * The months to offer, newest first: all twelve of the season, plus any month
- * outside it that has results.
+ * The month to open on: the newest with anything in it, else this one.
  *
- * All twelve from the start, because the monthly race is twelve separate
- * competitions and knowing that March exists is part of deciding whether to
- * enter it.
+ * Not simply this month, because on the first of a month that would show an
+ * empty table to everybody who came to see how last month finished.
  */
-export function seasonMonths(
-  results: readonly ChallengeResult[],
-  season: string = SEASON,
-): string[] {
-  const months = new Set(results.map((result) => result.date.slice(0, 7)))
-  months.add(OPENING_MONTH)
-  for (let month = 1; month <= 12; month += 1) {
-    months.add(`${season}-${String(month).padStart(2, '0')}`)
-  }
-  return [...months].sort((a, b) => b.localeCompare(a))
+export function openingMonth(results: readonly ChallengeResult[], today: string): string {
+  return monthsIn(results)[0] ?? today.slice(0, 7)
 }
 
-/**
- * The year to open on: the newest with anything in it, else the season.
- *
- * The season opens in the December before it, so defaulting to the season
- * year would show an empty table to anybody looking during the only month
- * that has results in it.
- */
-export function openingYear(results: readonly ChallengeResult[]): string {
-  return yearsIn(results)[0] ?? SEASON
-}
-
-/** The month to open on: the newest with anything in it, else the season's first. */
-export function openingMonth(results: readonly ChallengeResult[]): string {
-  return monthsIn(results)[0] ?? OPENING_MONTH
+/** The year to open on: the newest with anything in it, else this one. */
+export function openingYear(results: readonly ChallengeResult[], today: string): string {
+  return yearsIn(results)[0] ?? today.slice(0, 4)
 }
 
 /** Every year with a result in it, newest first. */

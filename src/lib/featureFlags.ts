@@ -56,9 +56,10 @@ export const FEATURE_ROADMAP_PUBLISHED = isPublished(import.meta.env, ROADMAP_VA
 export const REVIEW_VARIABLE = 'VITE_PUBLISH_IN_REVIEW'
 
 /**
- * Mystery Bounty is still being checked, so it runs locally and stays off the
- * live site until the review is finished. The Equity Calculator used to sit
- * behind this flag too, and shipped once its review closed.
+ * Mystery Bounty and Push or Fold are still being checked, so they run
+ * locally and stay off the live site until the review is finished. The Equity
+ * Calculator used to sit behind this flag too, and shipped once its review
+ * closed.
  */
 export const FEATURE_REVIEW_ENABLED = isEnabled(import.meta.env, REVIEW_VARIABLE)
 
@@ -115,3 +116,20 @@ export const FEATURE_KNOWLEDGE_ENABLED = isEnabled(import.meta.env, KNOWLEDGE_VA
 
 /** True once the knowledge tools are set to ship. */
 export const FEATURE_KNOWLEDGE_PUBLISHED = isPublished(import.meta.env, KNOWLEDGE_VARIABLE)
+
+export const GRIND_VARIABLE = 'VITE_PUBLISH_GRIND'
+
+/**
+ * Grind — Schedule, the Bankroll Tracker and Stats — runs locally until it is
+ * deliberately let out.
+ *
+ * These are the only tools that keep what is put into them, which makes
+ * shipping them a different kind of decision from shipping a calculator:
+ * once somebody has a year of results in a page, that page cannot quietly
+ * change shape or go away. So the four pages share one variable and stay
+ * off the live site until that is a promise worth making.
+ */
+export const FEATURE_GRIND_ENABLED = isEnabled(import.meta.env, GRIND_VARIABLE)
+
+/** True once Grind is set to ship. */
+export const FEATURE_GRIND_PUBLISHED = isPublished(import.meta.env, GRIND_VARIABLE)

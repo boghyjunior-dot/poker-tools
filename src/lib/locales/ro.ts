@@ -14,10 +14,129 @@ export const ro: Dictionary = {
   // -------------------------------------------------------------- chrome --
   'Main menu': 'Meniu principal',
   'Questions and suggestions:': 'Întrebări și sugestii:',
+  'Privacy': 'Confidențialitate',
+
+  // ------------------------------------------------------- privacy policy --
+  // A legal-ish document aimed mostly at Romanian players, so it is
+  // translated in full rather than left to fall through to English.
+  'Privacy Policy': 'Politica de confidențialitate',
+  'Last updated: {date}': 'Ultima actualizare: {date}',
+  '4 December 2026': '4 decembrie 2026',
+  'The short version': 'Pe scurt',
+  'There are no accounts, no analytics, no advertising and no tracking of any kind. The site asks you for nothing and stores nothing about you. What the tools remember, your own browser remembers, on your own device.':
+    'Nu există conturi, analytics, reclame sau urmărire de niciun fel. Site-ul nu îți cere nimic și nu stochează nimic despre tine. Ce rețin uneltele, reține browserul tău, pe dispozitivul tău.',
+  'Who is behind this': 'Cine se ocupă de site',
+  'Poker Tools at snapper.poker is run by one person as a personal project, not by a company. For anything in this policy, write to':
+    'Poker Tools, la snapper.poker, e ținut de un singur om, ca proiect personal, nu de o firmă. Pentru orice ține de politica asta, scrie la',
+  '.': '.',
+  'What the site collects': 'Ce colectează site-ul',
+  'Nothing. There is no sign-up, no contact form and no analytics script. No cookies are set. Nothing you type into a calculator is sent anywhere.':
+    'Nimic. Nu există înregistrare, formular de contact sau script de analytics. Nu se pun cookie-uri. Nimic din ce scrii într-un calculator nu pleacă nicăieri.',
+  'The site also makes no requests to anyone else: there are no third-party fonts, no content delivery networks, no embedded videos and no social buttons. Everything the page loads comes from this domain, so no other company learns that you visited.':
+    'Site-ul nu face nici cereri către altcineva: nu are fonturi externe, rețele de distribuție, clipuri încorporate sau butoane de social media. Tot ce încarcă pagina vine de pe acest domeniu, deci nicio altă firmă nu află că ai trecut pe aici.',
+  'What your browser keeps': 'Ce păstrează browserul tău',
+  'So that the tools are usable, some things are saved in your browser’s own storage. They stay on your device, are readable only by this site, and are never transmitted:':
+    'Ca uneltele să fie utilizabile, câteva lucruri se salvează în stocarea browserului tău. Rămân pe dispozitivul tău, pot fi citite doar de acest site și nu sunt transmise niciodată:',
+  'Your language choice.': 'Limba pe care ai ales-o.',
+  'Whether you have entered the password for a locked tool.':
+    'Dacă ai introdus parola pentru o unealtă blocată.',
+  'Your work in the tools — ranges you have painted, numbers you have entered, charts and decks you have saved, and your progress through a drill.':
+    'Munca ta în unelte — range-urile pe care le-ai pictat, cifrele pe care le-ai introdus, chart-urile și pachetele salvate și progresul prin exerciții.',
+  'Your work in the tools — ranges you have painted, numbers you have entered, charts and decks you have saved, your progress through a drill, and the tournament schedule and results you keep in Grind.':
+    'Munca ta în unelte — range-urile pe care le-ai pictat, cifrele pe care le-ai introdus, chart-urile și pachetele salvate, progresul prin exerciții, și programul de turnee și rezultatele pe care le ții în Grind.',
+  'You can delete all of it at any time by clearing site data for snapper.poker in your browser settings. Nothing is kept elsewhere, so there is nothing for anyone to delete on your behalf.':
+    'Poți șterge tot, oricând, golind datele site-ului pentru snapper.poker din setările browserului. Nu se păstrează nimic în altă parte, deci nu are cine să șteargă ceva în locul tău.',
+  'Files you import': 'Fișierele pe care le imporți',
+  'Some tools take a file — a tracker export in the Leak Finder, a chart or quiz deck elsewhere. These are read by your browser and processed on your own machine. They are not uploaded, because there is nowhere to upload them to.':
+    'Unele unelte primesc un fișier — un export de tracker în Leak Finder, un chart sau un pachet de quiz în altă parte. Sunt citite de browserul tău și procesate pe mașina ta. Nu se încarcă nicăieri, fiindcă nu există unde.',
+  'Hosting': 'Găzduire',
+  'The site is hosted on GitHub Pages. To send you the files, GitHub necessarily receives the request your browser makes, which includes your IP address and the page you asked for. That is ordinary web-server logging done by GitHub under their own privacy practices, not something this site collects, reads or has access to.':
+    'Site-ul e găzduit pe GitHub Pages. Ca să îți trimită fișierele, GitHub primește inevitabil cererea făcută de browserul tău, care include adresa ta IP și pagina cerută. E logare obișnuită de server web, făcută de GitHub după practicile lor de confidențialitate, nu ceva ce acest site colectează, citește sau poate accesa.',
+  'The MTT Challenge': 'MTT Challenge',
+  'Players who enter the challenge are listed by the name they chose, alongside their tournament results and standings, on a page anyone with the link can read. Entries and results are sent in by the players themselves and typed into the site by hand.':
+    'Jucătorii înscriși în challenge apar cu numele pe care l-au ales, alături de rezultatele și clasamentele lor, pe o pagină pe care o poate citi oricine are linkul. Înscrierile și rezultatele sunt trimise chiar de jucători și introduse în site manual.',
+  'If you are in it and want your name changed or your entry removed, write to':
+    'Dacă ești înscris și vrei să îți schimbi numele sau să îți scoți înscrierea, scrie la',
+  ' and it will be done.': ' și se rezolvă.',
+  'If you email': 'Dacă trimiți un email',
+  'Mail sent to the address above sits in a Gmail inbox, so Google processes it as the provider. It is kept only as long as it is useful to keep and is not used for anything other than replying to you.':
+    'Mesajele trimise la adresa de mai sus ajung într-un inbox Gmail, deci Google le procesează ca furnizor. Se păstrează doar cât e util și nu sunt folosite pentru altceva decât ca să îți răspund.',
+  'Your rights': 'Drepturile tale',
+  'If you are in the EU or the UK, the GDPR gives you the right to see what is held about you, to have it corrected or erased, and to complain to your data protection authority. In Romania that is the ANSPDCP.':
+    'Dacă ești în UE sau în Marea Britanie, GDPR îți dă dreptul să vezi ce se păstrează despre tine, să ceri corectarea sau ștergerea și să faci plângere la autoritatea de protecție a datelor. În România, aceasta e ANSPDCP.',
+  'In practice, the only personal data that exists here is a challenge entry, if you have one, and any email you have sent. Everything else is on your own device, where it is yours to delete.':
+    'În practică, singurele date personale care există aici sunt o înscriere în challenge, dacă ai una, și orice email ai trimis. Tot restul e pe dispozitivul tău, unde e al tău să îl ștergi.',
+  'Children': 'Minori',
+  'These are tools for an adult activity and are not aimed at anyone under 18.':
+    'Sunt unelte pentru o activitate de adulți și nu se adresează nimănui sub 18 ani.',
+  'Changes': 'Modificări',
+  'If this ever changes — if accounts, sign-in or anything that collects data is added — this page is updated at the same time, and the date at the top will tell you when.':
+    'Dacă lucrurile se schimbă vreodată — dacă apar conturi, autentificare sau orice colectează date — pagina asta se actualizează în același timp, iar data de sus îți spune când.',
+
+  // The same policy, as it reads on a build that has accounts. Both wordings
+  // ship; which one a visitor sees is decided by whether sign-in exists.
+  'There is no analytics, no advertising and no tracking of any kind. You can sign in with Google if you want to, and nothing on the site asks you to. What the tools remember, your own browser remembers, on your own device.':
+    'Nu există analytics, reclame sau urmărire de niciun fel. Poți să te conectezi cu Google dacă vrei, și nimic de pe site nu îți cere asta. Ce rețin uneltele, reține browserul tău, pe dispozitivul tău.',
+  'Nothing, unless you choose to sign in. There is no contact form and no analytics script. No advertising or tracking cookies are set. Nothing you type into a calculator is sent anywhere, signed in or not.':
+    'Nimic, dacă nu alegi să te conectezi. Nu există formular de contact sau script de analytics. Nu se pun cookie-uri de reclame sau de urmărire. Nimic din ce scrii într-un calculator nu pleacă nicăieri, conectat sau nu.',
+  'There are no third-party fonts, no content delivery networks, no embedded videos and no social buttons. Apart from the sign-in described below, everything the page loads comes from this domain.':
+    'Nu există fonturi externe, rețele de distribuție, clipuri încorporate sau butoane de social media. În afară de conectarea descrisă mai jos, tot ce încarcă pagina vine de pe acest domeniu.',
+  'Signing in': 'Conectarea',
+  'Signing in is optional and every tool works without it. If you never use it, nothing in this section happens to you.':
+    'Conectarea e opțională și toate uneltele merg fără ea. Dacă nu o folosești niciodată, nimic din secțiunea asta nu ți se întâmplă.',
+  'If you do sign in, Google asks you to approve it and then tells the site three things: your name, your email address and your profile picture. The site never sees your Google password and can read nothing else in your Google account.':
+    'Dacă te conectezi, Google îți cere să aprobi și apoi spune site-ului trei lucruri: numele tău, adresa ta de email și poza de profil. Site-ul nu îți vede niciodată parola de Google și nu poate citi nimic altceva din contul tău Google.',
+  'The account itself is held by Supabase, which runs the sign-in and stores that record on this site’s behalf. Your profile picture is loaded from Google when it is shown, so Google sees that request.':
+    'Contul în sine e ținut de Supabase, care se ocupă de conectare și păstrează înregistrarea în numele acestui site. Poza ta de profil se încarcă de la Google atunci când e afișată, deci Google vede cererea aceea.',
+  'An account does nothing else yet. No ranges, charts, numbers or drill progress are stored on a server — all of that still lives only in your own browser, whether you are signed in or not.':
+    'Un cont nu face deocamdată nimic altceva. Niciun range, chart, număr sau progres la exerciții nu se păstrează pe un server — toate rămân doar în browserul tău, fie că ești conectat, fie că nu.',
+  'To delete an account and everything attached to it, write to':
+    'Ca să ștergi un cont și tot ce ține de el, scrie la',
+  '. Signing out on its own just ends the session on that device.':
+    '. Dacă doar te deconectezi, se încheie sesiunea de pe dispozitivul acela, atât.',
+  'Your sign-in session, if you have signed in.': 'Sesiunea ta, dacă te-ai conectat.',
+  'You can delete all of it at any time by clearing site data for snapper.poker in your browser settings. The only thing kept anywhere else is the account itself, if you made one.':
+    'Poți șterge tot, oricând, golind datele site-ului pentru snapper.poker din setările browserului. Singurul lucru păstrat în altă parte e contul în sine, dacă ți-ai făcut unul.',
+  'In practice, the personal data that exists here is your account, if you made one, a challenge entry, if you have one, and any email you have sent. Everything else is on your own device, where it is yours to delete.':
+    'În practică, datele personale care există aici sunt contul tău, dacă ți-ai făcut unul, o înscriere în challenge, dacă ai una, și orice email ai trimis. Tot restul e pe dispozitivul tău, unde e al tău să îl ștergi.',
+  'If this ever changes — if anything new that collects or stores data is added — this page is updated at the same time, and the date at the top will tell you when.':
+    'Dacă lucrurile se schimbă vreodată — dacă apare ceva nou care colectează sau stochează date — pagina asta se actualizează în același timp, iar data de sus îți spune când.',
+
+  // ------------------------------------------------------------- account --
+  // "Conectare" throughout rather than "autentificare": shorter, and what
+  // Romanian sites actually put on the button. The Google button keeps
+  // Google's own Romanian wording, because the point of it is recognition.
+  'Sign in': 'Conectare',
+  'Sign in with Google': 'Conectează-te cu Google',
+  'Taking you to Google…': 'Te trimit la Google…',
+  'Account': 'Cont',
+  'Optional. The tools work without one.': 'Opțional. Uneltele merg și fără.',
+  'Accounts are not set up': 'Conturile nu sunt configurate',
+  'This build has no account service configured, so there is nothing to sign in to. Every tool still works.':
+    'Versiunea asta nu are configurat niciun serviciu de conturi, deci nu ai unde să te conectezi. Toate uneltele merg în continuare.',
+  'Checking…': 'Se verifică…',
+  'Sign in with your Google account': 'Conectează-te cu contul tău Google',
+  'There is nothing to fill in and no password to pick. Google tells the site your name, your email address and your profile picture, and that is the whole account.':
+    'Nu ai nimic de completat și nicio parolă de ales. Google spune site-ului numele tău, adresa ta de email și poza de profil, și ăsta e tot contul.',
+  'Signing in is optional. Every tool on this site works exactly the same whether you do or not, and your work stays in your own browser either way.':
+    'Conectarea e opțională. Toate uneltele de pe site merg exact la fel, fie că te conectezi, fie că nu, iar munca ta rămâne în browserul tău în ambele cazuri.',
+  'What the site does with this is in the': 'Ce face site-ul cu asta scrie în',
+  'privacy policy': 'politica de confidențialitate',
+  'Signed in with Google': 'Conectat cu Google',
+  'Sign out': 'Deconectare',
+  'What this account does': 'Ce face contul ăsta',
+  'Right now, not much: it signs you in, and the site knows your name on whatever device you sign in from. Your ranges, charts, saved numbers and drill progress are still kept by your own browser and do not travel with the account yet.':
+    'Deocamdată, nu mare lucru: te conectează, iar site-ul îți știe numele pe orice dispozitiv de pe care te conectezi. Range-urile, chart-urile, cifrele salvate și progresul la exerciții rămân ținute de browserul tău și încă nu călătoresc cu contul.',
+  'Being signed in changes nothing about how the tools work. If that ever changes, it will say so here.':
+    'Faptul că ești conectat nu schimbă nimic la felul în care merg uneltele. Dacă se schimbă vreodată, o să scrie aici.',
+  'Deleting the account': 'Ștergerea contului',
+  'Write to': 'Scrie la',
+  'and the account and everything attached to it is removed. Signing out on its own just ends the session on this device.':
+    'și contul și tot ce ține de el se șterg. Dacă doar te deconectezi, se încheie sesiunea de pe dispozitivul ăsta, atât.',
 
   'Something broke': 'S-a stricat ceva',
-  'This page hit an error and stopped. Nothing was sent anywhere — these tools run entirely in your browser — but whatever was on screen is gone.':
-    'Pagina a dat de o eroare și s-a oprit. Nu a fost trimis nimic nicăieri — uneltele astea rulează în întregime în browserul tău — dar ce era pe ecran s-a pierdut.',
+  'This page hit an error and stopped. Whatever was on screen is gone, but nothing else was touched.':
+    'Pagina a dat de o eroare și s-a oprit. Ce era pe ecran s-a pierdut, dar nimic altceva nu a fost atins.',
   'Try again': 'Încearcă din nou',
   'Reload the page': 'Reîncarcă pagina',
   'Back to the tools': 'Înapoi la unelte',
@@ -57,6 +176,9 @@ export const ro: Dictionary = {
   'Mystery Bounty': 'Mystery Bounty',
   'Work out what an average bounty is worth in cash and in big blinds, and how much wider it lets you call.':
     'Află cât valorează un bounty mediu în bani și în big blinds, și cu cât mai larg poți da call datorită lui.',
+  'Push or Fold': 'Push or Fold',
+  'The EV of shoving every hand, in chips, against the ranges behind you — and the solved ranges heads-up.':
+    'EV-ul unui shove cu fiecare mână, în chips, împotriva range-urilor din spatele tău — plus range-urile rezolvate heads-up.',
   Bankroll: 'Bankroll',
   'What buy-ins your roll actually supports, from your ROI and field size, at three levels of risk.':
     'Ce buy-in-uri îți susține de fapt bankroll-ul, pornind de la ROI-ul tău și mărimea field-ului, la trei niveluri de risc.',
@@ -2121,11 +2243,12 @@ export const ro: Dictionary = {
   Postflop: 'Postflop',
   Winrate: 'Winrate',
 
-  // Snap Cash, the local app
-  "Snap Cash":
-    "Snap Cash",
-  "Your schedule, your results, and what they add up to \u2014 kept on this machine. This app is never deployed: it holds a database, and a database belongs somewhere you control.":
-    "Programul tău, rezultatele tale și cât fac ele la un loc \u2014 ținute pe mașina asta. Aplicația asta nu se publică niciodată: ține o bază de date, iar o bază de date stă undeva unde ai tu controlul.",
+  // Grind: the schedule, the tracker and the stats, and their front door.
+  // The name stays in English. It is what Romanian players call it too.
+  "Your tournament schedule, your results, and what they add up to — kept in this browser, on this device.":
+    "Programul tău de turnee, rezultatele tale și cât fac ele la un loc — ținute în browserul ăsta, pe dispozitivul ăsta.",
+  "Your tournament schedule, your results, and what they add up to.":
+    "Programul tău de turnee, rezultatele tale și cât fac ele la un loc.",
   "Tonight\u2019s card: what you are playing, what you have passed on, and an alarm before late registration shuts.":
     "Cardul de diseară: ce joci, ce ai lăsat să treacă și o alarmă înainte să se închidă late reg-ul.",
   "Every result you have logged, and what it adds up to \u2014 profit, ROI, ITM, and the worst stretch you have sat through.":
@@ -2140,12 +2263,12 @@ export const ro: Dictionary = {
     "Umple-o cu date demo",
   "to see what the pages look like with six months behind them.":
     "ca să vezi cum arată paginile cu șase luni în spate.",
-  "Why this is separate":
-    "De ce stă separat",
-  "The published tools are a folder of static files with nothing behind them, which is what makes them free to host and impossible to break. These two keep what you put in, so they run locally on their own port. Nothing here is uploaded anywhere.":
-    "Instrumentele publicate sunt un folder de fișiere statice cu nimic în spate, de asta sunt gratis de găzduit și imposibil de stricat. Astea două țin ce pui în ele, așa că rulează local, pe portul lor. Nimic de aici nu se încarcă nicăieri.",
-  "The calculators are at":
-    "Calculatoarele sunt la",
+  "Where this is kept":
+    "Unde se păstrează",
+  "Everything you put in here is stored by your own browser, on this device. It is not uploaded anywhere, and it does not follow you to another phone or computer.":
+    "Tot ce pui aici e păstrat de browserul tău, pe dispozitivul ăsta. Nu se încarcă nicăieri și nu te urmează pe alt telefon sau calculator.",
+  "That also means clearing this site’s data in your browser deletes it, with nobody to ask for it back. The backup below is the only copy that is not in this browser, so take one now and then.":
+    "Asta înseamnă și că, dacă ștergi datele site-ului din browser, se șterg și ele, și nu ai cui să le ceri înapoi. Backup-ul de mai jos e singura copie care nu stă în browserul ăsta, așa că fă câte unul din când în când.",
 
   // Backup and restore
   "Backup":
@@ -2186,12 +2309,194 @@ export const ro: Dictionary = {
     "Fișierul nu a putut fi citit.",
   "That file is not readable as JSON.":
     "Fișierul nu se poate citi ca JSON.",
-  "That file is not a Snap Cash backup.":
-    "Fișierul nu e un backup Snap Cash.",
-  "That file is not a Snap Cash backup \u2014 it has no Snap Cash marker in it.":
-    "Fișierul nu e un backup Snap Cash \u2014 nu are marcajul Snap Cash în el.",
+  "That file is not a Grind backup.":
+    "Fișierul nu e un backup Grind.",
+  "That file is not a Grind backup — it has no Grind marker in it.":
+    "Fișierul nu e un backup Grind — nu are marcajul Grind în el.",
   "That backup does not say which version it is.":
     "Backup-ul nu spune ce versiune e.",
-  "That backup was written by a newer version of Snap Cash, so this one would drop part of it. Update first.":
-    "Backup-ul a fost scris de o versiune mai nouă de Snap Cash, deci asta ar pierde o parte din el. Actualizează întâi.",
+  "That backup was written by a newer version of Grind, so this one would drop part of it. Update first.":
+    "Backup-ul a fost scris de o versiune mai nouă de Grind, deci asta ar pierde o parte din el. Actualizează întâi.",
+  // ----------------------------------------------------------- push or fold --
+  // "Shove", "fold", "call", "range", "stack", "blockers", "equity" and "EV"
+  // stay as they are: a Romanian player who says "arunc" at the table is
+  // talking about something else. "Spot" stays too — it is what the group
+  // chat calls it, and "situație" would be a second name for the same thing.
+  'Short-stacked, the hand is one decision. This puts a number on it: every starting hand, against the ranges you think are behind you, in chips or in prize money.':
+    'Cu stack scurt, mâna e o singură decizie. Aici îi pui un număr: fiecare mână de start, împotriva range-urilor pe care crezi că le au cei din spatele tău, în chips sau în bani din premiu.',
+  'I am shoving': 'Dau shove',
+  'I am facing a shove': 'Primesc un shove',
+  'Chip EV': 'Chip EV',
+  'Prize money': 'Bani din premiu',
+
+  Players: 'Jucători',
+  'Stack (bb)': 'Stack (bb)',
+  'Ante (bb)': 'Ante (bb)',
+  'Ante posted by': 'Ante pus de',
+  'No ante': 'Fără ante',
+  'Big blind': 'Big blind',
+  'Every seat': 'Fiecare loc',
+  'Every seat has your stack unless you give it one of its own.':
+    'Fiecare loc are stack-ul tău, dacă nu îi dai unul al lui.',
+
+  Hero: 'Hero',
+  'Shoving from': 'Shove de pe',
+  'Who is behind, and what they call with': 'Cine e în spate și cu ce dă call',
+  'calls {pct}%': 'dă call cu {pct}%',
+  'Edit range': 'Editează range-ul',
+  'Load a preset…': 'Încarcă un preset…',
+  'Load a preset range': 'Încarcă un range presetat',
+  'Solve this spot': 'Rezolvă spot-ul',
+  'Finds the pair of ranges neither player can improve on, and loads the solved calling range above.':
+    'Găsește perechea de range-uri pe care niciunul dintre jucători nu o poate îmbunătăți și încarcă mai sus range-ul de call rezolvat.',
+  'One player behind only. With more than one there is no single solved answer without saying how the seats behind coordinate, and prize money does not settle that either.':
+    'Doar un jucător în spate. Cu mai mulți nu există un singur răspuns rezolvat fără să spui cum se coordonează locurile din spate, iar banii nu rezolvă nici ei asta.',
+
+  'The shove': 'Shove-ul',
+  'You are in': 'Tu ești pe',
+  'Shove from': 'Shove de pe',
+  'Your stack (bb)': 'Stack-ul tău (bb)',
+  'Their stack (bb)': 'Stack-ul lui (bb)',
+  'What {seat} is shoving': 'Cu ce dă shove {seat}',
+  '{pct}% of hands': '{pct}% din mâini',
+
+  'Solved: {seat} shoves {shove}% and {caller} calls {call}%. The calling range on the left is now the solved one. The chart below is the best answer to that range, so it reads a shade wider than {shove}% — the hands a solve plays only part of the time are exactly the ones sitting on break-even.':
+    'Rezolvat: {seat} dă shove cu {shove}% și {caller} dă call cu {call}%. Range-ul de call din stânga e acum cel rezolvat. Graficul de mai jos e cel mai bun răspuns la range-ul ăla, deci arată un pic mai larg decât {shove}% — mâinile pe care o soluție le joacă doar o parte din timp sunt exact cele aflate la break-even.',
+
+  Shove: 'Shove',
+  '{combos} combos': '{combos} combo-uri',
+  'In the middle': 'În pot',
+  'what getting through wins': 'cât câștigi dacă trece',
+  'shortest stack in the hand': 'cel mai scurt stack din mână',
+  'Thinnest shove': 'Cel mai subțire shove',
+  'best fold {hand}': 'cel mai bun fold {hand}',
+  'every hand shoves': 'orice mână dă shove',
+  '{seat} shoving {stack}bb': '{seat} dă shove cu {stack}bb',
+  'Each cell shows the EV of shoving, in big blinds, against folding.':
+    'Fiecare celulă arată EV-ul unui shove, în big blinds, față de fold.',
+
+  '{hand} in detail': '{hand} în detaliu',
+  'Shove EV': 'EV shove',
+  'Everybody folds': 'Toți dau fold',
+  Called: 'Primești call',
+  'Equity when called': 'Equity când primești call',
+  'Too close to call: {ev}bb is inside what the equity table itself can resolve, so as far as these numbers can tell this hand is break-even.':
+    'Prea la limită: {ev}bb intră în marja tabelului de equity, așa că din câte spun cifrele astea mâna e la break-even.',
+  'Shove. It beats folding by {ev}bb, and it gets through uncalled {fold}% of the time.':
+    'Shove. Bate fold-ul cu {ev}bb și trece fără call în {fold}% din cazuri.',
+  'Fold. Shoving costs {ev}bb against passing.':
+    'Fold. Shove-ul costă {ev}bb față de pas.',
+
+  'Equity needed': 'Equity necesar',
+  'into {pot}bb': 'într-un pot de {pot}bb',
+  'Already in': 'Deja în pot',
+  'blind and ante': 'blind și ante',
+  '{caller} against {shover} shoving {shove}bb':
+    '{caller} împotriva unui shove de {shove}bb de la {shover}',
+  'Each cell shows equity against the shoving range.':
+    'Fiecare celulă arată equity împotriva range-ului de shove.',
+  Equity: 'Equity',
+  Needed: 'Necesar',
+  'Call EV': 'EV call',
+
+  // The grid legend. The action names are already in the dictionary from the
+  // other pages and stay in English anyway; only this one is prose.
+  shove: 'shove',
+  'too close to call': 'prea la limită',
+
+  'What this assumes': 'Ce presupune',
+  'Chips, not prize money. Near a bubble or a pay jump this shoves wider than you should — switch to prize money to see by how much.':
+    'Chips, nu bani din premiu. Lângă un bubble sau un salt de premiu asta dă shove mai larg decât ar trebui — comută pe bani ca să vezi cu cât.',
+  'The hand ends heads-up. With more than one player behind, whoever calls first gets the pot to themselves — overcalls are not costed, so a loose table reads a little better here than it plays.':
+    'Mâna se termină heads-up. Cu mai mulți jucători în spate, cine dă call primul ia potul doar pentru el — overcall-urile nu sunt socotite, deci o masă loose arată aici un pic mai bine decât se joacă.',
+  'Blockers count. Every frequency on this page is worked out with your own two cards already out of the deck.':
+    'Blockerii contează. Fiecare frecvență din pagina asta e calculată cu propriile tale două cărți deja scoase din pachet.',
+  'Equities come from a table of all 169 hands against each other, built from {boards} boards and accurate to ±{margin}%. Hands inside that margin are ringed rather than decided.':
+    'Equity-urile vin dintr-un tabel cu toate cele 169 de mâini una împotriva alteia, construit din {boards} board-uri și precis până la ±{margin}%. Mâinile care intră în marja asta sunt încercuite, nu decise.',
+
+  // What the seat is doing, for the range dialog's heading.
+  'calls a shove with': 'dă call la un shove cu',
+  shoves: 'dă shove cu',
+
+  '{hand}: shoving beats folding by {ev}bb. Everybody folds {fold}% of the time; when called, {equity}% equity.':
+    '{hand}: shove-ul bate fold-ul cu {ev}bb. Toți dau fold în {fold}% din cazuri; când primești call, {equity}% equity.',
+  '{hand}: {equity}% against the shove, needing {needed}%. Calling beats folding by {ev}bb.':
+    '{hand}: {equity}% împotriva shove-ului, cu {needed}% necesar. Call-ul bate fold-ul cu {ev}bb.',
+
+  // ------------------------------------------- push or fold, in prize money --
+  // "ICM", "bubble", "payout", "pool", "premium", "equity" and "pot odds"
+  // stay English: they are the words Romanian players use for them, and a
+  // translation would be a second name for the same idea.
+  'The money': 'Banii',
+  'Payout structure': 'Structura de payout',
+  'Winner takes all': 'Câștigătorul ia tot',
+  'Heads-up, 65/35': 'Heads-up, 65/35',
+  'Three-handed, 50/30/20': 'În trei, 50/30/20',
+  'Six-handed final table': 'Masă finală de șase',
+  'Nine-handed final table': 'Masă finală de nouă',
+  'On the bubble': 'Pe bulă',
+  'Satellite, seats only': 'Satelit, doar locuri',
+
+  'Load a structure…': 'Încarcă o structură…',
+  'What each place pays': 'Cât plătește fiecare loc',
+  'Best place first, separated by slashes, spaces or commas.':
+    'Primul loc întâi, separate prin slash, spații sau virgule.',
+  '{typed} places typed but only {players} seats dealt in, so the first {places} of them are in play: a pool of {pool}.':
+    'Ai scris {typed} locuri, dar sunt doar {players} jucători la masă, deci primele {places} contează: un pool de {pool}.',
+  '{places} of {players} paid, a pool of {pool}. Any units will do — percentages, buy-ins or cash — so long as they are all the same.':
+    '{places} din {players} plătiți, un pool de {pool}. Orice unitate merge — procente, buy-in-uri sau bani — atât timp cât sunt toate la fel.',
+  'Two players and two prizes make prize money a straight line in chips, so there is nothing here for ICM to bend and every premium below is zero. That is the right answer, not a broken one: heads-up for the title, chips are the money. Deal a third stack in to see a premium appear.':
+    'Doi jucători și două premii fac din bani o linie dreaptă în chips, deci ICM nu are ce să îndoaie aici și orice premium de mai jos e zero. Ăsta e răspunsul corect, nu unul stricat: heads-up pentru titlu, chips-urile sunt banii. Mai bagă un stack în joc ca să apară un premium.',
+  'The stacks not in the hand': 'Stack-urile care nu sunt în mână',
+  'They have folded, but what they hold still decides what every finish is worth, so the money changes with them.':
+    'Au dat fold, dar cât au în față decide în continuare cât valorează fiecare loc, deci banii se schimbă odată cu ele.',
+  'Finds the pair of ranges neither player can improve on in prize money, with both sides paying their own risk premium.':
+    'Găsește perechea de range-uri pe care niciun jucător nu o poate îmbunătăți în bani, cu risk premium de ambele părți.',
+  'Solved in money: {seat} shoves {shove}% and {caller} calls {call}%. Both sides have their own risk premium, which is why the shove can be wider than the chip answer while the call is much tighter — a caller who has more to lose is what pays for the extra shoves.':
+    'Rezolvat în bani: {seat} dă shove cu {shove}% și {caller} dă call cu {call}%. Fiecare parte are propriul risk premium, de aceea shove-ul poate fi mai larg decât răspunsul în chips în timp ce call-ul e mult mai strâns — un jucător care are mai multe de pierdut e exact ce plătește shove-urile în plus.',
+  'chips would shove {pct}%': 'în chips ai da shove cu {pct}%',
+  'chips would call {pct}%': 'în chips ai da call cu {pct}%',
+  'Folding is worth': 'Fold-ul valorează',
+  'of the prize pool, as it stands': 'din pool, așa cum stau lucrurile',
+  'points of the pool': 'puncte din pool',
+  'chips: {pct}%': 'chips: {pct}%',
+  'equity risked per equity won': 'equity riscat pentru fiecare equity câștigat',
+  '{premium} points more than the chips ask': 'cu {premium} puncte mai mult decât cer chips-urile',
+  '{premium} points less than the chips ask': 'cu {premium} puncte mai puțin decât cer chips-urile',
+  'Each cell shows what shoving gains over folding, in points of the prize pool.':
+    'Fiecare celulă arată cât câștigă shove-ul față de fold, în puncte din pool.',
+  'Each cell shows equity against the shoving range. The money asks for {needed}% where the chips ask for {chips}%.':
+    'Fiecare celulă arată equity-ul împotriva range-ului de shove. Banii cer {needed}%, chips-urile cer {chips}%.',
+  '{hand}: shoving is worth {ev} points of the prize pool more than folding. Everybody folds {fold}% of the time; when called, {equity}% equity.':
+    '{hand}: shove-ul valorează cu {ev} puncte din pool mai mult decât fold-ul. Toți dau fold în {fold}% din cazuri; când primești call, {equity}% equity.',
+  '{hand}: {equity}% against the shove. The money asks for {needed}%, the chips for {chips}%.':
+    '{hand}: {equity}% împotriva shove-ului. Banii cer {needed}%, chips-urile {chips}%.',
+  'Too close to call: {ev} points is inside what the equity table itself can resolve, so as far as these numbers can tell this hand is break-even.':
+    'Prea aproape ca să decizi: {ev} puncte intră în marja tabelului de equity, deci din câte spun cifrele astea mâna e la break-even.',
+  'Shove. Folding is worth {fold} of the pool and shoving is worth {total}, so it gains {ev}.':
+    'Shove. Fold-ul valorează {fold} din pool, shove-ul valorează {total}, deci câștigi {ev}.',
+  'Fold. Shoving gives up {ev} points of the pool, whatever it does to your stack.':
+    'Fold. Shove-ul pierde {ev} puncte din pool, indiferent ce face cu stack-ul tău.',
+  'Chips agree: {ev}bb.': 'Chips-urile sunt de acord: {ev}bb.',
+  'Chips disagree — they shove it, for {ev}bb. This is a hand the prize ladder takes away from you.':
+    'Chips-urile nu sunt de acord — ele dau shove, pentru {ev}bb. E o mână pe care scara premiilor ți-o ia.',
+  'Chips disagree — they fold it, at {ev}bb. The pay jumps make it a shove anyway.':
+    'Chips-urile nu sunt de acord — ele dau fold, la {ev}bb. Salturile de premiu o fac shove oricum.',
+  'Too close to call: {equity}% against a price of {needed}% is inside what the equity table itself can resolve, so this hand is break-even as far as these numbers can tell.':
+    'Prea aproape ca să decizi: {equity}% față de un preț de {needed}% intră în marja tabelului de equity, deci mâna e la break-even din câte spun cifrele astea.',
+  'Call. It clears the price the ladder sets, not just the pot odds.':
+    'Call. Trece de prețul pus de scara premiilor, nu doar de pot odds.',
+  'Fold. The pot odds are there — {equity}% against {chips}% — but the money wants {needed}%, and busting costs more than the pot pays.':
+    'Fold. Pot odds-urile sunt acolo — {equity}% față de {chips}% — dar banii cer {needed}%, iar ieșirea din turneu costă mai mult decât plătește potul.',
+  'Fold. It is short of the price in chips, let alone in money.':
+    'Fold. Nu ajunge la preț nici în chips, darămite în bani.',
+  'The table is the tournament. ICM values every stack still in play, so the seats dealt in are treated as the whole field left. At a final table that is exactly true; three tables out it is not, and the premium will read high.':
+    'Masa e turneul. ICM evaluează fiecare stack rămas în joc, deci locurile împărțite sunt tratate ca tot ce a mai rămas din field. La o masă finală asta e exact adevărat; cu trei mese rămase nu e, iar premium-ul va părea mai mare decât e.',
+  'Folding gives the blinds to the big blind. The hand carries on without you and anybody left might win it, so this is the one honest shortcut in here. Heads-up it is exact; multiway it is the baseline everything else is measured against.':
+    'Fold-ul dă blindurile la big blind. Mâna continuă fără tine și o poate câștiga oricine a rămas, deci ăsta e singurul compromis asumat de aici. Heads-up e exact; multiway e reperul față de care se măsoară tot restul.',
+  'Malmuth–Harville, the model every tournament tool uses: your chance of winning is your share of the chips, and each place after that is the same question asked again. It knows nothing about position, skill or the blinds going up.':
+    'Malmuth–Harville, modelul folosit de orice tool de turnee: șansa ta de a câștiga e cota ta din chips, iar fiecare loc de după e aceeași întrebare pusă din nou. Nu știe nimic despre poziție, skill sau blindurile care cresc.',
+  'The ranges behind you are whatever you say they are, and a range worked out from chips is too wide for a bubble — the seat behind has a premium too. Solve the spot instead of charting it and both sides get one.':
+    'Range-urile din spatele tău sunt cele pe care le spui tu, iar un range calculat în chips e prea larg pentru un bubble — și locul din spate are un premium. Rezolvă spot-ul în loc să îl desenezi și îl primesc amândoi.',
+
 }

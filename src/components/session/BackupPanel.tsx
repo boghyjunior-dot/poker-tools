@@ -5,7 +5,7 @@
  * data: a backup that saved the results and left the schedule and the
  * bankrolls behind would be the same half-measure the CSV export already is.
  *
- * Restoring is the only destructive thing in Snap Cash, so it is two steps
+ * Restoring is the only destructive thing in Grind, so it is two steps
  * with the numbers on screen between them. The first step reads the file and
  * says what is in it against what is here; the second is the only button
  * that writes.

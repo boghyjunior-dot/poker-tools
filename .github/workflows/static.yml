@@ -34,7 +34,7 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
-        # Every publish flag is read at build time, so this file is the only
+        # Every publish flag is read at build time, so this block is the only
         # place that decides what is on the live site. A page whose variable
         # is not set here is left out of the build entirely: its HTML never
         # reaches dist, so there is no URL to open and none of its code or
@@ -42,10 +42,18 @@ jobs:
         #
         # The MTT Challenge is held back until enough people have signed up.
         # With the variable gone the front door greys its card out and says
-        # "Coming soon" by itself. To open it again, uncomment these two
-        # lines and push.
-        # env:
+        # "Coming soon" by itself. To open it again, add
         #   VITE_PUBLISH_CHALLENGE: 'true'
+        # to the list below and push.
+        env:
+          # Accounts. Both are public values that ship in the bundle; they are
+          # secrets here only so the dashboard is the one place they live.
+          # Unset, these are empty strings, which readConfig treats as "this
+          # build has no accounts" — the sign-in button does not render and
+          # nothing contacts Supabase or Google. So a fork, or this repo
+          # before the project exists, still builds and deploys the site.
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
