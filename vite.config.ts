@@ -31,13 +31,18 @@ const PAGES = [
  * dev server still serves the HTML from the project root, but the file never
  * reaches `dist`, so there is no URL to stumble onto and nothing to index.
  */
-const LOCAL_ONLY: { name: string; variable: string }[] = [
+const LOCAL_ONLY: { name: string; variable: string; unlisted?: boolean }[] = [
   { name: 'roadmap', variable: 'VITE_PUBLISH_ROADMAP' },
   { name: 'bounty', variable: 'VITE_PUBLISH_IN_REVIEW' },
   { name: 'pushfold', variable: 'VITE_PUBLISH_IN_REVIEW' },
   { name: 'charts', variable: 'VITE_PUBLISH_KNOWLEDGE' },
   { name: 'quiz', variable: 'VITE_PUBLISH_KNOWLEDGE' },
   { name: 'leaderboard', variable: 'VITE_PUBLISH_CHALLENGE' },
+  // One leaderboard, by id. On the same variable as the list it is opened
+  // from: either both exist or neither does. Unlisted, because the bare
+  // address is not a page of anything — it needs an id, most of them are
+  // private, and it is marked noindex — so it has no place in a sitemap.
+  { name: 'challenge', variable: 'VITE_PUBLISH_CHALLENGE', unlisted: true },
   { name: 'calculator', variable: 'VITE_PUBLISH_CHALLENGE' },
   // Grind: the front door and its three screens, on one variable because none
   // of them is any use without the others. They were a separate local app
@@ -160,6 +165,11 @@ function findToolList(node: unknown): ToolList | null {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const published = LOCAL_ONLY.filter((page) => isOn(env[page.variable])).map((page) => page.name)
+  // What goes in the sitemap: everything published, less the pages that
+  // are built but are not addresses to hand a search engine.
+  const listed = LOCAL_ONLY.filter((page) => isOn(env[page.variable]) && !page.unlisted).map(
+    (page) => page.name,
+  )
   const heldBack = LOCAL_ONLY.filter((page) => !isOn(env[page.variable])).map((page) => page.name)
 
   const input = Object.fromEntries(
@@ -178,7 +188,7 @@ export default defineConfig(({ mode }) => {
     // reach them and take a backup. PORT still wins, for two checkouts
     // running at once.
     server: { port: Number(process.env.PORT) || 5174 },
-    plugins: [react(), tailwindcss(), publishedPages(published, heldBack)],
+    plugins: [react(), tailwindcss(), publishedPages(listed, heldBack)],
     build: {
       rollupOptions: { input },
     },

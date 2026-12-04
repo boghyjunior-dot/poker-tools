@@ -14,13 +14,18 @@
  * a description of the site in front of them, so the page reads the same
  * switch the sign-in button does.
  *
+ * Leaderboards are conditional for the same reason, and they matter more:
+ * they are the one feature that puts what a visitor types, and a picture
+ * they attach, on a server where other people can see it. A build that has
+ * them says so in detail; a build that does not says nothing about them.
+ *
  * Anything that changes what is collected has to change this page in the
  * same commit, and the date below is the one to bump when it does.
  */
 
 import { BackToMenu } from './BackToMenu'
 import { Footer } from './Footer'
-import { FEATURE_GRIND_ENABLED } from '../lib/featureFlags'
+import { FEATURE_CHALLENGE_ENABLED, FEATURE_GRIND_ENABLED } from '../lib/featureFlags'
 import { authIsConfigured } from '../lib/supabase'
 import { useT } from '../lib/i18n'
 
@@ -50,6 +55,8 @@ function Mail() {
 export function PrivacyPage() {
   const t = useT()
   const accounts = authIsConfigured()
+  // Leaderboards need both: the pages, and somewhere to sign in to.
+  const boards = accounts && FEATURE_CHALLENGE_ENABLED
 
   return (
     <div className="min-h-screen px-4 py-6">
@@ -64,7 +71,11 @@ export function PrivacyPage() {
           <section className="rounded-xl border border-emerald-800/60 bg-emerald-950/20 p-5">
             <h2 className="text-sm font-semibold text-white">{t('The short version')}</h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-300">
-              {accounts
+              {boards
+                ? t(
+                    'There is no analytics, no advertising and no tracking of any kind. The calculators and drills ask you for nothing, and what they remember, your own browser remembers, on your own device. The one exception is a leaderboard: if you sign in and join one, the results and screenshots you enter are stored on a server so the other players can see them.',
+                  )
+                : accounts
                 ? t(
                     'There is no analytics, no advertising and no tracking of any kind. You can sign in with Google if you want to, and nothing on the site asks you to. What the tools remember, your own browser remembers, on your own device.',
                   )
@@ -95,7 +106,11 @@ export function PrivacyPage() {
                   )}
             </p>
             <p>
-              {accounts
+              {boards
+                ? t(
+                    'There are no third-party fonts, no content delivery networks, no embedded videos and no social buttons. Apart from the sign-in and the leaderboards described below, everything the page loads comes from this domain.',
+                  )
+                : accounts
                 ? t(
                     'There are no third-party fonts, no content delivery networks, no embedded videos and no social buttons. Apart from the sign-in described below, everything the page loads comes from this domain.',
                   )
@@ -123,9 +138,13 @@ export function PrivacyPage() {
                 )}
               </p>
               <p>
-                {t(
-                  'An account does nothing else yet. No ranges, charts, numbers or drill progress are stored on a server — all of that still lives only in your own browser, whether you are signed in or not.',
-                )}
+                {boards
+                  ? t(
+                      'The account is used for one thing: the leaderboards described below. No ranges, charts, numbers or drill progress are stored on a server — all of that still lives only in your own browser, whether you are signed in or not.',
+                    )
+                  : t(
+                      'An account does nothing else yet. No ranges, charts, numbers or drill progress are stored on a server — all of that still lives only in your own browser, whether you are signed in or not.',
+                    )}
               </p>
               <p>
                 {t('To delete an account and everything attached to it, write to')} <Mail />
@@ -158,7 +177,11 @@ export function PrivacyPage() {
               </li>
             </ul>
             <p>
-              {accounts
+              {boards
+                ? t(
+                    'You can delete all of it at any time by clearing site data for snapper.poker in your browser settings. The only things kept anywhere else are the account itself, if you made one, and what you have put into leaderboards.',
+                  )
+                : accounts
                 ? t(
                     'You can delete all of it at any time by clearing site data for snapper.poker in your browser settings. The only thing kept anywhere else is the account itself, if you made one.',
                   )
@@ -170,9 +193,13 @@ export function PrivacyPage() {
 
           <Section title={t('Files you import')}>
             <p>
-              {t(
-                'Some tools take a file — a tracker export in the Leak Finder, a chart or quiz deck elsewhere. These are read by your browser and processed on your own machine. They are not uploaded, because there is nowhere to upload them to.',
-              )}
+              {boards
+                ? t(
+                    'Some tools take a file — a tracker export in the Leak Finder, a chart or quiz deck elsewhere. These are read by your browser and processed on your own machine, and are not uploaded. The only file the site ever uploads is a screenshot you attach to a leaderboard result.',
+                  )
+                : t(
+                    'Some tools take a file — a tracker export in the Leak Finder, a chart or quiz deck elsewhere. These are read by your browser and processed on your own machine. They are not uploaded, because there is nowhere to upload them to.',
+                  )}
             </p>
           </Section>
 
@@ -184,20 +211,37 @@ export function PrivacyPage() {
             </p>
           </Section>
 
-          <Section title={t('The MTT Challenge')}>
-            <p>
-              {t(
-                'Players who enter the challenge are listed by the name they chose, alongside their tournament results and standings, on a page anyone with the link can read. Entries and results are sent in by the players themselves and typed into the site by hand.',
-              )}
-            </p>
-            <p>
-              {t(
-                'If you are in it and want your name changed or your entry removed, write to',
-              )}{' '}
-              <Mail />
-              {t(' and it will be done.')}
-            </p>
-          </Section>
+          {boards && (
+            <Section title={t('Leaderboards')}>
+              <p>
+                {t(
+                  'Leaderboards are the one part of the site that keeps what you give it on a server. They need an account, and nothing in this section happens unless you start or join one.',
+                )}
+              </p>
+              <p>
+                {t(
+                  'When you start a leaderboard, its name and description are stored. When you join one, the player name you choose is stored and shown to everybody who can see that leaderboard: anybody at all if it is public, only its players if it is private. Your Google name, email address and picture are never shown to other players.',
+                )}
+              </p>
+              <p>
+                {t(
+                  'Each result you enter is stored with the details you typed and the screenshot you attached. The details appear on the table. The screenshot can be opened only by the players in that leaderboard, never by the public. It is scaled down and re-encoded in your browser before it is sent, which also drops any hidden data the original file carried.',
+                )}
+              </p>
+              <p>
+                {t(
+                  'Look at what a screenshot shows before you attach it. A poker client usually shows your screen name, and sometimes a balance, and everybody in the leaderboard will be able to see it.',
+                )}
+              </p>
+              <p>
+                {t(
+                  'All of this is held by Supabase, alongside the account. You can remove any result you entered; leave a leaderboard, which deletes your results and screenshots in it; or delete a leaderboard you started, which deletes everything in it. The organiser of a leaderboard can also remove a result or a player. For anything else, write to',
+                )}{' '}
+                <Mail />
+                {t('.')}
+              </p>
+            </Section>
+          )}
 
           <Section title={t('If you email')}>
             <p>
@@ -214,12 +258,16 @@ export function PrivacyPage() {
               )}
             </p>
             <p>
-              {accounts
+              {boards
                 ? t(
-                    'In practice, the personal data that exists here is your account, if you made one, a challenge entry, if you have one, and any email you have sent. Everything else is on your own device, where it is yours to delete.',
+                    'In practice, the personal data that exists here is your account, if you made one, what you have entered into leaderboards, and any email you have sent. Everything else is on your own device, where it is yours to delete.',
+                  )
+                : accounts
+                ? t(
+                    'In practice, the personal data that exists here is your account, if you made one, and any email you have sent. Everything else is on your own device, where it is yours to delete.',
                   )
                 : t(
-                    'In practice, the only personal data that exists here is a challenge entry, if you have one, and any email you have sent. Everything else is on your own device, where it is yours to delete.',
+                    'In practice, the only personal data that exists here is any email you have sent. Everything else is on your own device, where it is yours to delete.',
                   )}
             </p>
           </Section>

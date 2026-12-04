@@ -17,12 +17,16 @@ import {
   previewResult,
   proofPath,
   readAddress,
+  readReturn,
   readResult,
   rosterOf,
   safeReturn,
   shareLink,
   tidy,
   toChallengeResults,
+  writeReturn,
+  parseInvite,
+  RETURN_MINUTES,
   type Challenge,
   type ChallengeMember,
   type ResultDraft,
@@ -484,6 +488,51 @@ describe('where to go back to after signing in', () => {
     ]) {
       expect(safeReturn(value)).toBeNull()
     }
+  })
+})
+
+describe('remembering the way back across a sign-in', () => {
+  const now = 1_800_000_000_000
+  const to = challengeHref(C1, INVITE)
+
+  it('reads back what it wrote', () => {
+    expect(readReturn(writeReturn(to, now), now + 60_000)).toBe(to)
+  })
+
+  it('will not write an address that is not this site', () => {
+    expect(writeReturn('https://evil.example/', now)).toBeNull()
+  })
+
+  it('forgets after a quarter of an hour', () => {
+    const stored = writeReturn(to, now)
+    expect(readReturn(stored, now + RETURN_MINUTES * 60_000)).toBe(to)
+    expect(readReturn(stored, now + RETURN_MINUTES * 60_000 + 1)).toBeNull()
+  })
+
+  it('refuses one dated in the future, which nothing honest writes', () => {
+    expect(readReturn(writeReturn(to, now + 5000), now)).toBeNull()
+  })
+
+  it('refuses a stored address somebody tampered with', () => {
+    expect(readReturn(JSON.stringify({ to: 'https://evil.example/', at: now }), now)).toBeNull()
+    expect(readReturn(JSON.stringify({ to, at: 'now' }), now)).toBeNull()
+    expect(readReturn('{not json', now)).toBeNull()
+    expect(readReturn('null', now)).toBeNull()
+    expect(readReturn(null, now)).toBeNull()
+  })
+})
+
+describe('what an invite link shows', () => {
+  it('reads the name and the size, and nothing about who is in it', () => {
+    expect(
+      parseInvite({ id: C1, name: 'Friday crew', description: '', visibility: 'private', members: '4' }),
+    ).toEqual({ id: C1, name: 'Friday crew', description: '', visibility: 'private', members: 4 })
+  })
+
+  it('refuses a row with no id or no name', () => {
+    expect(parseInvite({ id: 'x', name: 'Friday crew' })).toBeNull()
+    expect(parseInvite({ id: C1, name: '' })).toBeNull()
+    expect(parseInvite(undefined)).toBeNull()
   })
 })
 

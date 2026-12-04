@@ -13,7 +13,7 @@ import { Footer } from '../Footer'
 import { LocalOnlyBanner } from '../LocalOnlyBanner'
 import { CHALLENGE_VARIABLE, FEATURE_CHALLENGE_PUBLISHED } from '../../lib/featureFlags'
 import { useT } from '../../lib/i18n'
-import { CHALLENGE_NAME, SEASON, STAKE_CEILING, STAKE_FLOOR } from '../../lib/leaderboard'
+import { CHALLENGE_NAME, STAKE_CEILING, STAKE_FLOOR } from '../../lib/leaderboard'
 import { ScoreCalculator } from './ScoreCalculator'
 
 export function CalculatorPage() {
@@ -42,7 +42,7 @@ export function CalculatorPage() {
           </p>
           <p className="mt-1.5 text-xs text-slate-500">
             {t(
-              'N entries, R where you finished, Bty the bounty money, Bi the buy-in — and only ${low} to ${high} buy-ins are in the challenge at all.',
+              'N entries, R where you finished, Bty the bounty money, Bi the buy-in — and only ${low} to ${high} buy-ins score at all.',
               { low: STAKE_FLOOR, high: STAKE_CEILING },
             )}
           </p>
@@ -52,12 +52,12 @@ export function CalculatorPage() {
         </section>
 
         <p className="mt-4 text-xs text-slate-500">
-          {t('The full points table for the {season} season is on the', { season: SEASON })}{' '}
+          {t('The table of what each finish is worth is on every leaderboard. Find one, or start your own, on the')}{' '}
           <a
             href="./leaderboard.html"
             className="font-medium text-indigo-400 underline-offset-2 hover:underline"
           >
-            {t('challenge page')}
+            {t('leaderboards page')}
           </a>
           .
         </p>

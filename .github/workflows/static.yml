@@ -39,13 +39,15 @@ jobs:
         # is not set here is left out of the build entirely: its HTML never
         # reaches dist, so there is no URL to open and none of its code or
         # its results are in any bundle that does ship.
-        #
-        # The MTT Challenge is held back until enough people have signed up.
-        # With the variable gone the front door greys its card out and says
-        # "Coming soon" by itself. To open it again, add
-        #   VITE_PUBLISH_CHALLENGE: 'true'
-        # to the list below and push.
         env:
+          # MTT Leaderboard: the list of leaderboards, the page for one, and
+          # the score calculator. On. It needs the two Supabase values below
+          # and the SQL in supabase/migrations/ to have been run against that
+          # project; without the first it says accounts are not set up, and
+          # without the second it says leaderboards are not switched on yet.
+          # To take it back off the site, delete this line and push: the
+          # front door greys its card out and says "Coming soon" by itself.
+          VITE_PUBLISH_CHALLENGE: 'true'
           # Accounts. Both are public values that ship in the bundle; they are
           # secrets here only so the dashboard is the one place they live.
           # Unset, these are empty strings, which readConfig treats as "this

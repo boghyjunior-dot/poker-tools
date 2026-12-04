@@ -128,24 +128,68 @@ Sign out, and the badge goes back to "Sign in".
 
 ## What an account currently does
 
-Signs you in. That is all, and the interface says so in as many words.
+One thing: MTT Leaderboards. The tools still keep everything in the browser,
+and nothing about them is synced.
 
-There is no table, no sync and no row-level security policy yet, because
-nothing is written to the database — the tools still keep everything in the
-browser. That is a deliberate stopping point: sign-in is the part that needs
-external setup, and it is worth having working and verified before anything
-depends on it.
+A leaderboard is rows in three tables and screenshots in one private bucket,
+all of it set up by a single script. That is step 6.
 
-When data does start moving, two things have to happen in the same change:
+## 6. Switch the leaderboards on
 
-- **Row-level security on, before the first table.** A table without a policy
-  and a public anon key is a table anyone can read. Supabase warns about this;
-  the warning is correct.
-- **The privacy page updated.** It already has a sign-in section that appears
-  only on a configured build — see
-  [`src/components/PrivacyPage.tsx`](../src/components/PrivacyPage.tsx) — and
-  it currently states that nothing of yours is stored on a server. That
-  sentence stops being true the moment the first row is written.
+Two halves, and it needs both.
+
+**The database.** Open the Supabase dashboard, go to **SQL Editor**, paste the
+whole of
+[`supabase/migrations/0001_mtt_leaderboard.sql`](../supabase/migrations/0001_mtt_leaderboard.sql)
+and run it. Once. It is written to be safe to run again, so a second run after
+an edit does no harm.
+
+It creates:
+
+- `challenges`, `challenge_members` and `challenge_results`, with row-level
+  security on from the first statement. Who may read or write a row is decided
+  there and nowhere else — the code in the browser only asks.
+- Three functions the site calls: `create_challenge`, `join_challenge` and
+  `challenge_invite`. Leaderboards and memberships are only ever made through
+  these, which is where the limits live (ten leaderboards per person, five
+  hundred players per leaderboard, one player per name).
+- A private storage bucket called `proofs`, 3 MB a file, images only. A
+  screenshot is readable by the members of its leaderboard and nobody else,
+  public leaderboards included.
+
+To check it took: **Table Editor** shows the three tables, each marked as
+having RLS enabled, and **Storage** shows `proofs` marked private.
+
+**The site.** The pages are held back by a build flag, like every other
+unfinished thing here. In
+[`.github/workflows/static.yml`](../.github/workflows/static.yml) the Build
+step sets
+
+    VITE_PUBLISH_CHALLENGE: 'true'
+
+and that is what puts `leaderboard.html`, `challenge.html` and
+`calculator.html` into the build. Delete the line and push to take them back
+off.
+
+If the flag is on and the script has not been run, nothing breaks: the pages
+load and say leaderboards have not been switched on yet.
+
+### Things worth knowing afterwards
+
+- **Deleting a user.** Removing somebody under **Authentication → Users**
+  removes their memberships and results with them, and the leaderboards they
+  organised. Their screenshots are files, which the database cannot delete on
+  its own: clear `proofs/<leaderboard id>/<user id>/` under **Storage** as
+  well.
+- **Orphaned screenshots.** The site deletes a screenshot before the result
+  it belongs to. If that request fails the result still goes, and the file is
+  left behind — unreachable, since nothing links to it and the bucket is
+  private, but still stored. A folder under `proofs` whose leaderboard no
+  longer exists is safe to delete.
+- **The privacy page.** It describes leaderboards only on a build that has
+  them — see [`src/components/PrivacyPage.tsx`](../src/components/PrivacyPage.tsx).
+  Anything that changes what is stored has to change that page in the same
+  commit.
 
 ## If something goes wrong
 

@@ -142,6 +142,33 @@ export function parseChallenge(raw: unknown): Challenge | null {
   }
 }
 
+/**
+ * What an invite link shows somebody who is not in yet: enough to know what
+ * they are being asked to join, and nothing about who is in it.
+ */
+export interface InvitePreview {
+  id: string
+  name: string
+  description: string
+  visibility: Visibility
+  members: number | null
+}
+
+export function parseInvite(raw: unknown): InvitePreview | null {
+  if (typeof raw !== 'object' || raw === null) return null
+  const row = raw as Record<string, unknown>
+  if (!isUuid(row.id)) return null
+  const name = tidy(text(row.name))
+  if (name === '') return null
+  return {
+    id: row.id,
+    name,
+    description: text(row.description),
+    visibility: row.visibility === 'public' ? 'public' : 'private',
+    members: countOrNull(row.members),
+  }
+}
+
 export function parseMember(raw: unknown): ChallengeMember | null {
   if (typeof raw !== 'object' || raw === null) return null
   const row = raw as Record<string, unknown>
@@ -488,6 +515,38 @@ export function safeReturn(value: unknown): string | null {
   return /^\.\/[a-z-]+\.html(\?[A-Za-z0-9=&%_.-]*)?$/.test(value) ? value : null
 }
 
+/** How long a remembered way back is good for. Signing in takes a minute. */
+export const RETURN_MINUTES = 15
+
+/** What goes into storage: where to, and when it was asked for. */
+export function writeReturn(to: string, now: number): string | null {
+  const safe = safeReturn(to)
+  return safe === null ? null : JSON.stringify({ to: safe, at: now })
+}
+
+/**
+ * Read it back out, or nothing.
+ *
+ * It expires, because storage outlives the intention: somebody who gave up
+ * at Google's screen and signs in from the account page an hour later did
+ * not ask to be taken anywhere, and being moved off the page they just
+ * opened would look like the site misbehaving.
+ */
+export function readReturn(raw: unknown, now: number): string | null {
+  if (typeof raw !== 'string') return null
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(raw)
+  } catch {
+    return null
+  }
+  if (typeof parsed !== 'object' || parsed === null) return null
+  const { to, at } = parsed as { to?: unknown; at?: unknown }
+  if (typeof at !== 'number' || !Number.isFinite(at)) return null
+  if (now < at || now - at > RETURN_MINUTES * 60_000) return null
+  return safeReturn(to)
+}
+
 // ------------------------------------------------------------------ errors --
 
 /**
@@ -503,6 +562,12 @@ const KNOWN_ERRORS: Record<string, string> = {
   challenge_not_found: 'That leaderboard does not exist, or the invite link is not valid.',
   challenge_full: 'That leaderboard is full.',
   name_taken: 'Somebody in this leaderboard already plays under that name. Pick another.',
+  // Raised by the store rather than the database: the SQL has not been run
+  // against this project, the build has no project, or the database let a
+  // delete through without deleting anything.
+  not_set_up: 'Leaderboards have not been switched on for this site yet.',
+  not_configured: 'Leaderboards need accounts, and this build has none set up.',
+  not_allowed: 'You are not allowed to do that, or it was already gone.',
 }
 
 export const GENERIC_ERROR = 'That did not work. Check your connection and try again.'

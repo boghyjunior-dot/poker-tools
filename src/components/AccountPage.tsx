@@ -6,13 +6,21 @@
  * cope with arriving back carrying `?code=`, so instead this is the only
  * address Supabase ever has to send anybody to.
  *
- * It is also deliberately plain about what an account currently buys, which
- * is a name and not much else: there is no sync yet. Promising storage the
- * site does not have would be the one way to make a login worse than none.
+ * It is also deliberately plain about what an account currently buys:
+ * leaderboards, on a build that has them, and otherwise a name and not much
+ * else. There is no sync of the tools. Promising storage the site does not
+ * have would be the one way to make a login worse than none.
+ *
+ * Arriving here signed in is not always the end of the journey. Somebody who
+ * pressed "sign in to join" on an invitation wanted the invitation, so if a
+ * page left a note of where it was, this one goes back there; see
+ * `returnTo.ts`.
  */
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { signInWithGoogle, signOut, useAuth } from '../lib/auth'
+import { FEATURE_CHALLENGE_ENABLED } from '../lib/featureFlags'
+import { takeReturn } from '../lib/returnTo'
 import { useT } from '../lib/i18n'
 import { BackToMenu } from './BackToMenu'
 import { Footer } from './Footer'
@@ -147,16 +155,40 @@ function SignedIn({
 
       <Panel>
         <h2 className="text-sm font-semibold text-white">{t('What this account does')}</h2>
-        <p className="mt-2 text-sm leading-relaxed text-slate-400">
-          {t(
-            'Right now, not much: it signs you in, and the site knows your name on whatever device you sign in from. Your ranges, charts, saved numbers and drill progress are still kept by your own browser and do not travel with the account yet.',
-          )}
-        </p>
-        <p className="mt-2 text-sm leading-relaxed text-slate-400">
-          {t(
-            'Being signed in changes nothing about how the tools work. If that ever changes, it will say so here.',
-          )}
-        </p>
+        {FEATURE_CHALLENGE_ENABLED ? (
+          <>
+            <p className="mt-2 text-sm leading-relaxed text-slate-400">
+              {t(
+                'One thing: it lets you start and join leaderboards, where the results and screenshots you enter are stored under this account so the other players can see them.',
+              )}{' '}
+              <a
+                href="./leaderboard.html"
+                className="font-medium text-indigo-400 underline-offset-2 hover:underline"
+              >
+                {t('Open the leaderboards')}
+              </a>
+              {t('.')}
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-slate-400">
+              {t(
+                'Everything else is unchanged. Your ranges, charts, saved numbers and drill progress are still kept by your own browser and do not travel with the account.',
+              )}
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="mt-2 text-sm leading-relaxed text-slate-400">
+              {t(
+                'Right now, not much: it signs you in, and the site knows your name on whatever device you sign in from. Your ranges, charts, saved numbers and drill progress are still kept by your own browser and do not travel with the account yet.',
+              )}
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-slate-400">
+              {t(
+                'Being signed in changes nothing about how the tools work. If that ever changes, it will say so here.',
+              )}
+            </p>
+          </>
+        )}
       </Panel>
 
       <Panel>
@@ -181,6 +213,14 @@ function SignedIn({
 export function AccountPage() {
   const { status, user, error } = useAuth()
   const t = useT()
+
+  // Signing in was a step on the way to somewhere: go there. Replaced rather
+  // than pushed, so Back does not return to a page whose only job was done.
+  useEffect(() => {
+    if (status !== 'signed-in') return
+    const back = takeReturn()
+    if (back !== null) window.location.replace(back)
+  }, [status])
 
   return (
     <div className="min-h-screen px-4 py-6">

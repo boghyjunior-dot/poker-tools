@@ -52,20 +52,12 @@ export const ro: Dictionary = {
   'Hosting': 'Găzduire',
   'The site is hosted on GitHub Pages. To send you the files, GitHub necessarily receives the request your browser makes, which includes your IP address and the page you asked for. That is ordinary web-server logging done by GitHub under their own privacy practices, not something this site collects, reads or has access to.':
     'Site-ul e găzduit pe GitHub Pages. Ca să îți trimită fișierele, GitHub primește inevitabil cererea făcută de browserul tău, care include adresa ta IP și pagina cerută. E logare obișnuită de server web, făcută de GitHub după practicile lor de confidențialitate, nu ceva ce acest site colectează, citește sau poate accesa.',
-  'The MTT Challenge': 'MTT Challenge',
-  'Players who enter the challenge are listed by the name they chose, alongside their tournament results and standings, on a page anyone with the link can read. Entries and results are sent in by the players themselves and typed into the site by hand.':
-    'Jucătorii înscriși în challenge apar cu numele pe care l-au ales, alături de rezultatele și clasamentele lor, pe o pagină pe care o poate citi oricine are linkul. Înscrierile și rezultatele sunt trimise chiar de jucători și introduse în site manual.',
-  'If you are in it and want your name changed or your entry removed, write to':
-    'Dacă ești înscris și vrei să îți schimbi numele sau să îți scoți înscrierea, scrie la',
-  ' and it will be done.': ' și se rezolvă.',
   'If you email': 'Dacă trimiți un email',
   'Mail sent to the address above sits in a Gmail inbox, so Google processes it as the provider. It is kept only as long as it is useful to keep and is not used for anything other than replying to you.':
     'Mesajele trimise la adresa de mai sus ajung într-un inbox Gmail, deci Google le procesează ca furnizor. Se păstrează doar cât e util și nu sunt folosite pentru altceva decât ca să îți răspund.',
   'Your rights': 'Drepturile tale',
   'If you are in the EU or the UK, the GDPR gives you the right to see what is held about you, to have it corrected or erased, and to complain to your data protection authority. In Romania that is the ANSPDCP.':
     'Dacă ești în UE sau în Marea Britanie, GDPR îți dă dreptul să vezi ce se păstrează despre tine, să ceri corectarea sau ștergerea și să faci plângere la autoritatea de protecție a datelor. În România, aceasta e ANSPDCP.',
-  'In practice, the only personal data that exists here is a challenge entry, if you have one, and any email you have sent. Everything else is on your own device, where it is yours to delete.':
-    'În practică, singurele date personale care există aici sunt o înscriere în challenge, dacă ai una, și orice email ai trimis. Tot restul e pe dispozitivul tău, unde e al tău să îl ștergi.',
   'Children': 'Minori',
   'These are tools for an adult activity and are not aimed at anyone under 18.':
     'Sunt unelte pentru o activitate de adulți și nu se adresează nimănui sub 18 ani.',
@@ -97,8 +89,6 @@ export const ro: Dictionary = {
   'Your sign-in session, if you have signed in.': 'Sesiunea ta, dacă te-ai conectat.',
   'You can delete all of it at any time by clearing site data for snapper.poker in your browser settings. The only thing kept anywhere else is the account itself, if you made one.':
     'Poți șterge tot, oricând, golind datele site-ului pentru snapper.poker din setările browserului. Singurul lucru păstrat în altă parte e contul în sine, dacă ți-ai făcut unul.',
-  'In practice, the personal data that exists here is your account, if you made one, a challenge entry, if you have one, and any email you have sent. Everything else is on your own device, where it is yours to delete.':
-    'În practică, datele personale care există aici sunt contul tău, dacă ți-ai făcut unul, o înscriere în challenge, dacă ai una, și orice email ai trimis. Tot restul e pe dispozitivul tău, unde e al tău să îl ștergi.',
   'If this ever changes — if anything new that collects or stores data is added — this page is updated at the same time, and the date at the top will tell you when.':
     'Dacă lucrurile se schimbă vreodată — dacă apare ceva nou care colectează sau stochează date — pagina asta se actualizează în același timp, iar data de sus îți spune când.',
 
@@ -1962,9 +1952,6 @@ export const ro: Dictionary = {
     "Un eșantion destul de mare cât cifra să însemne aproximativ ce spune.",
 
   // ------------------------------------------------------- the challenge --
-  // The competition's own name stays as it is: it is what people call it in
-  // the group chat, and a translated name would be a second name.
-  'MTT Challenge 2027': 'MTT Challenge 2027',
   Monthly: 'Lunar',
   Yearly: 'Anual',
   // Not translated: this is what the contest is called, in English, by
@@ -1977,24 +1964,12 @@ export const ro: Dictionary = {
   'Ask it something and it answers.': 'Îi pui o întrebare și îți răspunde.',
   'MDF ranges, equity, bankroll, variance, preflop charts, the leak finder and the rest — grouped by the kind of question they answer.':
     'MDF ranges, equity, bankroll, variance, preflop charts, leak finder și restul — grupate după felul întrebării la care răspund.',
-  'A points race you are in or you are not.':
-    'O cursă de puncte în care ești sau nu ești.',
-  'Two tables off one set of results: your best ten scores in a month, your best fifty in a year. Points for how deep you ran in how big a field.':
-    'Două clasamente din același set de rezultate: cele mai bune zece scoruri într-o lună, cele mai bune cincizeci într-un an. Punctele vin din cât de departe ai ajuns într-un field cât de mare.',
   'Open it': 'Deschide',
 
-  // The page, and the warning on it while the data is invented
-  'The monthly race counts your best ten scores in the month. The yearly one counts your best fifty of those — only a score that made a monthly top ten is in it, so the months are the qualifiers. Points come from how deep you ran in how big a field, with a bit on top for bounties.':
-    'Clasamentul lunar numără cele mai bune zece scoruri din lună. Cel anual numără cele mai bune cincizeci dintre acestea — intră doar un scor care a prins top zece lunar, așa că lunile sunt calificările. Punctele vin din cât de departe ai ajuns într-un field cât de mare, plus un pic pentru bounty-uri.',
-  'These results are made up.': 'Rezultatele astea sunt inventate.',
-  'Every figure on this page is invented, so the challenge can be looked at before it starts. Nothing here happened, and it all goes the moment the first real result is entered.':
-    'Toate cifrele din pagina asta sunt inventate, ca să poată fi văzută competiția înainte să înceapă. Nimic de aici nu s-a întâmplat, și totul dispare în clipa în care se introduce primul rezultat real.',
 
   // The controls above the table
   Period: 'Perioadă',
   'Open Calculator': 'Deschide calculatorul',
-  'Best {n} scores · ${fee} to enter · ${pot} in the pot, paid {split}':
-    'Top {n} scoruri · ${fee} înscrierea · ${pot} în pot, împărțit {split}',
   '${low}–${high} buy-ins only': 'Doar buy-in-uri de ${low}–${high}',
   '· {n} results outside it are not counted':
     '· {n} rămân în afara lui',
@@ -2009,9 +1984,6 @@ export const ro: Dictionary = {
   // The standings column, which is cashes and bounties together.
   Prizes: 'Premii',
   'Total won': 'Total câștigat',
-  // Left in English: the money the pot pays you, which is not the same thing
-  // as the prize money you won at the table.
-  Payout: 'Payout',
   Place: 'Loc',
   Played: 'Jucate',
   Event: 'Turneu',
@@ -2065,8 +2037,6 @@ export const ro: Dictionary = {
 
   // What has been entered
   'What has been entered': 'Ce a fost introdus',
-  'Every result in this period, newest entry first. Results are handed over and written down rather than submitted through the app, so this is the record of what has been counted and when it turned up.':
-    'Toate rezultatele din perioada asta, cel mai nou introdus primul. Rezultatele sunt predate și notate, nu trimise prin aplicație, așa că asta e evidența a ce s-a numărat și când a apărut.',
   'Nothing entered for this period yet.':
     'Nimic introdus pentru perioada asta încă.',
   'Outside the ${low}–${high} band, so it scores nothing.':
@@ -2080,8 +2050,6 @@ export const ro: Dictionary = {
   'How a score is worked out': 'Cum se calculează un scor',
   'N is the number of entries, R is where you finished, Bty is the bounty money you collected and Bi is the buy-in. Finishing last in the field is worth 100, because N over R is one; everything above that is how far up you got, and the square root is what stops a win in a huge field being worth a hundred times a win in a small one.':
     'N e numărul de înscrieri, R e locul pe care ai terminat, Bty sunt banii din bounty-uri și Bi e buy-in-ul. Să termini ultimul în field valorează 100, pentru că N supra R e unu; tot ce e peste arată cât de sus ai ajuns, iar radicalul e cel care împiedică un win într-un field uriaș să valoreze de o sută de ori mai mult decât un win într-unul mic.',
-  'The last part is the stake. Only ${low} to ${high} buy-ins are in the challenge, and inside that band a dearer game is worth a little more — a fourth root, so the whole band is {spread}x end to end. Because finishing points go as the square root of the field, that is the same as finishing {deeper}x deeper — a ${high} result matches a ${low} one that got that much further up the field. A good night at the bottom of the band still beats an ordinary one at the top, which is the point.':
-    'Ultima parte e stake-ul. În challenge intră doar buy-in-uri de la ${low} la ${high}, iar în intervalul ăsta un turneu mai scump valorează puțin mai mult — un radical de ordinul patru, deci tot intervalul e de {spread}x de la un capăt la altul. Pentru că punctele de clasare merg cu radicalul din field, e același lucru cu a termina de {deeper}x mai departe — un rezultat la ${high} egalează unul la ${low} care a urcat cu atât mai sus în field. O seară bună la capătul de jos al intervalului tot bate una obișnuită la capătul de sus, și asta e ideea.',
 
   // The lookup tables under it
   'At a buy-in of': 'La un buy-in de',
@@ -2134,8 +2102,6 @@ export const ro: Dictionary = {
 
 
   // What each figure means and how it was worked out, on hover
-  'Ties share a rank, so two players level on points are both first and the next is third. Alphabetical within a tie, because the rules give no tiebreak and inventing one here would quietly decide who gets paid.':
-    'Egalii împart locul, deci doi jucători la aceleași puncte sunt amândoi primii și următorul e al treilea. Alfabetic la egalitate, pentru că regulile nu dau un departajator, iar unul inventat aici ar decide pe ascuns cine ia banii.',
   'The sum of their best {n} scores this period. Nothing below those {n} counts towards it, however many they played.':
     'Suma scorurilor care se numără ({n}), cele mai bune din perioadă. Ce e sub ele nu intră, oricâte rezultate ar fi jucat.',
   'How many of the {n} that count are filled. Short of {n} every result adds to the total; once there are {n}, a new one has to beat the cutoff to change anything.':
@@ -2154,8 +2120,6 @@ export const ro: Dictionary = {
     'Banii din bounty-uri pe aceleași rezultate, numărați ca bani, nu ca punctele pe care i-au adus.',
   'Prize and bounties added together: what the period was worth. Rounded to whole dollars that add up to each other, so the two halves and this always agree.':
     'Premiile și bounty-urile adunate: cât a valorat perioada. Rotunjite la dolari întregi care se potrivesc, așa că cele două jumătăți și suma sunt mereu de acord.',
-  'Their share of the pot as the table stands, which is nothing outside the top three. The pot is split {split}, in whole dollars that add up to it exactly.':
-    'Partea lui din pot așa cum arată tabelul acum, adică nimic în afara primilor trei. Pot-ul se împarte {split}, în dolari întregi care îl acoperă exact.',
   'Nights of the Daily Main they outlasted everybody else who was contesting it.':
     'Serile de Daily Main în care a rezistat mai mult decât toți ceilalți înscriși.',
   'Nights of the Main they were in with at least one other player. A night somebody played alone is not a last longer, so it is not counted.':
@@ -2185,11 +2149,6 @@ export const ro: Dictionary = {
   'Score calculator': 'Calculator de scor',
   'What a result is worth, before you play it. Put the tournament in and see the score broken out term by term — whether the dearer game is worth it, and how deep you would have to go in the cheap one to match it.':
     'Cât valorează un rezultat, înainte să-l joci. Pune turneul și vezi scorul desfăcut termen cu termen — dacă merită turneul mai scump, și cât de departe ar trebui să ajungi în cel ieftin ca să-l egalezi.',
-  'N entries, R where you finished, Bty the bounty money, Bi the buy-in — and only ${low} to ${high} buy-ins are in the challenge at all.':
-    'N înscrierile, R locul pe care ai terminat, Bty banii din bounty-uri, Bi buy-in-ul — și în challenge intră doar buy-in-uri de la ${low} la ${high}.',
-  'The full points table for the {season} season is on the':
-    'Tabelul complet de puncte pentru sezonul {season} e pe',
-  'challenge page': 'pagina competiției',
   'N — the size of the field': 'N — mărimea field-ului',
   'R — where you finished': 'R — locul pe care ai terminat',
   'Bi — what the seat cost': 'Bi — cât a costat locul',
@@ -2499,4 +2458,220 @@ export const ro: Dictionary = {
   'The ranges behind you are whatever you say they are, and a range worked out from chips is too wide for a bubble — the seat behind has a premium too. Solve the spot instead of charting it and both sides get one.':
     'Range-urile din spatele tău sunt cele pe care le spui tu, iar un range calculat în chips e prea larg pentru un bubble — și locul din spate are un premium. Rezolvă spot-ul în loc să îl desenezi și îl primesc amândoi.',
 
+  // -------------------------------------------------------- leaderboards --
+  // The feature keeps its English name, like the tools around it. In prose a
+  // leaderboard is a "clasament", which is the word a Romanian player would
+  // use for the thing; "screenshot" stays, because that is what it is called.
+  'MTT Leaderboard': 'MTT Leaderboard',
+  'A points race for your own group.': 'O cursă de puncte pentru grupul tău.',
+  'Start a leaderboard or join one. Everybody enters their own results with a screenshot as proof: best ten scores in a month, best fifty in a year.':
+    'Pornește un clasament sau intră într-unul. Fiecare își introduce propriile rezultate, cu un screenshot ca dovadă: cele mai bune zece scoruri într-o lună, cele mai bune cincizeci într-un an.',
+  'Start a points race for your own group, or join one. Everybody enters their own tournament results with a screenshot as proof, and the table scores them — on how deep you ran in how big a field, with a bit on top for bounties.':
+    'Pornește o cursă de puncte pentru grupul tău sau intră într-una. Fiecare își introduce propriile rezultate de turneu, cu un screenshot ca dovadă, iar clasamentul le punctează — după cât de departe ai ajuns într-un field cât de mare, plus un pic pentru bounty-uri.',
+  'Leaderboards are not available here': 'Clasamentele nu sunt disponibile aici',
+  'A leaderboard needs accounts, so that a result belongs to the player who entered it, and this build has no account service set up.':
+    'Un clasament are nevoie de conturi, ca un rezultat să aparțină jucătorului care l-a introdus, iar versiunea asta nu are configurat un serviciu de conturi.',
+  'Sign in to start or join one': 'Conectează-te ca să pornești unul sau să intri într-unul',
+  'Reading a public leaderboard needs nothing. Starting one, joining one and entering results need an account, so that your results are yours.':
+    'Ca să citești un clasament public nu ai nevoie de nimic. Ca să pornești unul, să intri într-unul și să introduci rezultate ai nevoie de cont, ca rezultatele tale să fie ale tale.',
+  'Your leaderboards': 'Clasamentele tale',
+  'You are not in one yet. Start one below, or open an invite link somebody sent you.':
+    'Nu ești încă în niciunul. Pornește unul mai jos sau deschide un link de invitație primit de la cineva.',
+  'Start a leaderboard': 'Pornește un clasament',
+  'You are its organiser and its first player. A result counts as soon as its player enters it; as organiser you can take a result out, or a player.':
+    'Ești organizatorul și primul lui jucător. Un rezultat contează din clipa în care jucătorul îl introduce; ca organizator poți scoate un rezultat sau un jucător.',
+  'Public leaderboards': 'Clasamente publice',
+  'There are no public leaderboards yet.': 'Nu există încă niciun clasament public.',
+  'How it is scored': 'Cum se punctează',
+  'Every leaderboard is scored the same way. N is the number of entries, R is where you finished, Bty is the bounty money you collected and Bi is the buy-in. Only ${low} to ${high} buy-ins score. The monthly table counts your best {monthly} scores of the month; the yearly one counts your best {yearly} of those.':
+    'Toate clasamentele se punctează la fel. N e numărul de înscrieri, R e locul pe care ai terminat, Bty sunt banii strânși din bounty-uri și Bi e buy-in-ul. Punctează doar buy-in-urile de la ${low} la ${high}. Clasamentul lunar numără cele mai bune {monthly} scoruri ale lunii; cel anual numără cele mai bune {yearly} dintre acestea.',
+  'Loading…': 'Se încarcă…',
+  '1 player': '1 jucător',
+  '{n} players': '{n} jucători',
+  'Public': 'Public',
+  'Private': 'Privat',
+  'Friday night crew': 'Gașca de vineri seara',
+  'What it is': 'Despre ce e',
+  'Who it is for, what is at stake, anything the players should know.':
+    'Pentru cine e, ce e în joc, orice ar trebui să știe jucătorii.',
+  'Who can join': 'Cine poate intra',
+  'Only people you send the invite link to can see it or join.':
+    'Doar cei cărora le trimiți linkul de invitație îl pot vedea sau pot intra.',
+  'Listed on this page. Anybody can read the table, and anybody signed in can join.':
+    'Apare pe pagina asta. Oricine poate citi clasamentul, și oricine e conectat poate intra.',
+  'Your player name': 'Numele tău de jucător',
+  'What everybody in the leaderboard sees you as. It does not have to be your real name.':
+    'Cum te vede toată lumea din clasament. Nu trebuie să fie numele tău real.',
+  'Starting…': 'Se pornește…',
+  'Start the leaderboard': 'Pornește clasamentul',
+  'Give it a name of at least 3 characters.': 'Dă-i un nume de cel puțin 3 caractere.',
+  'A name can be 60 characters at most.': 'Numele poate avea cel mult 60 de caractere.',
+  'A description can be 500 characters at most.':
+    'Descrierea poate avea cel mult 500 de caractere.',
+  'A player name needs at least 2 characters.':
+    'Numele de jucător are nevoie de cel puțin 2 caractere.',
+  'A player name can be 24 characters at most.':
+    'Numele de jucător poate avea cel mult 24 de caractere.',
+  'Join this leaderboard': 'Intră în clasamentul ăsta',
+  'Pick the name you will play under. Once you are in, you enter your own results, each with a screenshot as proof.':
+    'Alege numele sub care joci. Odată intrat, îți introduci singur rezultatele, fiecare cu un screenshot ca dovadă.',
+  'Joining needs an account, so that the results you enter are yours. Sign in and you will be brought straight back here.':
+    'Ca să intri ai nevoie de cont, ca rezultatele pe care le introduci să fie ale tale. Conectează-te și ești adus direct înapoi aici.',
+  'Join': 'Intră',
+  'Joining…': 'Intri…',
+  'You have been invited to a private leaderboard. The table and its players are shown once you are in.':
+    'Ai fost invitat într-un clasament privat. Clasamentul și jucătorii lui se văd după ce intri.',
+  'Enter a result': 'Introdu un rezultat',
+  'You are playing as {name}.': 'Joci ca {name}.',
+  'A result counts as soon as you add it, and needs a screenshot.':
+    'Un rezultat contează din clipa în care îl adaugi și are nevoie de un screenshot.',
+  'Add a result': 'Adaugă un rezultat',
+  'Played on': 'Jucat pe',
+  'Bounty Hunters $11': 'Bounty Hunters $11',
+  'You finished': 'Ai terminat pe locul',
+  'Buy-in ($)': 'Buy-in ($)',
+  'Bounties won ($)': 'Bounty-uri câștigate ($)',
+  'Prize ($)': 'Premiu ($)',
+  'Screenshot': 'Screenshot',
+  'The lobby or results screen showing the tournament, the field and where you finished. Only the players in this leaderboard can open it. It is scaled down before it is stored.':
+    'Lobby-ul sau ecranul cu rezultate, în care se văd turneul, field-ul și locul pe care ai terminat. Îl pot deschide doar jucătorii din clasamentul ăsta. E micșorat înainte să fie stocat.',
+  'Fill in the entries, your place and the buy-in to see what it scores.':
+    'Completează înscrierile, locul tău și buy-in-ul ca să vezi cât punctează.',
+  'This result scores': 'Rezultatul ăsta face',
+  'points.': 'puncte.',
+  'That buy-in is outside the ${low}–${high} band, so the result is kept on the record and scores nothing.':
+    'Buy-in-ul ăsta e în afara intervalului ${low}–${high}, așa că rezultatul rămâne în evidență și nu punctează nimic.',
+  'Adding…': 'Se adaugă…',
+  'Add the result': 'Adaugă rezultatul',
+  'Added. It is on the table now.': 'Adăugat. E deja în clasament.',
+  'Pick the day it was played.': 'Alege ziua în care s-a jucat.',
+  'That day has not happened yet.': 'Ziua aia nu a venit încă.',
+  'Say which tournament it was.': 'Spune ce turneu a fost.',
+  'A tournament name can be 80 characters at most.':
+    'Numele turneului poate avea cel mult 80 de caractere.',
+  'A site name can be 40 characters at most.':
+    'Numele site-ului poate avea cel mult 40 de caractere.',
+  'Enter how many played: at least 2.': 'Introdu câți au jucat: cel puțin 2.',
+  'That field is too large to be a real one.': 'Field-ul ăsta e prea mare ca să fie real.',
+  'Enter where you finished: 1 is a win.':
+    'Introdu locul pe care ai terminat: 1 înseamnă că ai câștigat.',
+  'You cannot finish below the size of the field.':
+    'Nu poți termina mai jos decât mărimea field-ului.',
+  'Enter the buy-in.': 'Introdu buy-in-ul.',
+  'That buy-in is too large.': 'Buy-in-ul ăsta e prea mare.',
+  'Enter the bounties as a number, or leave it empty.':
+    'Introdu bounty-urile ca număr sau lasă câmpul gol.',
+  'That is too much in bounties.': 'E prea mult din bounty-uri.',
+  'Enter the prize as a number, or leave it empty.':
+    'Introdu premiul ca număr sau lasă câmpul gol.',
+  'That prize is too large.': 'Premiul ăsta e prea mare.',
+  'Add a screenshot of the result as proof.': 'Adaugă un screenshot al rezultatului, ca dovadă.',
+  'The proof has to be a picture: a screenshot or a photo.':
+    'Dovada trebuie să fie o imagine: un screenshot sau o poză.',
+  'That file is empty.': 'Fișierul ăsta e gol.',
+  'That picture is too large. Use one under 25 MB.':
+    'Imaginea e prea mare. Folosește una sub 25 MB.',
+  'That picture could not be opened. Try a PNG or a JPEG.':
+    'Imaginea nu a putut fi deschisă. Încearcă un PNG sau un JPEG.',
+  'That picture could not be made small enough to store. Try a tighter screenshot.':
+    'Imaginea nu a putut fi micșorată destul ca să fie stocată. Încearcă un screenshot mai strâns.',
+  'Best {n} scores count': 'Contează cele mai bune {n} scoruri',
+  'Every result in this period, newest entry first. Each one was entered by the player it belongs to, with a screenshot as proof, and counts from the moment it is in. The organiser can take one out.':
+    'Toate rezultatele din perioada asta, cel mai nou introdus primul. Fiecare a fost introdus de jucătorul căruia îi aparține, cu un screenshot ca dovadă, și contează din clipa în care a intrat. Organizatorul poate scoate unul.',
+  'Proof': 'Dovadă',
+  'View': 'Vezi',
+  'Remove this result?': 'Scoți rezultatul ăsta?',
+  '{place} of {entrants}': 'locul {place} din {entrants}',
+  'Screenshot submitted as proof of this result':
+    'Screenshot trimis ca dovadă pentru rezultatul ăsta',
+  'The last part is the stake. Only ${low} to ${high} buy-ins score, and inside that band a dearer game is worth a little more — a fourth root, so the whole band is {spread}x end to end. Because finishing points go as the square root of the field, that is the same as finishing {deeper}x deeper — a ${high} result matches a ${low} one that got that much further up the field. A good night at the bottom of the band still beats an ordinary one at the top, which is the point.':
+    'Ultima parte e stake-ul. Punctează doar buy-in-urile de la ${low} la ${high}, iar în intervalul ăsta un turneu mai scump valorează puțin mai mult — un radical de ordinul patru, deci tot intervalul e de {spread}x de la un capăt la altul. Pentru că punctele de clasare merg cu radicalul din field, e același lucru cu a termina de {deeper}x mai departe — un rezultat la ${high} egalează unul la ${low} care a urcat cu atât mai sus în field. O seară bună la capătul de jos al intervalului tot bate una obișnuită la capătul de sus, și asta e ideea.',
+  'Ties share a rank, so two players level on points are both first and the next is third. Alphabetical within a tie, because the rules give no tiebreak and inventing one here would quietly decide who won.':
+    'Egalii împart locul, deci doi jucători la aceleași puncte sunt amândoi primii și următorul e al treilea. Alfabetic la egalitate, pentru că regulile nu dau un departajator, iar unul inventat aici ar decide pe ascuns cine a câștigat.',
+  'Organiser': 'Organizator',
+  'You': 'Tu',
+  'joined {date}': 'intrat pe {date}',
+  'Remove this player and all their results?': 'Scoți jucătorul ăsta și toate rezultatele lui?',
+  'Invite players': 'Invită jucători',
+  'This leaderboard is private. Anybody who has this link can see it and join, so send it only to the people you want in.':
+    'Clasamentul ăsta e privat. Oricine are linkul ăsta îl poate vedea și poate intra, așa că trimite-l doar celor pe care îi vrei înăuntru.',
+  'This leaderboard is public: it is listed, and anybody signed in can join. This is its address.':
+    'Clasamentul ăsta e public: apare în listă, și oricine e conectat poate intra. Asta e adresa lui.',
+  'Invite link': 'Link de invitație',
+  'Copy link': 'Copiază linkul',
+  'Copied': 'Copiat',
+  'End this leaderboard': 'Închide clasamentul ăsta',
+  'Deleting it removes the table, every result and every screenshot, for everybody in it. It cannot be brought back.':
+    'Ștergerea scoate clasamentul, toate rezultatele și toate screenshot-urile, pentru toți cei din el. Nu mai poate fi adus înapoi.',
+  'Delete this leaderboard': 'Șterge clasamentul ăsta',
+  'Delete it for everybody, for good?': 'Îl ștergi pentru toată lumea, definitiv?',
+  'Leave this leaderboard': 'Ieși din clasamentul ăsta',
+  'Leaving takes your name off the table and deletes the results and screenshots you entered here. It cannot be undone, though you can join again and start from nothing.':
+    'Dacă ieși, numele tău dispare din clasament și se șterg rezultatele și screenshot-urile pe care le-ai introdus aici. Nu se poate anula, deși poți intra din nou și o iei de la zero.',
+  'Leave': 'Ieși',
+  'Leave, and delete your results here?': 'Ieși și îți ștergi rezultatele de aici?',
+  'All leaderboards': 'Toate clasamentele',
+  'This link does not lead to a leaderboard': 'Linkul ăsta nu duce la un clasament',
+  'The address is missing the part that says which one. Check the link you were sent, or pick one from the list.':
+    'Din adresă lipsește partea care spune care anume. Verifică linkul primit sau alege unul din listă.',
+  'The leaderboard could not be loaded': 'Clasamentul nu a putut fi încărcat',
+  'This leaderboard is private, or it is not there': 'Clasamentul ăsta e privat sau nu există',
+  'If somebody invited you, open the invite link they sent: it carries a code that this address is missing or has wrong.':
+    'Dacă te-a invitat cineva, deschide linkul de invitație trimis: are un cod care din adresa asta lipsește sau e greșit.',
+  'If you are already in it, sign in to see it.':
+    'Dacă ești deja în el, conectează-te ca să îl vezi.',
+  'You need to be signed in to do that.': 'Trebuie să fii conectat ca să faci asta.',
+  'You have reached the limit of 10 leaderboards. Delete one to start another.':
+    'Ai ajuns la limita de 10 clasamente. Șterge unul ca să pornești altul.',
+  'That leaderboard does not exist, or the invite link is not valid.':
+    'Clasamentul ăsta nu există sau linkul de invitație nu e valid.',
+  'That leaderboard is full.': 'Clasamentul ăsta e plin.',
+  'Somebody in this leaderboard already plays under that name. Pick another.':
+    'Cineva din clasamentul ăsta joacă deja sub numele ăsta. Alege altul.',
+  'Leaderboards have not been switched on for this site yet.':
+    'Clasamentele nu au fost încă pornite pe site-ul ăsta.',
+  'Leaderboards need accounts, and this build has none set up.':
+    'Clasamentele au nevoie de conturi, iar versiunea asta nu are niciunul configurat.',
+  'You are not allowed to do that, or it was already gone.':
+    'Nu ai voie să faci asta, sau nu mai era acolo.',
+  'That did not work. Check your connection and try again.':
+    'Nu a mers. Verifică-ți conexiunea și încearcă din nou.',
+  'N entries, R where you finished, Bty the bounty money, Bi the buy-in — and only ${low} to ${high} buy-ins score at all.':
+    'N înscrierile, R locul pe care ai terminat, Bty banii din bounty-uri, Bi buy-in-ul — și punctează doar buy-in-urile de la ${low} la ${high}.',
+  'The table of what each finish is worth is on every leaderboard. Find one, or start your own, on the':
+    'Tabelul cu cât valorează fiecare loc e pe fiecare clasament. Găsește unul, sau pornește-l pe al tău, pe',
+  'leaderboards page': 'pagina clasamentelor',
+  'One thing: it lets you start and join leaderboards, where the results and screenshots you enter are stored under this account so the other players can see them.':
+    'Un singur lucru: te lasă să pornești clasamente și să intri în ele, iar rezultatele și screenshot-urile pe care le introduci acolo se stochează sub contul ăsta, ca să le vadă ceilalți jucători.',
+  'Open the leaderboards': 'Deschide clasamentele',
+  'Everything else is unchanged. Your ranges, charts, saved numbers and drill progress are still kept by your own browser and do not travel with the account.':
+    'Restul e neschimbat. Range-urile, chart-urile, cifrele salvate și progresul din drill-uri sunt ținute tot de browserul tău și nu călătoresc cu contul.',
+  'There is no analytics, no advertising and no tracking of any kind. The calculators and drills ask you for nothing, and what they remember, your own browser remembers, on your own device. The one exception is a leaderboard: if you sign in and join one, the results and screenshots you enter are stored on a server so the other players can see them.':
+    'Nu există analytics, reclame sau urmărire de niciun fel. Calculatoarele și drill-urile nu îți cer nimic, iar ce rețin ele, reține browserul tău, pe dispozitivul tău. Singura excepție e un clasament: dacă te conectezi și intri într-unul, rezultatele și screenshot-urile pe care le introduci se stochează pe un server, ca să le vadă ceilalți jucători.',
+  'There are no third-party fonts, no content delivery networks, no embedded videos and no social buttons. Apart from the sign-in and the leaderboards described below, everything the page loads comes from this domain.':
+    'Nu există fonturi de la terți, rețele de livrare de conținut, videoclipuri încorporate sau butoane sociale. În afară de conectarea și de clasamentele descrise mai jos, tot ce încarcă pagina vine de pe acest domeniu.',
+  'The account is used for one thing: the leaderboards described below. No ranges, charts, numbers or drill progress are stored on a server — all of that still lives only in your own browser, whether you are signed in or not.':
+    'Contul e folosit pentru un singur lucru: clasamentele descrise mai jos. Niciun range, chart, cifră sau progres din drill-uri nu se stochează pe un server — toate astea trăiesc în continuare doar în browserul tău, conectat sau nu.',
+  'You can delete all of it at any time by clearing site data for snapper.poker in your browser settings. The only things kept anywhere else are the account itself, if you made one, and what you have put into leaderboards.':
+    'Poți șterge tot, oricând, golind datele site-ului pentru snapper.poker din setările browserului. Singurele lucruri păstrate în altă parte sunt contul în sine, dacă ți-ai făcut unul, și ce ai pus în clasamente.',
+  'Some tools take a file — a tracker export in the Leak Finder, a chart or quiz deck elsewhere. These are read by your browser and processed on your own machine, and are not uploaded. The only file the site ever uploads is a screenshot you attach to a leaderboard result.':
+    'Unele unelte primesc un fișier — un export de tracker în Leak Finder, un chart sau un deck de quiz în altă parte. Acestea sunt citite de browserul tău și procesate pe calculatorul tău, și nu sunt încărcate nicăieri. Singurul fișier pe care site-ul îl încarcă vreodată e un screenshot pe care îl atașezi la un rezultat dintr-un clasament.',
+  'Leaderboards': 'Clasamente',
+  'Leaderboards are the one part of the site that keeps what you give it on a server. They need an account, and nothing in this section happens unless you start or join one.':
+    'Clasamentele sunt singura parte a site-ului care ține pe un server ce îi dai. Au nevoie de cont, și nimic din secțiunea asta nu se întâmplă dacă nu pornești unul sau nu intri într-unul.',
+  'When you start a leaderboard, its name and description are stored. When you join one, the player name you choose is stored and shown to everybody who can see that leaderboard: anybody at all if it is public, only its players if it is private. Your Google name, email address and picture are never shown to other players.':
+    'Când pornești un clasament, se stochează numele și descrierea lui. Când intri într-unul, numele de jucător pe care îl alegi se stochează și se arată tuturor celor care pot vedea clasamentul: oricui, dacă e public, doar jucătorilor lui, dacă e privat. Numele tău de la Google, adresa de email și poza nu se arată niciodată altor jucători.',
+  'Each result you enter is stored with the details you typed and the screenshot you attached. The details appear on the table. The screenshot can be opened only by the players in that leaderboard, never by the public. It is scaled down and re-encoded in your browser before it is sent, which also drops any hidden data the original file carried.':
+    'Fiecare rezultat pe care îl introduci se stochează cu detaliile scrise de tine și cu screenshot-ul atașat. Detaliile apar în clasament. Screenshot-ul poate fi deschis doar de jucătorii din acel clasament, niciodată de public. E micșorat și recodat în browserul tău înainte să fie trimis, ceea ce elimină și orice date ascunse avea fișierul original.',
+  'Look at what a screenshot shows before you attach it. A poker client usually shows your screen name, and sometimes a balance, and everybody in the leaderboard will be able to see it.':
+    'Uită-te ce arată un screenshot înainte să îl atașezi. Un client de poker arată de obicei numele tău de ecran, uneori și un sold, iar toți cei din clasament îl vor putea vedea.',
+  'All of this is held by Supabase, alongside the account. You can remove any result you entered; leave a leaderboard, which deletes your results and screenshots in it; or delete a leaderboard you started, which deletes everything in it. The organiser of a leaderboard can also remove a result or a player. For anything else, write to':
+    'Toate astea sunt ținute de Supabase, alături de cont. Poți scoate orice rezultat introdus de tine; poți ieși dintr-un clasament, ceea ce îți șterge rezultatele și screenshot-urile din el; sau poți șterge un clasament pornit de tine, ceea ce șterge tot ce e în el. Organizatorul unui clasament poate și el să scoată un rezultat sau un jucător. Pentru orice altceva, scrie la',
+  'In practice, the personal data that exists here is your account, if you made one, what you have entered into leaderboards, and any email you have sent. Everything else is on your own device, where it is yours to delete.':
+    'În practică, datele personale care există aici sunt contul tău, dacă ți-ai făcut unul, ce ai introdus în clasamente și orice email ai trimis. Tot restul e pe dispozitivul tău, unde e al tău să îl ștergi.',
+  'In practice, the personal data that exists here is your account, if you made one, and any email you have sent. Everything else is on your own device, where it is yours to delete.':
+    'În practică, datele personale care există aici sunt contul tău, dacă ți-ai făcut unul, și orice email ai trimis. Tot restul e pe dispozitivul tău, unde e al tău să îl ștergi.',
+  'In practice, the only personal data that exists here is any email you have sent. Everything else is on your own device, where it is yours to delete.':
+    'În practică, singurele date personale care există aici sunt emailurile pe care le-ai trimis. Tot restul e pe dispozitivul tău, unde e al tău să îl ștergi.',
+  'You have joined': 'Ești înscris',
 }

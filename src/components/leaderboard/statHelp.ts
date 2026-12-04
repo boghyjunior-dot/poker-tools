@@ -1,7 +1,7 @@
 /**
  * What every figure on the leaderboard means, and where it came from.
  *
- * A competition people pay into is one they will want to check, and a column
+ * A table people compete on is one they will want to check, and a column
  * headed "Cutoff" explains nothing to somebody reading it for the first
  * time. Each of these says the two things a figure has to say: what it is,
  * and how it was worked out.
@@ -14,7 +14,7 @@
  * source text, so these are the keys as well as the fallback.
  */
 export const STAT_HELP = {
-  rank: 'Ties share a rank, so two players level on points are both first and the next is third. Alphabetical within a tie, because the rules give no tiebreak and inventing one here would quietly decide who gets paid.',
+  rank: 'Ties share a rank, so two players level on points are both first and the next is third. Alphabetical within a tie, because the rules give no tiebreak and inventing one here would quietly decide who won.',
   points:
     'The sum of their best {n} scores this period. Nothing below those {n} counts towards it, however many they played.',
   counting:
@@ -31,8 +31,6 @@ export const STAT_HELP = {
     'Bounty money collected over the same results, counted as money rather than as the points it bought.',
   money:
     'Prize and bounties added together: what the period was worth. Rounded to whole dollars that add up to each other, so the two halves and this always agree.',
-  payout:
-    'Their share of the pot as the table stands, which is nothing outside the top three. The pot is split {split}, in whole dollars that add up to it exactly.',
   llWon: 'Nights of the Daily Main they outlasted everybody else who was contesting it.',
   llNights:
     'Nights of the Main they were in with at least one other player. A night somebody played alone is not a last longer, so it is not counted.',
