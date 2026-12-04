@@ -1,10 +1,5 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
 import './session.css'
 import { SessionHome } from './SessionHome.tsx'
+import { mount } from '../src/mount.tsx'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <SessionHome />
-  </StrictMode>,
-)
+mount(<SessionHome />)

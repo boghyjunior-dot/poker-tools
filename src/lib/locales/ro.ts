@@ -14,6 +14,16 @@ export const ro: Dictionary = {
   // -------------------------------------------------------------- chrome --
   'Main menu': 'Meniu principal',
   'Questions and suggestions:': 'Întrebări și sugestii:',
+
+  'Something broke': 'S-a stricat ceva',
+  'This page hit an error and stopped. Nothing was sent anywhere — these tools run entirely in your browser — but whatever was on screen is gone.':
+    'Pagina a dat de o eroare și s-a oprit. Nu a fost trimis nimic nicăieri — uneltele astea rulează în întregime în browserul tău — dar ce era pe ecran s-a pierdut.',
+  'Try again': 'Încearcă din nou',
+  'Reload the page': 'Reîncarcă pagina',
+  'Back to the tools': 'Înapoi la unelte',
+  'What went wrong': 'Ce a mers prost',
+  'If it keeps happening, tell me what you were doing:':
+    'Dacă se tot întâmplă, scrie-mi ce făceai:',
   Language: 'Limbă',
 
   // ----------------------------------------------------------------- home --
