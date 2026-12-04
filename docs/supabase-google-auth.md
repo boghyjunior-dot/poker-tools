@@ -78,9 +78,9 @@ enable it, paste the client ID and client secret, save.
 
 Then **Authentication → URL Configuration**:
 
-- **Site URL**: `https://snapper.poker`
+- **Site URL**: `https://www.snapper.poker`
 - **Redirect URLs**, one line each:
-  - `https://snapper.poker/account.html`
+  - `https://www.snapper.poker/account.html`
   - `http://localhost:5174/account.html`
 
 `/account.html` is the only address the site ever asks to be returned to, from
@@ -88,11 +88,21 @@ whichever page the person started on — see `callbackUrl` in
 [`src/lib/auth.ts`](../src/lib/auth.ts). One entry to keep right beats a
 wildcard wide enough to cover twenty pages.
 
-> **The www redirect.** `snapper.poker` currently 301s to `www.snapper.poker`.
-> If a visitor ends up on the www host, the return address becomes
-> `https://www.snapper.poker/account.html` and Supabase will refuse it as
-> unlisted. Either add that line too, or fix the redirect so the apex is what
-> people land on. Worth settling before you turn this on.
+> **Why www and not the apex.** `snapper.poker` 301s to
+> `www.snapper.poker`, because that is what the custom domain in the
+> repository's GitHub Pages settings says. So everybody is on the www host
+> by the time they press the button, and the address the site asks to be
+> returned to is `https://www.snapper.poker/account.html`.
+>
+> This bit once, on the day it went live. The apex was listed here and in
+> `public/CNAME` while Pages served www; Supabase refused the unlisted www
+> address and fell back to the Site URL, which was still a localhost one —
+> so signing in on the live site landed people on their own machine.
+>
+> Everything agrees on www now: `public/CNAME`, the `SITE` constant in
+> `vite.config.ts`, every canonical link and the sitemap. Move back to the
+> apex and all of those have to move with both fields above, or this
+> happens again.
 
 ## 4. Put the two values where the build can see them
 

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://snapper.poker/sitemap.xml
+Sitemap: https://www.snapper.poker/sitemap.xml

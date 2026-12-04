@@ -5,7 +5,7 @@ import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-const SITE = 'https://snapper.poker/'
+const SITE = 'https://www.snapper.poker/'
 
 /** Pages that always ship. */
 const PAGES = [

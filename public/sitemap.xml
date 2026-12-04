@@ -1,43 +1,43 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://snapper.poker/</loc>
+    <loc>https://www.snapper.poker/</loc>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://snapper.poker/home.html</loc>
+    <loc>https://www.snapper.poker/home.html</loc>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://snapper.poker/mdf.html</loc>
+    <loc>https://www.snapper.poker/mdf.html</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://snapper.poker/practice.html</loc>
+    <loc>https://www.snapper.poker/practice.html</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://snapper.poker/equity.html</loc>
+    <loc>https://www.snapper.poker/equity.html</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://snapper.poker/leakfinder.html</loc>
+    <loc>https://www.snapper.poker/leakfinder.html</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://snapper.poker/variance.html</loc>
+    <loc>https://www.snapper.poker/variance.html</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://snapper.poker/bankroll.html</loc>
+    <loc>https://www.snapper.poker/bankroll.html</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://snapper.poker/randomizer.html</loc>
+    <loc>https://www.snapper.poker/randomizer.html</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://snapper.poker/privacy.html</loc>
+    <loc>https://www.snapper.poker/privacy.html</loc>
     <priority>0.3</priority>
   </url>
 </urlset>
