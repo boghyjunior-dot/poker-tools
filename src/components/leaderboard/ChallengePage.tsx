@@ -19,7 +19,6 @@ import { useAuth, type AuthUser } from '../../lib/auth'
 import {
   EMPTY_RESULT,
   LIMITS,
-  cardsOf,
   explainError,
   isoDay,
   playerNameProblem,
@@ -59,6 +58,9 @@ import {
   type ChallengeResult,
 } from '../../lib/leaderboard'
 import { profileFor } from '../../lib/playerProfiles'
+import { cardsFor, type PlayerProfile } from '../../lib/profiles'
+import { loadProfiles } from '../../lib/profileStore'
+import { supabaseUrl } from '../../lib/supabase'
 import { prepareProof, proofProblem } from '../../lib/proofImage'
 import { BackToMenu } from '../BackToMenu'
 import { DeployedViewSwitch } from '../DeployedViewSwitch'
@@ -570,7 +572,25 @@ function Loaded({
 
   const scored = useMemo(() => toChallengeResults(results, members), [results, members])
   const roster = useMemo(() => rosterOf(members), [members])
-  const cards = useMemo(() => cardsOf(members), [members])
+  // The faces and the lines beside the names. Loaded separately from the
+  // leaderboard rather than joined onto it, because a profile belongs to the
+  // account and not to this board, and because loadProfiles never throws —
+  // a board whose standings refused to draw until everyone had uploaded a
+  // picture would be worse than a board of initials. See profileStore.ts.
+  const [profiles, setProfiles] = useState<readonly PlayerProfile[]>([])
+  const memberKey = members.map((member) => member.userId).join(',')
+  useEffect(() => {
+    let live = true
+    const ids = memberKey === '' ? [] : memberKey.split(',')
+    void loadProfiles(ids).then((found) => {
+      if (live) setProfiles(found)
+    })
+    return () => {
+      live = false
+    }
+  }, [memberKey])
+
+  const cards = useMemo(() => cardsFor(members, profiles, supabaseUrl()), [members, profiles])
   const stored = useMemo(() => new Map(results.map((result) => [result.id, result])), [results])
   const names = useMemo(
     () => new Map(members.map((member) => [member.userId, member.displayName])),

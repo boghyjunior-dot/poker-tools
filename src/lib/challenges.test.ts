@@ -3,7 +3,6 @@ import {
   EMPTY_RESULT,
   GENERIC_ERROR,
   amount,
-  cardsOf,
   challengeHref,
   challengeProblems,
   explainError,
@@ -255,13 +254,6 @@ describe('handing results to the scoring engine', () => {
   it('lists the roster in the order people joined', () => {
     const late = member({ userId: U2, displayName: 'Bogdan', joinedAt: '2026-12-02T10:00:00Z' })
     expect(rosterOf([late, member()])).toEqual(['Ana', 'Bogdan'])
-  })
-
-  it('gives everybody a card with no picture', () => {
-    expect(cardsOf(members)).toEqual([
-      { name: 'Ana', description: '' },
-      { name: 'Bogdan', description: '' },
-    ])
   })
 })
 

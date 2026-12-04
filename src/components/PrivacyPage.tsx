@@ -195,7 +195,7 @@ export function PrivacyPage() {
             <p>
               {boards
                 ? t(
-                    'Some tools take a file — a tracker export in the Leak Finder, a chart or quiz deck elsewhere. These are read by your browser and processed on your own machine, and are not uploaded. The only file the site ever uploads is a screenshot you attach to a leaderboard result.',
+                    'Some tools take a file — a tracker export in the Leak Finder, a chart or quiz deck elsewhere. These are read by your browser and processed on your own machine, and are not uploaded. The only files the site ever uploads are a screenshot you attach to a leaderboard result and a profile picture you choose.',
                   )
                 : t(
                     'Some tools take a file — a tracker export in the Leak Finder, a chart or quiz deck elsewhere. These are read by your browser and processed on your own machine. They are not uploaded, because there is nowhere to upload them to.',
@@ -221,6 +221,16 @@ export function PrivacyPage() {
               <p>
                 {t(
                   'When you start a leaderboard, its name and description are stored. When you join one, the player name you choose is stored and shown to everybody who can see that leaderboard: anybody at all if it is public, only its players if it is private. Your Google name, email address and picture are never shown to other players.',
+                )}
+              </p>
+              <p>
+                {t(
+                  'A profile is optional and separate from all of that: a picture and one line, both written by you, shown beside your name wherever you appear on a leaderboard. You can change or remove either whenever you like.',
+                )}
+              </p>
+              <p>
+                {t(
+                  'A profile picture is the one thing here stored somewhere public: anybody who has its address can open it, in or out of the leaderboard, because a table draws every face on it at once. It is cropped square, shrunk and re-encoded in your browser before it is sent, so only the pixels go — not the camera, the timestamp or the place a photo was taken. Choose a picture you are happy for strangers to see.',
                 )}
               </p>
               <p>

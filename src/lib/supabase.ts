@@ -68,6 +68,11 @@ export function readConfig(env: Record<string, unknown>): SupabaseConfig | null 
 
 const CONFIG = readConfig(import.meta.env as unknown as Record<string, unknown>)
 
+/** The project's URL, for building a public storage address. */
+export function supabaseUrl(): string | null {
+  return CONFIG?.url ?? null
+}
+
 /** Whether this build has somewhere to sign in to. */
 export function authIsConfigured(): boolean {
   return CONFIG !== null

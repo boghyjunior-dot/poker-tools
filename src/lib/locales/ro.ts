@@ -2654,8 +2654,8 @@ export const ro: Dictionary = {
     'Contul e folosit pentru un singur lucru: clasamentele descrise mai jos. Niciun range, chart, cifră sau progres din drill-uri nu se stochează pe un server — toate astea trăiesc în continuare doar în browserul tău, conectat sau nu.',
   'You can delete all of it at any time by clearing site data for snapper.poker in your browser settings. The only things kept anywhere else are the account itself, if you made one, and what you have put into leaderboards.':
     'Poți șterge tot, oricând, golind datele site-ului pentru snapper.poker din setările browserului. Singurele lucruri păstrate în altă parte sunt contul în sine, dacă ți-ai făcut unul, și ce ai pus în clasamente.',
-  'Some tools take a file — a tracker export in the Leak Finder, a chart or quiz deck elsewhere. These are read by your browser and processed on your own machine, and are not uploaded. The only file the site ever uploads is a screenshot you attach to a leaderboard result.':
-    'Unele unelte primesc un fișier — un export de tracker în Leak Finder, un chart sau un deck de quiz în altă parte. Acestea sunt citite de browserul tău și procesate pe calculatorul tău, și nu sunt încărcate nicăieri. Singurul fișier pe care site-ul îl încarcă vreodată e un screenshot pe care îl atașezi la un rezultat dintr-un clasament.',
+  'Some tools take a file — a tracker export in the Leak Finder, a chart or quiz deck elsewhere. These are read by your browser and processed on your own machine, and are not uploaded. The only files the site ever uploads are a screenshot you attach to a leaderboard result and a profile picture you choose.':
+    'Unele unelte primesc un fișier — un export de tracker în Leak Finder, un chart sau un deck de quiz în altă parte. Acestea sunt citite de browserul tău și procesate pe calculatorul tău, și nu sunt încărcate nicăieri. Singurele fișiere pe care site-ul le încarcă vreodată sunt un screenshot pe care îl atașezi la un rezultat dintr-un clasament și o poză de profil aleasă de tine.',
   'Leaderboards': 'Clasamente',
   'Leaderboards are the one part of the site that keeps what you give it on a server. They need an account, and nothing in this section happens unless you start or join one.':
     'Clasamentele sunt singura parte a site-ului care ține pe un server ce îi dai. Au nevoie de cont, și nimic din secțiunea asta nu se întâmplă dacă nu pornești unul sau nu intri într-unul.',
@@ -2674,4 +2674,37 @@ export const ro: Dictionary = {
   'In practice, the only personal data that exists here is any email you have sent. Everything else is on your own device, where it is yours to delete.':
     'În practică, singurele date personale care există aici sunt emailurile pe care le-ai trimis. Tot restul e pe dispozitivul tău, unde e al tău să îl ștergi.',
   'You have joined': 'Ești înscris',
+  // Player profiles: the picture and the one line beside a name on a
+  // clasament. "Profil" and "poză" rather than anything borrowed; the poker
+  // words stay English as everywhere else here.
+  'Your profile': 'Profilul tău',
+  'Your line': 'Rândul tău',
+  'Add a picture': 'Adaugă o poză',
+  'Change picture': 'Schimbă poza',
+  'Saving…': 'Se salvează…',
+  'Saved.': 'Salvat.',
+  'Picture updated.': 'Poza a fost schimbată.',
+  'Back to your initials.': 'Înapoi la inițialele tale.',
+  'Only plays Sundays.': 'Joacă doar duminica.',
+  'Too long by {n}': 'Prea lung cu {n}',
+  '{n} left': '{n} rămase',
+  'The face and the line beside your name on a leaderboard. Both are optional — without them you show up with your initials, and you rank exactly the same.':
+    'Fața și rândul de lângă numele tău într-un clasament. Ambele sunt opționale — fără ele apari cu inițialele tale și stai exact la fel în clasament.',
+  'Cropped square and shrunk to 256 pixels in your browser before it is sent, so only the pixels go — not where the photo was taken.':
+    'Decupată pătrat și micșorată la 256 de pixeli în browserul tău înainte să fie trimisă, așa că pleacă doar pixelii — nu locul unde a fost făcută poza.',
+  'A profile is optional and separate from all of that: a picture and one line, both written by you, shown beside your name wherever you appear on a leaderboard. You can change or remove either whenever you like.':
+    'Un profil e opțional și separat de toate astea: o poză și un rând, scrise de tine, arătate lângă numele tău oriunde apari într-un clasament. Poți schimba sau șterge oricare dintre ele oricând.',
+  'A profile picture is the one thing here stored somewhere public: anybody who has its address can open it, in or out of the leaderboard, because a table draws every face on it at once. It is cropped square, shrunk and re-encoded in your browser before it is sent, so only the pixels go — not the camera, the timestamp or the place a photo was taken. Choose a picture you are happy for strangers to see.':
+    'Poza de profil e singurul lucru de aici ținut într-un loc public: oricine are adresa ei o poate deschide, din clasament sau din afara lui, fiindcă un tabel desenează toate fețele din el dintr-odată. E decupată pătrat, micșorată și recodată în browserul tău înainte să fie trimisă, așa că pleacă doar pixelii — nu camera, ora sau locul unde a fost făcută poza. Alege o poză pe care nu te deranjează să o vadă și străinii.',
+  // What can go wrong with a profile picture, and the one error code that
+  // says the second migration has not been run.
+  'Profiles have not been switched on for this site yet.':
+    'Profilurile nu au fost activate încă pentru acest site.',
+  'Choose a picture.': 'Alege o poză.',
+  'That has to be a picture: a PNG, a JPEG or a WebP.':
+    'Trebuie să fie o poză: PNG, JPEG sau WebP.',
+  'That picture could not be prepared in this browser.':
+    'Poza nu a putut fi pregătită în browserul ăsta.',
+  'That picture could not be made small enough to store. Try another one.':
+    'Poza nu a putut fi micșorată destul ca să fie stocată. Încearcă alta.',
 }

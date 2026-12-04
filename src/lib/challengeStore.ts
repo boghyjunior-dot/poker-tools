@@ -16,6 +16,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { loadSupabase } from './supabase'
+import { failureWith, type ApiError } from './supabaseError'
 import {
   parseChallenge,
   parseInvite,
@@ -55,19 +56,11 @@ async function client(): Promise<SupabaseClient> {
  *
  * The one translation done here: a table or function the API has never heard
  * of means the SQL has not been run against this project, which is a
- * different thing to tell somebody than "try again".
+ * different thing to tell somebody than "try again". The test for that is
+ * in `supabaseError.ts`, because the profile store needs the same one.
  */
-function failure(error: { message?: string; code?: string }): Error {
-  const code = error.code ?? ''
-  const message = error.message ?? ''
-  const missing =
-    code === '42P01' ||
-    code === '42883' ||
-    code === 'PGRST202' ||
-    code === 'PGRST205' ||
-    /could not find the (table|function)/i.test(message) ||
-    /bucket not found/i.test(message)
-  return new Error(missing ? 'not_set_up' : message || 'unknown')
+function failure(error: ApiError): Error {
+  return failureWith(error, 'not_set_up')
 }
 
 // ----------------------------------------------------------------- reading --

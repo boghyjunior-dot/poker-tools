@@ -142,19 +142,29 @@ One thing: MTT Leaderboards. The tools still keep everything in the browser,
 and nothing about them is synced.
 
 A leaderboard is rows in three tables and screenshots in one private bucket,
-all of it set up by a single script. That is step 6.
+and a profile is one more table and one public bucket. Two scripts set all of
+it up. That is step 6.
 
 ## 6. Switch the leaderboards on
 
 Two halves, and it needs both.
 
-**The database.** Open the Supabase dashboard, go to **SQL Editor**, paste the
-whole of
-[`supabase/migrations/0001_mtt_leaderboard.sql`](../supabase/migrations/0001_mtt_leaderboard.sql)
-and run it. Once. It is written to be safe to run again, so a second run after
-an edit does no harm.
+**The database.** Open the Supabase dashboard, go to **SQL Editor**, and run
+both of these, in this order, pasting the whole of each:
 
-It creates:
+1. [`supabase/migrations/0001_mtt_leaderboard.sql`](../supabase/migrations/0001_mtt_leaderboard.sql)
+2. [`supabase/migrations/0002_player_profiles.sql`](../supabase/migrations/0002_player_profiles.sql)
+
+Once each. Both are written to be safe to run again, so a second run after an
+edit does no harm.
+
+Nothing checks that you did this, because nothing in the browser can: the
+pages simply ask, and say "leaderboards have not been switched on for this
+site yet" when the API answers that it has never heard of the tables. If you
+see that sentence on the live site, this step has not happened on this
+project — it is the only thing that causes it.
+
+0001 creates:
 
 - `challenges`, `challenge_members` and `challenge_results`, with row-level
   security on from the first statement. Who may read or write a row is decided
@@ -167,8 +177,24 @@ It creates:
   screenshot is readable by the members of its leaderboard and nobody else,
   public leaderboards included.
 
-To check it took: **Table Editor** shows the three tables, each marked as
-having RLS enabled, and **Storage** shows `proofs` marked private.
+0002 creates:
+
+- `profiles`, one row per account: a quote and the path of an avatar, both
+  optional. Readable by anyone and writable only by its owner. A profile
+  belongs to the person rather than to a leaderboard, so it follows them into
+  every board they join.
+- A **public** storage bucket called `avatars`, 512 KB a file, images only.
+  Public on purpose, and the one thing here that is: a table draws every
+  player's face at once, and signing a URL per row would be a request per
+  row. The site crops and shrinks a picture to 256px in the browser first, so
+  only the pixels are uploaded.
+
+Leaderboards work without 0002 — a player with no profile has always shown up
+as initials, and that is what everybody looks like until it is run.
+
+To check it took: **Table Editor** shows the four tables, each marked as
+having RLS enabled, and **Storage** shows `proofs` marked private and
+`avatars` marked public.
 
 **The site.** The pages are held back by a build flag, like every other
 unfinished thing here. In

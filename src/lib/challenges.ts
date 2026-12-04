@@ -19,7 +19,6 @@
  */
 
 import type { ChallengeResult } from './leaderboard'
-import type { PlayerCard } from './playerProfiles'
 
 export type Visibility = 'public' | 'private'
 
@@ -269,10 +268,6 @@ export function rosterOf(members: readonly ChallengeMember[]): string[] {
     .map((member) => member.displayName)
 }
 
-/** A card each, so the table can draw a face. No pictures: initials only. */
-export function cardsOf(members: readonly ChallengeMember[]): PlayerCard[] {
-  return members.map((member) => ({ name: member.displayName, description: '' }))
-}
 
 // -------------------------------------------------------------- validation --
 
@@ -567,6 +562,10 @@ const KNOWN_ERRORS: Record<string, string> = {
   // delete through without deleting anything.
   not_set_up: 'Leaderboards have not been switched on for this site yet.',
   not_configured: 'Leaderboards need accounts, and this build has none set up.',
+  // Profiles are a second migration, so a project can have leaderboards
+  // working and still not have this table. Named so it cannot be mistaken
+  // for 'not_set_up' by the substring match below.
+  no_profile_table: 'Profiles have not been switched on for this site yet.',
   not_allowed: 'You are not allowed to do that, or it was already gone.',
 }
 

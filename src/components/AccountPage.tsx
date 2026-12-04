@@ -25,6 +25,7 @@ import { useT } from '../lib/i18n'
 import { BackToMenu } from './BackToMenu'
 import { Footer } from './Footer'
 import { GoogleButton } from './auth/GoogleButton'
+import { ProfileEditor } from './auth/ProfileEditor'
 
 const CONTACT_EMAIL = 'snapper.gto@gmail.com'
 
@@ -95,7 +96,7 @@ function SignedIn({
   user,
   error,
 }: {
-  user: { name: string; email: string; avatarUrl: string | null; initials: string }
+  user: { id: string; name: string; email: string; avatarUrl: string | null; initials: string }
   error: string | null
 }) {
   const t = useT()
@@ -152,6 +153,8 @@ function SignedIn({
         </div>
         {error !== null && <Problem message={error} />}
       </Panel>
+
+      {FEATURE_CHALLENGE_ENABLED && <ProfileEditor key={user.id} userId={user.id} name={user.name} />}
 
       <Panel>
         <h2 className="text-sm font-semibold text-white">{t('What this account does')}</h2>
