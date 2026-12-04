@@ -54,12 +54,11 @@ describe('the standings as a file', () => {
     table,
     FORMATS.monthly,
     (player) => (player === 'Ferdi' ? 1450 : 0),
-    (player) => (player === 'Ferdi' ? 100 : undefined),
   )
   const lines = csv.split('\r\n')
 
   it('starts with a header naming every column the table shows', () => {
-    expect(lines[0]).toBe('Rank,Player,Points,Counting,Of,Played,Best,Cutoff,Prizes,Payout')
+    expect(lines[0]).toBe('Rank,Player,Points,Counting,Of,Played,Best,Cutoff,Prizes')
   })
 
   it('has a row per player, including those who have not played', () => {
@@ -69,14 +68,13 @@ describe('the standings as a file', () => {
 
   it('writes the figures the page was showing, not its own', () => {
     const ferdi = lines.find((line) => line.startsWith('1,Ferdi'))
-    expect(ferdi).toContain(',1450,')
-    expect(ferdi?.endsWith(',100')).toBe(true)
+    expect(ferdi?.endsWith(',1450')).toBe(true)
   })
 
-  it('leaves a cutoff and a payout blank rather than writing a nought', () => {
+  it('leaves a cutoff blank rather than writing a nought', () => {
     // Nobody has filled a quota of ten, so no cutoff exists to write down.
     const simion = lines.find((line) => line.includes('Simion'))
-    expect(simion?.endsWith(',0,')).toBe(true)
+    expect(simion?.endsWith(',,0')).toBe(true)
   })
 
   it('says how many scores count, so a column of 3 is readable later', () => {
@@ -102,6 +100,6 @@ describe('the last longer as a file', () => {
 
 describe('the filename', () => {
   it('says what it is and which period it covers', () => {
-    expect(csvName('standings', '2026-12')).toBe('mtt-challenge-standings-2026-12.csv')
+    expect(csvName('standings', '2026-12')).toBe('mtt-leaderboard-standings-2026-12.csv')
   })
 })

@@ -1,4 +1,6 @@
 import {
+  FEATURE_GRIND_ENABLED,
+  FEATURE_GRIND_PUBLISHED,
   FEATURE_KNOWLEDGE_ENABLED,
   FEATURE_KNOWLEDGE_PUBLISHED,
   FEATURE_PRACTICE_ENABLED,
@@ -11,6 +13,7 @@ import { useT } from '../lib/i18n'
 import { BackToMenu } from './BackToMenu'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { Footer } from './Footer'
+import { AccountBadge } from './auth/AccountBadge'
 
 type ToolStatus = 'done' | 'in-progress' | 'in-review' | 'coming-soon'
 
@@ -119,6 +122,17 @@ function BountyIcon() {
   )
 }
 
+function PushFoldIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8">
+      <ellipse cx="8" cy="7" rx="5" ry="2.5" />
+      <path d="M3 7v8c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V7" />
+      <path d="M3 11c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5" />
+      <path d="M17 20V9m0 0-2.5 2.5M17 9l2.5 2.5" />
+    </svg>
+  )
+}
+
 function VarianceIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8">
@@ -126,6 +140,34 @@ function VarianceIcon() {
       <path d="M3 20h18" />
       <path d="M6 15c2.5 0 3-7 5.5-7S15 17 18 17" />
       <path d="M6 10c2.5 0 3.5 3 5.5 3s3.5-8 6.5-8" strokeOpacity="0.45" />
+    </svg>
+  )
+}
+
+function ScheduleIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8">
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M3 10h18M8 3v4M16 3v4" />
+      <circle cx="12" cy="15" r="2.5" />
+    </svg>
+  )
+}
+
+function TrackerIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8">
+      <path d="M4 19V5" />
+      <path d="M4 19h16" />
+      <path d="M7 15l4-5 3 3 5-7" />
+    </svg>
+  )
+}
+
+function StatsIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8">
+      <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
     </svg>
   )
 }
@@ -338,6 +380,16 @@ const TOOL_SECTIONS: Section[] = [
         status: 'in-review',
       },
       {
+        href: 'pushfold.html',
+        icon: <PushFoldIcon />,
+        title: 'Push or Fold',
+        ...local(FEATURE_REVIEW_ENABLED, FEATURE_REVIEW_PUBLISHED),
+        description:
+          'The EV of shoving every hand, in chips, against the ranges behind you — and the solved ranges heads-up.',
+        accent: 'border-emerald-800/60 hover:border-emerald-600/80',
+        status: 'in-review',
+      },
+      {
         href: 'bankroll.html',
         icon: <BankrollIcon />,
         title: 'Bankroll',
@@ -407,6 +459,47 @@ const TOOL_SECTIONS: Section[] = [
       },
     ],
   },
+  {
+    // The three tools that keep what you put into them. They share a front
+    // door of their own at grind.html, which is where the backup lives; the
+    // cards here go straight to the screens, because a schedule you open
+    // every evening should not be two clicks away.
+    name: 'Grind',
+    enabled: FEATURE_GRIND_ENABLED,
+    blurb: 'Your tournament schedule, your results, and what they add up to.',
+    tools: [
+      {
+        href: 'schedule.html',
+        icon: <ScheduleIcon />,
+        title: 'Schedule',
+        ...local(FEATURE_GRIND_ENABLED, FEATURE_GRIND_PUBLISHED),
+        description:
+          'Tonight’s card: what you are playing, what you have passed on, and an alarm before late registration shuts.',
+        accent: 'border-green-800/60 hover:border-green-600/80',
+        status: 'done',
+      },
+      {
+        href: 'tracker.html',
+        icon: <TrackerIcon />,
+        title: 'Bankroll Tracker',
+        ...local(FEATURE_GRIND_ENABLED, FEATURE_GRIND_PUBLISHED),
+        description:
+          'Every result you have logged, and what it adds up to — profit, ROI, ITM, and the worst stretch you have sat through.',
+        accent: 'border-green-800/60 hover:border-green-600/80',
+        status: 'done',
+      },
+      {
+        href: 'stats.html',
+        icon: <StatsIcon />,
+        title: 'Stats',
+        ...local(FEATURE_GRIND_ENABLED, FEATURE_GRIND_PUBLISHED),
+        description:
+          'The same results read sideways: which stakes you are beating, which rooms earn their hours, and how this month compares.',
+        accent: 'border-green-800/60 hover:border-green-600/80',
+        status: 'done',
+      },
+    ],
+  },
 ]
 
 /**
@@ -428,9 +521,12 @@ export function HomePage() {
     <div className="min-h-screen flex flex-col items-center justify-center p-6">
       <div className="w-full max-w-4xl">
         <header className="mb-10 text-center">
-          <div className="mb-2 flex items-center justify-between">
+          <div className="mb-2 flex items-center justify-between gap-3">
             <BackToMenu href="./" label="Poker Tools" />
-            <LanguageSwitcher />
+            <div className="flex items-center gap-3">
+              <AccountBadge />
+              <LanguageSwitcher />
+            </div>
           </div>
           <h1 className="text-3xl font-bold text-white mb-2">Poker Tools</h1>
           <p className="text-slate-400 text-sm">{t('Choose a tool to get started')}</p>

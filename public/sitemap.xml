@@ -36,4 +36,8 @@
     <loc>https://snapper.poker/randomizer.html</loc>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://snapper.poker/privacy.html</loc>
+    <priority>0.3</priority>
+  </url>
 </urlset>

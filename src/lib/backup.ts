@@ -1,12 +1,15 @@
 /**
  * The whole database, in one file you can keep somewhere else.
  *
- * Snap Cash holds the only copy of things nobody can reconstruct. A schedule
+ * Grind holds the only copy of things nobody can reconstruct. A schedule
  * can be remade in an evening and the cards can be loaded again, but no one
  * remembers what two hundred tournaments paid. That copy lives in one
- * browser's IndexedDB, keyed to one origin — which is why the port is pinned
- * — and it goes the moment site data is cleared, the profile is replaced or
- * the machine is.
+ * browser's IndexedDB, keyed to one origin, and it goes the moment site data
+ * is cleared, the profile is replaced or the machine is.
+ *
+ * Keyed to one origin is also why this file is the only way to move house:
+ * a database made at localhost does not exist at snapper.poker, and one made
+ * on a laptop does not exist on a phone. Out here, in there.
  *
  * The Tracker could already write a CSV, but a CSV is a report and not a
  * backup: it loses the schedule and the bankrolls entirely, and nothing reads
@@ -26,7 +29,23 @@ import { parseBankrolls, type SiteBankroll } from './siteBankrolls'
 import { parseStoredLibrary, type SavedTournament } from './tournamentLibrary'
 
 /** What the file says it is, so another JSON file cannot be mistaken for one. */
-export const BACKUP_FORMAT = 'snap-cash-backup'
+export const BACKUP_FORMAT = 'grind-backup'
+
+/**
+ * Markers this build still reads, though it no longer writes them.
+ *
+ * Grind was called Snap Cash while it ran as a separate local app, and every
+ * backup taken then says so in its first line. Those files are the only way
+ * anybody's results get from the old app to this one, so refusing them over
+ * a name would turn a rename into data loss. The contents are identical;
+ * only the label changed.
+ */
+export const LEGACY_BACKUP_FORMATS: readonly string[] = ['snap-cash-backup']
+
+/** Whether a file's marker is one of ours, current or inherited. */
+export function isBackupFormat(format: unknown): boolean {
+  return format === BACKUP_FORMAT || LEGACY_BACKUP_FORMATS.includes(format as string)
+}
 
 /**
  * Raise this only when an old file would be read wrongly rather than just
@@ -102,7 +121,7 @@ export { localDay }
  * adding a number, which is better than a filename nobody can read.
  */
 export function backupFilename(takenAt: string = new Date().toISOString()): string {
-  return `snap-cash-${localDay(takenAt)}.json`
+  return `grind-${localDay(takenAt)}.json`
 }
 
 export interface BackupRead {
@@ -126,14 +145,14 @@ export interface BackupRead {
  */
 export function parseBackup(raw: unknown): BackupRead {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
-    return { backup: null, error: 'That file is not a Snap Cash backup.' }
+    return { backup: null, error: 'That file is not a Grind backup.' }
   }
 
   const record = raw as Record<string, unknown>
-  if (record.format !== BACKUP_FORMAT) {
+  if (!isBackupFormat(record.format)) {
     return {
       backup: null,
-      error: 'That file is not a Snap Cash backup — it has no Snap Cash marker in it.',
+      error: 'That file is not a Grind backup — it has no Grind marker in it.',
     }
   }
 
@@ -145,7 +164,7 @@ export function parseBackup(raw: unknown): BackupRead {
     return {
       backup: null,
       error:
-        'That backup was written by a newer version of Snap Cash, so this one would drop part of it. Update first.',
+        'That backup was written by a newer version of Grind, so this one would drop part of it. Update first.',
     }
   }
 

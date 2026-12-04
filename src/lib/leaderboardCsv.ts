@@ -1,7 +1,7 @@
 /**
  * The standings as a file somebody else can open.
  *
- * A leaderboard people pay into is one they will want to check, argue with
+ * A leaderboard is a thing people will want to check, argue with
  * and keep a copy of, and "take a screenshot" is not an answer to any of
  * those. A spreadsheet is.
  *
@@ -37,7 +37,6 @@ export function standingsCsv(
   format: Format,
   /** Every dollar won, as the Prizes column has it: cashes and heads. */
   prizes: (player: string) => number,
-  payout: (player: string) => number | undefined,
 ): string {
   const head = [
     'Rank',
@@ -49,7 +48,6 @@ export function standingsCsv(
     'Best',
     'Cutoff',
     'Prizes',
-    'Payout',
   ]
   const rows = table.map((row) => [
     row.rank,
@@ -61,7 +59,6 @@ export function standingsCsv(
     Math.round(row.best),
     row.cutoff === null ? '' : Math.round(row.cutoff),
     Math.round(prizes(row.player)),
-    payout(row.player) === undefined ? '' : Math.round(payout(row.player) ?? 0),
   ])
   return csvRows([head, ...rows])
 }
@@ -83,7 +80,7 @@ export function lastLongerCsv(table: readonly LastLongerStanding[]): string {
 
 /** A filename that says what the file is and which period it covers. */
 export function csvName(what: string, period: string): string {
-  return `mtt-challenge-${what}-${period}.csv`
+  return `mtt-leaderboard-${what}-${period}.csv`
 }
 
 /**

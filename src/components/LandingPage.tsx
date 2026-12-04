@@ -62,9 +62,9 @@ const DOORS: Door[] = [
   {
     href: './leaderboard.html',
     title: CHALLENGE_NAME,
-    blurb: 'A points race you are in or you are not.',
+    blurb: 'A points race for your own group.',
     inside:
-      'Two tables off one set of results: your best ten scores in a month, your best fifty in a year. Points for how deep you ran in how big a field.',
+      'Start a leaderboard or join one. Everybody enters their own results with a screenshot as proof: best ten scores in a month, best fifty in a year.',
     icon: <TrophyIcon />,
     accent: 'border-yellow-800/60 hover:border-yellow-600/80',
     enabled: FEATURE_CHALLENGE_ENABLED,

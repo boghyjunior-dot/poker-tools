@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local environment. The anon key is public by design, but a .env is still
+# the wrong place for the repo to carry one: see docs/supabase-google-auth.md.
+.env
+.env.*
+!.env.example

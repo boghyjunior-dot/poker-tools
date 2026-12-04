@@ -20,7 +20,6 @@ import { STAT_HELP } from './statHelp'
 import { formatMoney } from '../../lib/formatNumber'
 import { useT } from '../../lib/i18n'
 import {
-  PRIZE_SHARES,
   wholeShares,
   type ChallengeResult,
   type Format,
@@ -32,9 +31,6 @@ import { profileFor, type PlayerCard } from '../../lib/playerProfiles'
 import { Avatar } from './Avatar'
 
 const points = (value: number) => Math.round(value).toLocaleString('en-US')
-
-/** The split, as the payout tooltip says it. */
-const SPLIT = PRIZE_SHARES.map((share) => `${share * 100}%`).join(' / ')
 
 /**
  * The figures the standings table colours itself against.
@@ -105,7 +101,6 @@ export function PlayerDialog({
   showLastLonger,
   counted,
   awards,
-  payout,
   prize,
   bounties,
   money,
@@ -122,8 +117,6 @@ export function PlayerDialog({
   /** False hides the section entirely, rather than showing it empty. */
   showLastLonger: boolean
   counted: { result: ChallengeResult; score: number }[]
-  /** What they are owed out of the pot, if they are in the money. */
-  payout: number | undefined
   /** Every title anybody holds this period; the window shows this one's. */
   awards: readonly Award[]
   /** Prize money won over the period, across every result. */
@@ -301,13 +294,6 @@ export function PlayerDialog({
                   tone={
                     money === undefined ? undefined : BAND_TEXT_SOFT[band(money, columns.money)]
                   }
-                />
-                <Figure
-                  label="Payout"
-                  value={payout === undefined ? '—' : `$${formatMoney(payout)}`}
-                  help={STAT_HELP.payout}
-                  helpVars={{ split: SPLIT }}
-                  muted={payout === undefined}
                 />
               </div>
             </>

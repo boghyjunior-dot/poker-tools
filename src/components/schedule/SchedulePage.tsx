@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BackToMenu } from '../BackToMenu'
+import { LocalOnlyBanner } from '../LocalOnlyBanner'
+import { FEATURE_GRIND_PUBLISHED, GRIND_VARIABLE } from '../../lib/featureFlags'
 import { SiteSelect, SiteTag } from '../SiteTag'
 import { siteOptions } from '../../lib/sites'
 import { alarmTestReport, canPlayAlarm, startAlarm } from '../../lib/alarmSound'
@@ -618,7 +620,8 @@ export function SchedulePage() {
   return (
     <div className="min-h-screen px-4 py-6">
       <div className="mx-auto w-full max-w-5xl">
-        <BackToMenu className="mb-3" />
+        <BackToMenu href="./grind.html" label="Grind" className="mb-3" />
+        <LocalOnlyBanner published={FEATURE_GRIND_PUBLISHED} variable={GRIND_VARIABLE} className="mb-4" />
         <h1 className="text-3xl font-bold text-white">{t('Schedule')}</h1>
         <p className="mb-6 max-w-2xl text-sm text-slate-400">
           {t(

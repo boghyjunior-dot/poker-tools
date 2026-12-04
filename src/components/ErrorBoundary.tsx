@@ -35,7 +35,7 @@ function Fallback({ error, onRetry }: { error: Error; onRetry: () => void }) {
         <h1 className="text-xl font-bold text-white">{t('Something broke')}</h1>
         <p className="mt-2 text-sm leading-relaxed text-slate-400">
           {t(
-            'This page hit an error and stopped. Nothing was sent anywhere — these tools run entirely in your browser — but whatever was on screen is gone.',
+            'This page hit an error and stopped. Whatever was on screen is gone, but nothing else was touched.',
           )}
         </p>
 

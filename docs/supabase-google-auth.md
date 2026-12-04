@@ -1,0 +1,206 @@
+# Google sign-in, through Supabase
+
+Everything in the code is done. What is left is account admin — creating two
+projects and pasting four values between them. Until those values exist the
+site builds and deploys exactly as it did before: no sign-in button on the
+menu, the account page says accounts are not set up, and the browser contacts
+neither Supabase nor Google.
+
+Nothing here requires hosting to move. The site stays on GitHub Pages.
+
+---
+
+## How the flow actually runs
+
+Worth having in your head, because it is what the URLs below are for:
+
+1. Someone clicks the button on `/account.html`.
+2. The browser goes to Supabase, which sends it on to Google.
+3. Google asks them to approve, then returns the browser to **Supabase's own
+   callback** — not to this site.
+4. Supabase makes the session and returns the browser to `/account.html`
+   carrying a one-time code, which the page trades for a session.
+
+So Google only ever needs to know about **Supabase's** address, and Supabase
+only ever needs to know about **this site's** address. Mixing those two up is
+the usual reason a first attempt fails.
+
+---
+
+## 1. Create the Supabase project
+
+<https://supabase.com/dashboard> → New project. Any region close to your
+players; the free tier is fine for this.
+
+From **Project Settings → API** copy:
+
+- the **Project URL** — `https://<ref>.supabase.co`
+- the **anon** / **publishable** key
+
+Both are public values. They ship inside the JavaScript bundle on purpose:
+the key names the project, and what a holder of it can do is decided by
+row-level security in the database. The **service role** key is the dangerous
+one — it must never go in this repo, in a `VITE_` variable, or anywhere near
+the browser.
+
+## 2. Create the Google OAuth client
+
+<https://console.cloud.google.com> → **Google Auth Platform**. You will be
+asked to make a project if you have none; this is a console registration and
+costs nothing. It does not mean anything is hosted at Google.
+
+**Branding / audience.** Fill in the app name, your support email and the
+site's home page. Set the audience to **External**. The scopes needed are
+`email`, `profile` and `openid`, which Google treats as non-sensitive — so no
+app verification is required. While the app is in *Testing* only the accounts
+you list as test users can sign in, so move it to *In production* when you
+want it open.
+
+**The client.** Clients → Create client → **Web application**. The one field
+that matters:
+
+> **Authorized redirect URIs** — the callback shown on Supabase's Google
+> provider page, which looks like
+> `https://<ref>.supabase.co/auth/v1/callback`
+
+Copy that string from the Supabase dashboard rather than typing it from here,
+so a typo cannot cost you an afternoon. You do **not** need to list
+`snapper.poker` as an authorized JavaScript origin: with this flow Google
+never redirects to this site, only to Supabase.
+
+Google then gives you a **client ID** and a **client secret**. The secret is
+shown once.
+
+## 3. Join the two together
+
+Supabase dashboard → **Authentication → Sign In / Providers → Google**:
+enable it, paste the client ID and client secret, save.
+
+Then **Authentication → URL Configuration**:
+
+- **Site URL**: `https://snapper.poker`
+- **Redirect URLs**, one line each:
+  - `https://snapper.poker/account.html`
+  - `http://localhost:5174/account.html`
+
+`/account.html` is the only address the site ever asks to be returned to, from
+whichever page the person started on — see `callbackUrl` in
+[`src/lib/auth.ts`](../src/lib/auth.ts). One entry to keep right beats a
+wildcard wide enough to cover twenty pages.
+
+> **The www redirect.** `snapper.poker` currently 301s to `www.snapper.poker`.
+> If a visitor ends up on the www host, the return address becomes
+> `https://www.snapper.poker/account.html` and Supabase will refuse it as
+> unlisted. Either add that line too, or fix the redirect so the apex is what
+> people land on. Worth settling before you turn this on.
+
+## 4. Put the two values where the build can see them
+
+**Locally** — copy `.env.example` to `.env.local` and fill it in. `.env.local`
+is ignored by git.
+
+```
+VITE_SUPABASE_URL=https://<ref>.supabase.co
+VITE_SUPABASE_ANON_KEY=<the anon / publishable key>
+```
+
+Restart `npm run dev` afterwards; Vite reads these once at startup.
+
+**On the live site** — GitHub → repository **Settings → Secrets and variables
+→ Actions → New repository secret**, twice, with those same two names. The
+deploy workflow already passes them to the build. They are secrets only so
+that the dashboard is the single place they live; both end up in the public
+bundle regardless.
+
+Push, or re-run the workflow, and the sign-in button appears.
+
+## 5. Check it
+
+With the variables set locally, `npm run dev` and open
+<http://localhost:5174/account.html>. You should get the Google button, a
+consent screen, and a return to the same page showing your name, email and
+picture. Then open `/home.html` — the badge in the corner should know who you
+are, because the session is in this origin's storage and every page reads it.
+
+Sign out, and the badge goes back to "Sign in".
+
+---
+
+## What an account currently does
+
+One thing: MTT Leaderboards. The tools still keep everything in the browser,
+and nothing about them is synced.
+
+A leaderboard is rows in three tables and screenshots in one private bucket,
+all of it set up by a single script. That is step 6.
+
+## 6. Switch the leaderboards on
+
+Two halves, and it needs both.
+
+**The database.** Open the Supabase dashboard, go to **SQL Editor**, paste the
+whole of
+[`supabase/migrations/0001_mtt_leaderboard.sql`](../supabase/migrations/0001_mtt_leaderboard.sql)
+and run it. Once. It is written to be safe to run again, so a second run after
+an edit does no harm.
+
+It creates:
+
+- `challenges`, `challenge_members` and `challenge_results`, with row-level
+  security on from the first statement. Who may read or write a row is decided
+  there and nowhere else — the code in the browser only asks.
+- Three functions the site calls: `create_challenge`, `join_challenge` and
+  `challenge_invite`. Leaderboards and memberships are only ever made through
+  these, which is where the limits live (ten leaderboards per person, five
+  hundred players per leaderboard, one player per name).
+- A private storage bucket called `proofs`, 3 MB a file, images only. A
+  screenshot is readable by the members of its leaderboard and nobody else,
+  public leaderboards included.
+
+To check it took: **Table Editor** shows the three tables, each marked as
+having RLS enabled, and **Storage** shows `proofs` marked private.
+
+**The site.** The pages are held back by a build flag, like every other
+unfinished thing here. In
+[`.github/workflows/static.yml`](../.github/workflows/static.yml) the Build
+step sets
+
+    VITE_PUBLISH_CHALLENGE: 'true'
+
+and that is what puts `leaderboard.html`, `challenge.html` and
+`calculator.html` into the build. Delete the line and push to take them back
+off.
+
+If the flag is on and the script has not been run, nothing breaks: the pages
+load and say leaderboards have not been switched on yet.
+
+### Things worth knowing afterwards
+
+- **Deleting a user.** Removing somebody under **Authentication → Users**
+  removes their memberships and results with them, and the leaderboards they
+  organised. Their screenshots are files, which the database cannot delete on
+  its own: clear `proofs/<leaderboard id>/<user id>/` under **Storage** as
+  well.
+- **Orphaned screenshots.** The site deletes a screenshot before the result
+  it belongs to. If that request fails the result still goes, and the file is
+  left behind — unreachable, since nothing links to it and the bucket is
+  private, but still stored. A folder under `proofs` whose leaderboard no
+  longer exists is safe to delete.
+- **The privacy page.** It describes leaderboards only on a build that has
+  them — see [`src/components/PrivacyPage.tsx`](../src/components/PrivacyPage.tsx).
+  Anything that changes what is stored has to change that page in the same
+  commit.
+
+## If something goes wrong
+
+- **`redirect_uri_mismatch` on Google's page** — the authorized redirect URI
+  on the Google client is not exactly Supabase's callback. Copy it again from
+  the Supabase provider page.
+- **Supabase says the redirect is not allowed** — the address in step 3 does
+  not match where you actually are. Usually www versus the apex, or a missing
+  localhost line.
+- **Button does nothing, console mentions no project** — the variables are
+  absent or only one of the two is set. Half a configuration is read as none,
+  on purpose; see `readConfig` in [`src/lib/supabase.ts`](../src/lib/supabase.ts).
+- **Changes seem not to apply** — Google's own documentation warns that OAuth
+  client settings can take anywhere from five minutes to a few hours.

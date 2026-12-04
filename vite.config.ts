@@ -18,6 +18,10 @@ const PAGES = [
   'variance',
   'bankroll',
   'randomizer',
+  'privacy',
+  // Always built, but inert without VITE_SUPABASE_URL and
+  // VITE_SUPABASE_ANON_KEY, and never listed in the sitemap: see account.html.
+  'account',
 ]
 
 /**
@@ -27,13 +31,28 @@ const PAGES = [
  * dev server still serves the HTML from the project root, but the file never
  * reaches `dist`, so there is no URL to stumble onto and nothing to index.
  */
-const LOCAL_ONLY: { name: string; variable: string }[] = [
+const LOCAL_ONLY: { name: string; variable: string; unlisted?: boolean }[] = [
   { name: 'roadmap', variable: 'VITE_PUBLISH_ROADMAP' },
   { name: 'bounty', variable: 'VITE_PUBLISH_IN_REVIEW' },
+  { name: 'pushfold', variable: 'VITE_PUBLISH_IN_REVIEW' },
   { name: 'charts', variable: 'VITE_PUBLISH_KNOWLEDGE' },
   { name: 'quiz', variable: 'VITE_PUBLISH_KNOWLEDGE' },
   { name: 'leaderboard', variable: 'VITE_PUBLISH_CHALLENGE' },
+  // One leaderboard, by id. On the same variable as the list it is opened
+  // from: either both exist or neither does. Unlisted, because the bare
+  // address is not a page of anything — it needs an id, most of them are
+  // private, and it is marked noindex — so it has no place in a sitemap.
+  { name: 'challenge', variable: 'VITE_PUBLISH_CHALLENGE', unlisted: true },
   { name: 'calculator', variable: 'VITE_PUBLISH_CHALLENGE' },
+  // Grind: the front door and its three screens, on one variable because none
+  // of them is any use without the others. They were a separate local app
+  // with its own config until they moved in here. `demo.html` sits beside
+  // them in the project root and is deliberately in neither list, so the dev
+  // server serves it and no build ever contains it.
+  { name: 'grind', variable: 'VITE_PUBLISH_GRIND' },
+  { name: 'schedule', variable: 'VITE_PUBLISH_GRIND' },
+  { name: 'tracker', variable: 'VITE_PUBLISH_GRIND' },
+  { name: 'stats', variable: 'VITE_PUBLISH_GRIND' },
 ]
 
 function isOn(value: string | undefined): boolean {
@@ -146,6 +165,11 @@ function findToolList(node: unknown): ToolList | null {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const published = LOCAL_ONLY.filter((page) => isOn(env[page.variable])).map((page) => page.name)
+  // What goes in the sitemap: everything published, less the pages that
+  // are built but are not addresses to hand a search engine.
+  const listed = LOCAL_ONLY.filter((page) => isOn(env[page.variable]) && !page.unlisted).map(
+    (page) => page.name,
+  )
   const heldBack = LOCAL_ONLY.filter((page) => !isOn(env[page.variable])).map((page) => page.name)
 
   const input = Object.fromEntries(
@@ -157,12 +181,14 @@ export default defineConfig(({ mode }) => {
 
   return {
     base: './',
-    // 5174, because Snap Cash needs 5173: browser storage is keyed by origin,
-    // port included, so the app holding a database cannot move without
-    // leaving the database behind. This one stores nothing, so it is the one
-    // that moves. PORT still wins, for two checkouts running at once.
+    // 5174 by default. Grind used to be a separate app on 5173, and browser
+    // storage is keyed by origin, port included — so any results logged back
+    // then are still in the database at localhost:5173 and nowhere else.
+    // `npm run dev:local` serves this same site on that port, which is how to
+    // reach them and take a backup. PORT still wins, for two checkouts
+    // running at once.
     server: { port: Number(process.env.PORT) || 5174 },
-    plugins: [react(), tailwindcss(), publishedPages(published, heldBack)],
+    plugins: [react(), tailwindcss(), publishedPages(listed, heldBack)],
     build: {
       rollupOptions: { input },
     },
