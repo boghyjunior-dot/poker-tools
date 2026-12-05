@@ -13,10 +13,15 @@
  * `lib/siteMenu.ts`. Somebody who learns the bar here knows it on every other
  * page, and a tool cannot appear in one and be missing from the other.
  *
- * The three facts under the title are the ones people actually ask: is it
- * free, do I have to sign up, and where does my data go. They are stated
- * plainly rather than being left for the privacy policy to answer, because
- * nobody reads a policy before deciding whether to try a calculator.
+ * The facts under the title are the ones people actually ask before trying
+ * a calculator: do I have to sign up, and where does my data go. They are
+ * stated plainly rather than being left for the privacy policy to answer,
+ * because nobody reads a policy first.
+ *
+ * Price is not among them, and deliberately: there was a "Free, all of it"
+ * pill here, and a promise on the front door is the hardest thing to take
+ * back. The site charges for nothing today; when that changes it should be
+ * a page that says what costs what, not the quiet deletion of a boast.
  */
 
 import { useT } from '../lib/i18n'
@@ -40,8 +45,8 @@ const ACCENT: Record<string, { hover: string; icon: string }> = {
 
 const NEUTRAL = { hover: 'hover:border-slate-600/70', icon: 'text-slate-400' }
 
-/** What the site is, in the three questions people ask before trying it. */
-const FACTS = ['Free, all of it', 'No account needed', 'Runs in your browser']
+/** What the site is, in the questions people ask before trying it. */
+const FACTS = ['No account needed', 'Runs in your browser']
 
 function Tag({ item }: { item: MenuItem }) {
   const t = useT()

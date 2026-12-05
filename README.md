@@ -1,6 +1,6 @@
 # Poker Tools
 
-A free study suite for tournament poker that runs entirely in your browser. No
+A study suite for tournament poker that runs entirely in your browser. No
 account, no server, no install — every calculation happens on your machine and
 anything you save stays in your own `localStorage`.
 

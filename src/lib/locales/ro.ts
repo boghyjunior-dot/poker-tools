@@ -1878,7 +1878,6 @@ export const ro: Dictionary = {
     'Cele trei unelte care rețin ce pui în ele — în browserul ăsta, pe dispozitivul ăsta.',
   'Tools for tournament poker: work out the spot, drill the ranges, and keep track of what the grind is actually doing.':
     'Unelte pentru poker de turnee: calculează situația, exersează range-urile și ține socoteala la ce face de fapt grindul.',
-  'Free, all of it': 'Gratuit, tot',
   'No account needed': 'Fără cont',
   'Runs in your browser': 'Rulează în browserul tău',
   'Every calculation happens on your own machine. Nothing you type is uploaded, and the tools that remember anything remember it in this browser.':
