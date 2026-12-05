@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { renderToString } from 'react-dom/server'
 import { PushFoldDrill } from './PushFoldDrill'
 import { DRILL_SIZE } from '../../lib/pushFoldDrill'
+import { SUITS } from '../../types/poker'
 
 /**
  * The drill as it first draws.
@@ -34,9 +35,16 @@ describe('the push/fold drill, before anything is answered', () => {
     expect(html).not.toContain('The chart folds')
   })
 
-  it('says what the spot is and what is assumed behind you', () => {
-    expect(html).toContain('Your stack')
-    expect(html).toContain('Your seat')
+  it('deals two real cards rather than a hand written out', () => {
+    expect(html).toContain('Your hand')
+    // A suit symbol only gets on screen if a card was drawn.
+    expect(SUITS.some((suit) => html.includes(suit.symbol))).toBe(true)
+  })
+
+  it('draws the spot as a table: the pot, the seats and who is still to act', () => {
+    expect(html).toContain('Pot')
+    expect(html).toContain('>You<')
+    expect(html).toContain('to act')
     expect(html).toContain('bb')
     expect(html).toContain('Behind you:')
   })

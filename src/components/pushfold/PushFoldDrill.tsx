@@ -1,10 +1,13 @@
 import { useState } from 'react'
 import { useT, type TranslateFn } from '../../lib/i18n'
+import { PlayingCard } from '../PlayingCard'
+import { DrillTable } from './DrillTable'
 import { activeSeats, type AnteMode } from '../../lib/pushFold'
 import { callingPresetFor, presetLabelFor } from '../../lib/pushFoldRanges'
 import {
   DRILL_SIZE,
   answeredCount,
+  cardsOf,
   clearStoredRun,
   currentHand,
   isFinished,
@@ -13,6 +16,7 @@ import {
   startRun,
   storeRun,
   summarise,
+  tableSpotOrNull,
   verdictFor,
   type DrillAnswer,
   type DrillHand,
@@ -269,6 +273,8 @@ export function PushFoldDrill() {
   const number = said === null ? asked + 1 : asked
   const score = summarise(run)
   const callers = callersBehind(hand.spot)
+  const cards = cardsOf(hand)
+  const table = tableSpotOrNull(hand.spot)
 
   return (
     <div className="flex flex-col gap-4">
@@ -289,20 +295,32 @@ export function PushFoldDrill() {
           />
         </div>
 
-        <p className="mt-4 text-4xl font-bold tracking-wide text-white">{hand.hand}</p>
-        <p className="text-xs text-slate-500">
-          {t('Everyone before you has folded. It is on you.')}
-        </p>
+        <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-center">
+          <div className="shrink-0">
+            <span className="mb-1 block text-[10px] uppercase tracking-wider text-slate-500">
+              {t('Your hand')}
+            </span>
+            <div className="flex items-end gap-2">
+              <div className="flex gap-1">
+                {cards?.map((card, slot) => (
+                  <PlayingCard key={slot} card={card} size="lg" variant="board" />
+                ))}
+              </div>
+              <span className="text-xl font-bold tracking-wide text-slate-300">{hand.hand}</span>
+            </div>
+            <p className="mt-2 text-xs text-slate-500">
+              {t('Everyone before you has folded. It is on you.')}
+            </p>
+            <p className="mt-1 text-[11px] text-slate-500">
+              {t('Ante')}: {anteLine(hand.spot.ante, hand.spot.anteMode, t)}
+            </p>
+          </div>
 
-        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Stat label={t('Your stack')} value={`${hand.spot.heroStack}bb`} />
-          <Stat label={t('Your seat')} value={hand.spot.heroPosition} tone="text-slate-200" />
-          <Stat label={t('Players')} value={`${hand.spot.players}`} tone="text-slate-200" />
-          <Stat
-            label={t('Ante')}
-            value={anteLine(hand.spot.ante, hand.spot.anteMode, t)}
-            tone="text-slate-200"
-          />
+          {table && (
+            <div className="min-w-0 flex-1">
+              <DrillTable spot={table} />
+            </div>
+          )}
         </div>
 
         <p className="mt-2 text-[11px] leading-relaxed text-slate-500">

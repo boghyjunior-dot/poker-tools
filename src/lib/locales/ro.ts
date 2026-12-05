@@ -2471,7 +2471,8 @@ export const ro: Dictionary = {
   'Hand {n} of {total}': 'Mâna {n} din {total}',
   'Everyone before you has folded. It is on you.':
     'Toți de dinaintea ta au dat fold. E pe tine.',
-  'Your seat': 'Locul tău',
+  Pot: 'Pot',
+  'to act': 'urmează',
   None: 'Fără',
   '{ante}bb, big blind': '{ante}bb, big blind',
   '{ante}bb, all seats': '{ante}bb, toate locurile',
