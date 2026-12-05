@@ -10,18 +10,23 @@ import {
   EDGE_CELLS,
   answeredCount,
   callRangesFor,
+  cardsOf,
   chooseCell,
   clearStoredRun,
   currentHand,
   dealDrill,
+  dealSuits,
   decodeRun,
+  defaultSuits,
   encodeRun,
   gradeAnswer,
   gradeRun,
   isFinished,
+  readHand,
   readStoredRun,
   recordAnswer,
   stackBandOf,
+  suitsFit,
   startRun,
   storeRun,
   summarise,
@@ -323,6 +328,92 @@ describe('the summary', () => {
   })
 })
 
+describe('the hand as two cards', () => {
+  it('reads a label into ranks and a shape', () => {
+    expect(readHand('AA')).toEqual({ high: 0, low: 0, suited: false })
+    expect(readHand('A5s')).toEqual({ high: 0, low: 9, suited: true })
+    expect(readHand('T9o')).toEqual({ high: 4, low: 5, suited: false })
+  })
+
+  it('refuses anything that is not a hand', () => {
+    // Including the ones that look like one: the low card never outranks the
+    // high card, a pair is never suited, and a hand always says which it is.
+    for (const label of ['', 'A', 'AKx', 'aks', '5As', 'AAs', 'AK', 'AKso', '72']) {
+      expect(readHand(label)).toBeNull()
+    }
+  })
+
+  it('deals suits the hand can actually have', () => {
+    const random = rng(71)
+    for (const label of ['AA', 'A5s', 'T9o', '22', 'KQs', '72o']) {
+      for (let i = 0; i < 50; i++) {
+        expect(suitsFit(label, dealSuits(label, random))).toBe(true)
+      }
+    }
+  })
+
+  it('deals more than one pair of suits over a run', () => {
+    const random = rng(72)
+    const seen = new Set<string>()
+    for (let i = 0; i < 50; i++) seen.add(dealSuits('A5s', random).join(''))
+    expect(seen.size).toBeGreaterThan(1)
+  })
+
+  it('turns a dealt hand into two real cards', () => {
+    const [high, low] = cardsOf({
+      spot: { players: 2, heroPosition: 'SB', heroStack: 10, ante: 0, anteMode: 'none' },
+      hand: 'A5s',
+      band: 'edge',
+      suits: ['d', 'd'],
+    }) as [{ rank: number; suit: string }, { rank: number; suit: string }]
+    expect(high).toEqual({ rank: 0, suit: 'd' })
+    expect(low).toEqual({ rank: 9, suit: 'd' })
+  })
+
+  it('gives a hand written by hand a legal pair of suits anyway', () => {
+    for (const label of ['AA', 'A5s', 'T9o']) {
+      const hand: DrillHand = {
+        spot: { players: 2, heroPosition: 'SB', heroStack: 10, ante: 0, anteMode: 'none' },
+        hand: label,
+        band: 'edge',
+      }
+      expect(suitsFit(label, defaultSuits(label))).toBe(true)
+      const cards = cardsOf(hand)
+      expect(cards).not.toBeNull()
+      expect(cards?.[0].suit === cards?.[1].suit).toBe(label.endsWith('s'))
+    }
+  })
+
+  it('ignores suits the hand could not have', () => {
+    // Two spades is not an offsuit hand and two different suits is not a
+    // suited one, however they got into the store.
+    const cards = cardsOf({
+      spot: { players: 2, heroPosition: 'SB', heroStack: 10, ante: 0, anteMode: 'none' },
+      hand: 'T9o',
+      band: 'edge',
+      suits: ['s', 's'],
+    })
+    expect(cards?.[0].suit).not.toBe(cards?.[1].suit)
+  })
+
+  it('says nothing about a hand that is not one', () => {
+    expect(
+      cardsOf({
+        spot: { players: 2, heroPosition: 'SB', heroStack: 10, ante: 0, anteMode: 'none' },
+        hand: 'ZZ',
+        band: 'edge',
+      }),
+    ).toBeNull()
+  })
+
+  it('deals every hand in a run a pair of cards to show', () => {
+    for (const hand of dealDrill(DRILL_SIZE, rng(73))) {
+      expect(suitsFit(hand.hand, hand.suits ?? [])).toBe(true)
+      expect(cardsOf(hand)).not.toBeNull()
+    }
+  })
+})
+
 describe('depth bands', () => {
   it('puts every stack in exactly one band', () => {
     expect(stackBandOf(2)).toBe('upTo6')
@@ -383,6 +474,27 @@ describe('surviving a reload', () => {
     expect(decodeRun(bent((hand) => ({ ...hand, hand: 'AKx' })))).toBeNull()
     expect(decodeRun(bent((hand) => ({ ...hand, band: 'middling' })))).toBeNull()
     expect(decodeRun(bent(() => 'a hand'))).toBeNull()
+  })
+
+  it('keeps the suits a run was dealt', () => {
+    const dealt = run(66, 4)
+    const back = decodeRun(encodeRun(dealt))
+    expect(back?.hands.map((hand) => hand.suits)).toEqual(dealt.hands.map((hand) => hand.suits))
+  })
+
+  it('redeals impossible suits rather than throwing the run away', () => {
+    // A picture, not part of the question — so a stored hand with no suits,
+    // or with two the shape does not allow, still loads.
+    const dealt = run(67, 3)
+    const stripped = JSON.parse(encodeRun(dealt))
+    stripped.hands = stripped.hands.map((hand: Record<string, unknown>, index: number) =>
+      index === 0 ? { ...hand, suits: undefined } : { ...hand, suits: ['s', 's', 'h'] },
+    )
+    const back = decodeRun(JSON.stringify(stripped))
+    expect(back).not.toBeNull()
+    for (const hand of back?.hands ?? []) {
+      expect(suitsFit(hand.hand, hand.suits ?? [])).toBe(true)
+    }
   })
 
   it('refuses more answers than there were questions', () => {

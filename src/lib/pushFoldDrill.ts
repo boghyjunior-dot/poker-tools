@@ -23,6 +23,7 @@
  */
 
 import { pick, type Weighted } from './seededRandom'
+import { RANKS, SUITS, type BoardCard, type RankIndex, type SuitId } from '../types/poker'
 import { POSITIONS, type Position } from './preflopCharts'
 import {
   buildSpot,
@@ -101,6 +102,16 @@ export interface DrillHand {
   /** The hand, written the way the matrix writes it: `A5s`, `KK`, `T9o`. */
   hand: string
   band: DrillBand
+  /**
+   * The suits to draw it in, high card first.
+   *
+   * A picture, not a fact: push/fold is answered per cell, so which two
+   * spades A5s turns out to be changes nothing about the EV. It is dealt all
+   * the same, because being shown two cards is how you are asked the
+   * question at a table, and `A♠5♠` is read faster than `A5s`. Optional, so a
+   * spot written by hand is still a spot — it gets {@link defaultSuits}.
+   */
+  suits?: [SuitId, SuitId]
 }
 
 export type DrillAnswer = 'push' | 'fold'
@@ -114,6 +125,54 @@ export interface DrillRun {
 
 const ANTE_MODES: readonly AnteMode[] = ['bb', 'each', 'none']
 
+const SUIT_IDS: readonly SuitId[] = SUITS.map((suit) => suit.id)
+
+/** The two ranks and whether they share a suit, from `A5s`, `KK` or `T9o`. */
+export function readHand(label: string): { high: RankIndex; low: RankIndex; suited: boolean } | null {
+  if (label.length < 2 || label.length > 3) return null
+  const high = RANKS.indexOf(label[0] as (typeof RANKS)[number])
+  const low = RANKS.indexOf(label[1] as (typeof RANKS)[number])
+  if (high < 0 || low < 0 || high > low) return null
+  const pair = high === low
+  const tail = label.slice(2)
+  if (pair ? tail !== '' : tail !== 's' && tail !== 'o') return null
+  return { high: high as RankIndex, low: low as RankIndex, suited: tail === 's' }
+}
+
+/** Suits for a hand nobody dealt: the same two every time, and legal. */
+export function defaultSuits(label: string): [SuitId, SuitId] {
+  return readHand(label)?.suited ? ['s', 's'] : ['s', 'h']
+}
+
+/** Whether a pair of suits could be that hand: suited matches, the rest do not. */
+export function suitsFit(label: string, suits: readonly SuitId[]): boolean {
+  const read = readHand(label)
+  if (!read || suits.length !== 2) return false
+  if (!suits.every((suit) => SUIT_IDS.includes(suit))) return false
+  return read.suited ? suits[0] === suits[1] : suits[0] !== suits[1]
+}
+
+/** Deal a hand its suits: one for the high card, then one the shape allows. */
+export function dealSuits(label: string, random: () => number): [SuitId, SuitId] {
+  const read = readHand(label)
+  if (!read) return ['s', 'h']
+  const first = SUIT_IDS[Math.min(SUIT_IDS.length - 1, Math.floor(random() * SUIT_IDS.length))]
+  if (read.suited) return [first, first]
+  const others = SUIT_IDS.filter((suit) => suit !== first)
+  return [first, others[Math.min(others.length - 1, Math.floor(random() * others.length))]]
+}
+
+/** The question as two real cards, for a page that draws them. */
+export function cardsOf(hand: DrillHand): [BoardCard, BoardCard] | null {
+  const read = readHand(hand.hand)
+  if (!read) return null
+  const suits = hand.suits && suitsFit(hand.hand, hand.suits) ? hand.suits : defaultSuits(hand.hand)
+  return [
+    { rank: read.high, suit: suits[0] },
+    { rank: read.low, suit: suits[1] },
+  ]
+}
+
 /** The spot as the EV engine wants it. */
 export function tableSpot(spot: DrillSpot): PushFoldSpot {
   return buildSpot({
@@ -123,6 +182,15 @@ export function tableSpot(spot: DrillSpot): PushFoldSpot {
     ante: spot.ante,
     anteMode: spot.anteMode,
   })
+}
+
+/** The same, for a caller that would rather have nothing than an exception. */
+export function tableSpotOrNull(spot: DrillSpot): PushFoldSpot | null {
+  try {
+    return tableSpot(spot)
+  } catch {
+    return null
+  }
 }
 
 /** What the seats behind hero call a shove with. */
@@ -147,13 +215,8 @@ export interface DrillVerdict {
 /** What the chart says about one question. */
 export function verdictFor(hand: DrillHand): DrillVerdict | null {
   const index = cellIndexOf(hand.hand)
-  if (index === null) return null
-  let spot: PushFoldSpot
-  try {
-    spot = tableSpot(hand.spot)
-  } catch {
-    return null
-  }
+  const spot = tableSpotOrNull(hand.spot)
+  if (index === null || !spot) return null
   const ev = shoveEv(index, spot, callRangesFor(spot))
   return {
     shove: ev.evBb > 0,
@@ -230,7 +293,14 @@ export function dealDrill(size: number = DRILL_SIZE, random: () => number = Math
     const chosen = chooseCell(shoveChart(table, callRangesFor(table)).cells, random)
     // A spot where every hand sits inside the table's own margin has no
     // question in it. Dropping it and moving on costs one slot of a hundred.
-    if (chosen) hands.push({ spot, hand: chosen.hand, band: chosen.band })
+    if (chosen) {
+      hands.push({
+        spot,
+        hand: chosen.hand,
+        band: chosen.band,
+        suits: dealSuits(chosen.hand, random),
+      })
+    }
   }
 
   // Fisher-Yates, so the walk through the depths is not the order they are
@@ -415,7 +485,15 @@ function asHand(raw: unknown): DrillHand | null {
   if (typeof record.hand !== 'string' || cellIndexOf(record.hand) === null) return null
   const band = record.band === 'clear' ? 'clear' : record.band === 'edge' ? 'edge' : null
   if (!band) return null
-  return { spot, hand: record.hand, band }
+  // Suits are a picture rather than part of the question, so a stored hand
+  // that has none, or has two the shape does not allow, is dealt a fresh pair
+  // instead of sinking the run it belongs to.
+  const stored = record.suits
+  const suits: [SuitId, SuitId] =
+    Array.isArray(stored) && suitsFit(record.hand, stored as SuitId[])
+      ? [stored[0] as SuitId, stored[1] as SuitId]
+      : defaultSuits(record.hand)
+  return { spot, hand: record.hand, band, suits }
 }
 
 /**
