@@ -75,6 +75,41 @@ that does not follow the setting.
 
 ---
 
+## The icon
+
+A white spade on an indigo tile. The suit says what the site is about at the
+sixteen pixels a tab gives you, where a wordmark would be mud, and the indigo
+is `indigo-600` — the accent the bar and the links already use. White on
+indigo rather than indigo on white because a tab strip can be light or dark
+and the mark has to hold up on both.
+
+Everything in `public/` that is the icon is generated, from one set of
+numbers in `scripts/buildIcons.mjs`:
+
+```sh
+node scripts/buildIcons.mjs
+```
+
+| File | Who asks for it |
+| --- | --- |
+| `favicon.svg` | Every current browser |
+| `favicon.ico` | The rest, and anything fetching `/favicon.ico` unprompted |
+| `apple-touch-icon.png` | An iPhone pinning the site to a home screen |
+| `icon-192.png`, `icon-512.png` | Android and Windows, through `site.webmanifest` |
+
+The spade is one closed outline — four cubics for the right half, mirrored —
+because the waist of a spade is concave, and two circles and a trapezoid
+cannot make that join: they leave the stem hanging below a pair of balls.
+The script flattens that outline and samples it four by four a pixel, so the
+vector a browser draws and the PNGs beside it are the same shape rather than
+two drawings that can drift apart. Editing `public/favicon.svg` by hand
+would break exactly that, which is why it says so at the top.
+
+The manifest declares `"display": "browser"`: it is there to hand out icons
+and a name, not to make the site offer to install itself.
+
+---
+
 ## Roadmap
 
 Six stages of understanding, from not knowing the rules to knowing the
