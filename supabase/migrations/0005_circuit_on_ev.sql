@@ -243,8 +243,12 @@ $$;
 -- ---------------------------------------------------------------------------
 
 -- Anything still in the old purse goes to the wallet before the column goes.
--- 0004 does this too, for a project that ran 0003 first; this catches the
--- other order, and the rounds paid between the two migrations.
+--
+-- This is the only place it is swept, and it runs immediately before the
+-- column is dropped, so the same money cannot be counted a second time.
+-- An earlier 0004 swept it as well, which paid it twice on a project that
+-- ran them in order; if yours is one of those, the note at the end of this
+-- file says how to tell and what to correct.
 do $$
 begin
   if exists (
@@ -502,3 +506,27 @@ revoke all on function private.ev_give(uuid, numeric, text, text) from public, a
 revoke all on function private.circuit_hands(uuid) from public, anon, authenticated;
 revoke all on function private.circuit_earned(uuid) from public, anon, authenticated;
 revoke all on function private.circuit_rank_of(uuid) from public, anon, authenticated;
+
+-- ---------------------------------------------------------------------------
+-- If you ran an early 0004, which swept the purse too.
+--
+-- That version added the purse to the wallet and left the column full, so
+-- this file's sweep added it again. The ledger shows one sweep row and the
+-- wallet holds two, which is how to tell: a balance larger than
+-- lifetime_earned on an account that has never spent anything.
+--
+--   select w.user_id, w.balance, w.lifetime_earned
+--   from public.ev_wallets w
+--   where w.lifetime_spent = 0 and w.balance > w.lifetime_earned;
+--
+-- The ledger is right and the balance is not, so bring the balance back to
+-- what was actually earned:
+--
+--   update public.ev_wallets w
+--   set balance = w.lifetime_earned, updated_at = now()
+--   where w.lifetime_spent = 0 and w.balance > w.lifetime_earned;
+--
+-- Left as a comment rather than run here, because on a project that never
+-- saw that version this would be a correction with nothing to correct, and
+-- a migration that silently rewrites balances is worse than one that asks.
+-- ---------------------------------------------------------------------------

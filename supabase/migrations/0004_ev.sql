@@ -363,22 +363,17 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
--- If 0003 ran first, sweep its purse in, once.
+-- The Circuit's purse is not swept here.
+--
+-- An earlier version of this file did sweep it, and that was wrong twice
+-- over. A project on 0003 is still spending out of that purse when this
+-- migration runs, so draining it empties a game that has not been converted
+-- yet; and leaving the column full afterwards let 0005 sweep the same money
+-- a second time, which paid it twice.
+--
+-- 0005 is where the purse is retired. It sweeps once, reading the column
+-- immediately before dropping it, so there is nothing left to sweep again.
 -- ---------------------------------------------------------------------------
-
-do $$
-begin
-  if exists (
-    select 1 from information_schema.tables
-    where table_schema = 'public' and table_name = 'circuit_players'
-  ) then
-    insert into public.ev_wallets (user_id, balance, lifetime_earned)
-    select p.user_id, p.cash, p.lifetime_earned
-    from public.circuit_players p
-    on conflict (user_id) do nothing;
-  end if;
-end;
-$$;
 
 -- ---------------------------------------------------------------------------
 -- Who may call what.

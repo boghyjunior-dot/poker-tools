@@ -234,6 +234,23 @@ describe('EV cannot be withdrawn', () => {
 // 0005: the Circuit spends EV.
 // ---------------------------------------------------------------------------
 
+const EV_SQL_0004 = SQL
+
+/**
+ * The migration with its comment lines taken out.
+ *
+ * Needed because these checks read text, and a file that explains itself
+ * at length will sooner or later explain the very thing being forbidden.
+ * 0004's prose says EV cannot be transferred; 0005's says how to repair a
+ * balance. Both would otherwise read as the statements they describe.
+ */
+function statementsOf(sql: string): string {
+  return sql
+    .split('\n')
+    .filter((line) => !line.trimStart().startsWith('--'))
+    .join('\n')
+}
+
 const CIRCUIT_SQL = Object.values(
   import.meta.glob('../../supabase/migrations/0005_circuit_on_ev.sql', {
     query: '?raw',
@@ -257,7 +274,7 @@ describe('the Circuit on EV', () => {
   })
 
   it('gives the browser nothing new to call', () => {
-    const granted = [...CIRCUIT_SQL.matchAll(/grant execute on function ([\w.]+)\(/g)].map(
+    const granted = [...statementsOf(CIRCUIT_SQL).matchAll(/grant execute on function ([\w.]+)\(/g)].map(
       (match) => match[1],
     )
     for (const name of granted) {
@@ -274,7 +291,7 @@ describe('the Circuit on EV', () => {
     expect(CIRCUIT_SQL).toContain(
       'revoke all on function private.ev_give(uuid, numeric, text, text) from public, anon, authenticated;',
     )
-    expect(CIRCUIT_SQL).not.toMatch(/grant [\w ,]*on function private\.ev_give/)
+    expect(statementsOf(CIRCUIT_SQL)).not.toMatch(/grant [\w ,]*on function private\.ev_give/)
   })
 
   it('drops the second way to mint rather than leaving it granted', () => {
@@ -289,7 +306,7 @@ describe('the Circuit on EV', () => {
 
   it('spends through the one debit, and writes no balance of its own', () => {
     expect(CIRCUIT_SQL).toContain('perform private.ev_take(')
-    const credits = [...CIRCUIT_SQL.matchAll(/update public\.ev_wallets[\s\S]*?where/g)]
+    const credits = [...statementsOf(CIRCUIT_SQL).matchAll(/update public\.ev_wallets[\s\S]*?where/g)]
     // Exactly one: the one inside `ev_give`.
     expect(credits).toHaveLength(1)
   })
@@ -312,7 +329,23 @@ describe('the Circuit on EV', () => {
     expect(hands.slice(0, hands.indexOf('$$;'))).toContain("r.mode in ('edge', 'count')")
   })
 
+  /**
+   * 0004 used to sweep the Circuit's purse into the wallet. It ran while
+   * the game was still spending out of that purse and it left the column
+   * full, so this file swept the same money again and the player was paid
+   * twice. The sweep belongs here, once, immediately before the drop.
+   */
+  it('is the only migration that touches the old purse', () => {
+    expect(EV_SQL_0004).not.toContain('circuit_players')
+    const sweeps = [...CIRCUIT_SQL.matchAll(/from public\.circuit_players p\s*\n\s*where p\.cash > 0/g)]
+    expect(sweeps.length).toBeGreaterThan(0)
+    const dropAt = CIRCUIT_SQL.indexOf('drop column if exists cash')
+    for (const sweep of sweeps) {
+      expect(sweep.index).toBeLessThan(dropAt)
+    }
+  })
+
   it('still lets nobody write the tables directly', () => {
-    expect(CIRCUIT_SQL).not.toMatch(/grant (insert|update|delete)/)
+    expect(statementsOf(CIRCUIT_SQL)).not.toMatch(/grant (insert|update|delete)/)
   })
 })
