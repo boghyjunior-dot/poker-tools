@@ -1,46 +1,19 @@
+/**
+ * What a suit is, less how it is painted.
+ *
+ * The colours used to live here, one four-colour scheme for the whole site.
+ * They moved to `lib/cardDeck.ts` when the deck became a setting: a suit's
+ * identity does not change when somebody picks the classic deck, but every
+ * colour it is drawn in does.
+ */
 export const SUITS = [
-  { id: 's', symbol: '♠', label: 'Spades', color: 'text-slate-200' },
-  { id: 'h', symbol: '♥', label: 'Hearts', color: 'text-red-400' },
-  { id: 'd', symbol: '♦', label: 'Diamonds', color: 'text-blue-400' },
-  { id: 'c', symbol: '♣', label: 'Clubs', color: 'text-emerald-400' },
+  { id: 's', symbol: '♠', label: 'Spades' },
+  { id: 'h', symbol: '♥', label: 'Hearts' },
+  { id: 'd', symbol: '♦', label: 'Diamonds' },
+  { id: 'c', symbol: '♣', label: 'Clubs' },
 ] as const
 
 export type SuitId = (typeof SUITS)[number]['id']
-
-/** Four-color deck styling (spades black, hearts red, diamonds blue, clubs green). */
-export const SUIT_FOUR_COLOR: Record<
-  SuitId,
-  { text: string; deckBg: string; deckBorder: string; rowBg: string; rowText: string }
-> = {
-  s: {
-    text: 'text-slate-900',
-    deckBg: 'bg-slate-100',
-    deckBorder: 'border-slate-400',
-    rowBg: 'bg-slate-300',
-    rowText: 'text-slate-900',
-  },
-  h: {
-    text: 'text-red-700',
-    deckBg: 'bg-red-200',
-    deckBorder: 'border-red-400',
-    rowBg: 'bg-red-400',
-    rowText: 'text-white',
-  },
-  d: {
-    text: 'text-blue-700',
-    deckBg: 'bg-blue-200',
-    deckBorder: 'border-blue-400',
-    rowBg: 'bg-blue-400',
-    rowText: 'text-white',
-  },
-  c: {
-    text: 'text-emerald-800',
-    deckBg: 'bg-emerald-200',
-    deckBorder: 'border-emerald-500',
-    rowBg: 'bg-emerald-500',
-    rowText: 'text-white',
-  },
-}
 
 export const RANKS = ['A', 'K', 'Q', 'J', 'T', '9', '8', '7', '6', '5', '4', '3', '2'] as const
 

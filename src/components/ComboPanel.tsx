@@ -1,4 +1,5 @@
 import type { ComboDisposition, HandCell, SuitId } from '../types/poker'
+import { useDeckPaint } from '../lib/cardDeck'
 import { RANKS, SUITS } from '../types/poker'
 import { useRange } from '../state/RangeContext'
 import { isCellLocked, isComboLocked } from '../lib/filters'
@@ -200,9 +201,11 @@ function ComboLabel({
   const high = RANKS[Math.min(cell.row, cell.col)]
   const low = RANKS[Math.max(cell.row, cell.col)]
 
+  const deck = useDeckPaint()
+
   const suitEl = (id: SuitId) => {
     const suit = SUITS.find((s) => s.id === id)!
-    return <span className={suit.color}>{suit.symbol}</span>
+    return <span className={deck[id].onDark}>{suit.symbol}</span>
   }
 
   if (cell.type === 'suited') {

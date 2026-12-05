@@ -1,4 +1,5 @@
 import { useT } from '../lib/i18n'
+import { DeckSwitcher } from './DeckSwitcher'
 import { LanguageSwitcher } from './LanguageSwitcher'
 
 const CONTACT_EMAIL = 'snapper.gto@gmail.com'
@@ -29,7 +30,12 @@ export function Footer({ className = '' }: { className?: string }) {
           {t('Privacy')}
         </a>
       </p>
-      <LanguageSwitcher />
+      {/* The two things a reader picks for themselves, side by side. Both
+          are kept in this browser and neither needs an account. */}
+      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+        <LanguageSwitcher />
+        <DeckSwitcher />
+      </div>
     </footer>
   )
 }

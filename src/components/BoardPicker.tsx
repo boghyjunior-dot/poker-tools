@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { RANKS, SUITS, STREET_LABELS, SUIT_FOUR_COLOR, type BoardCard, type RankIndex, type SuitId } from '../types/poker'
+import { useDeckPaint } from '../lib/cardDeck'
+import { RANKS, SUITS, STREET_LABELS, type BoardCard, type RankIndex, type SuitId } from '../types/poker'
 import { useRange } from '../state/RangeContext'
 import { boardCardId, getStreet, isBoardCardTaken } from '../lib/board'
 import { PlayingCard, cardFromRankSuit } from './PlayingCard'
@@ -199,7 +200,7 @@ function SuitRow({
   takenIds: Set<string>
   onPick: (rank: RankIndex, suit: SuitId) => void
 }) {
-  const rowStyle = SUIT_FOUR_COLOR[suit.id]
+  const rowStyle = useDeckPaint()[suit.id]
 
   return (
     <>

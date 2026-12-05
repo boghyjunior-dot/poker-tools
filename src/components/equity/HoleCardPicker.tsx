@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { RANKS, SUITS, SUIT_FOUR_COLOR, type BoardCard, type RankIndex, type SuitId } from '../../types/poker'
+import { useDeckPaint } from '../../lib/cardDeck'
+import { RANKS, SUITS, type BoardCard, type RankIndex, type SuitId } from '../../types/poker'
 import { boardCardId } from '../../lib/board'
 import { cardFromRankSuit, PlayingCard } from '../PlayingCard'
 import { useT } from '../../lib/i18n'
@@ -13,6 +14,7 @@ interface HoleCardPickerProps {
 export function HoleCardPicker({ cards, onChange, takenCards = [] }: HoleCardPickerProps) {
   const t = useT()
   const [activeSlot, setActiveSlot] = useState<0 | 1 | null>(null)
+  const deck = useDeckPaint()
   const takenIds = useMemo(() => new Set(takenCards.map(boardCardId)), [takenCards])
 
   const isTaken = (card: BoardCard, slot: 0 | 1 | null) => {
@@ -146,7 +148,7 @@ export function HoleCardPicker({ cards, onChange, takenCards = [] }: HoleCardPic
                   const isCurrent =
                     cards[activeSlot] !== null &&
                     boardCardId(cards[activeSlot]!) === boardCardId(card)
-                  const colors = SUIT_FOUR_COLOR[suit.id]
+                  const colors = deck[suit.id]
                   return (
                     <button
                       key={`${suit.id}-${rankIdx}`}
@@ -158,7 +160,7 @@ export function HoleCardPicker({ cards, onChange, takenCards = [] }: HoleCardPic
                           ? 'cursor-not-allowed border-slate-800 bg-slate-900 opacity-30'
                           : isCurrent
                             ? 'border-blue-400 bg-white ring-2 ring-blue-400/50'
-                            : `${colors.deckBg} ${colors.deckBorder} ${colors.text} hover:brightness-125`
+                            : `${colors.gridFace} ${colors.gridBorder} ${colors.text} hover:brightness-125`
                       }`}
                     >
                       {RANKS[rankIdx]}

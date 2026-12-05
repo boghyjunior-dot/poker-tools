@@ -1,4 +1,5 @@
-import { RANKS, SUITS, SUIT_FOUR_COLOR, type BoardCard, type RankIndex, type SuitId } from '../types/poker'
+import { useDeckPaint } from '../lib/cardDeck'
+import { RANKS, SUITS, type BoardCard, type RankIndex, type SuitId } from '../types/poker'
 
 interface PlayingCardProps {
   card?: BoardCard | null
@@ -43,6 +44,9 @@ export function PlayingCard({
   emptyLabel,
 }: PlayingCardProps) {
   const styles = SIZE_CLASSES[size]
+  // Read before the early return: a hook cannot sit after one, and an empty
+  // slot is still a card-shaped hole in whichever deck is in play.
+  const deck = useDeckPaint()
 
   if (!card) {
     return (
@@ -68,8 +72,9 @@ export function PlayingCard({
 
   const rank = RANKS[card.rank]
   const suit = SUITS.find((s) => s.id === card.suit)!
-  const colors = SUIT_FOUR_COLOR[card.suit]
-  const isDeck = variant === 'deck'
+  const paint = deck[card.suit]
+  // In a 52-card grid the face is the tint; a dealt card gets the plain one.
+  const face = variant === 'deck' ? `${paint.gridFace} ${paint.gridBorder}` : `${paint.face} ${paint.border}`
 
   return (
     <button
@@ -77,9 +82,7 @@ export function PlayingCard({
       disabled={disabled}
       onClick={onClick}
       title={title ?? `${rank}${suit.symbol}`}
-      className={`${styles.card} rounded-md border flex flex-col justify-between shrink-0 shadow-md transition-all ${
-        isDeck ? `${colors.deckBg} ${colors.deckBorder}` : 'bg-white border-slate-300'
-      } ${
+      className={`${styles.card} rounded-md border flex flex-col justify-between shrink-0 shadow-md transition-all ${face} ${
         disabled
           ? 'opacity-30 cursor-not-allowed grayscale'
           : selected
@@ -87,8 +90,8 @@ export function PlayingCard({
             : 'hover:border-blue-300 hover:shadow-lg hover:scale-105 cursor-pointer'
       }`}
     >
-      <span className={`font-bold leading-none ${styles.rank} ${colors.text}`}>{rank}</span>
-      <span className={`self-end leading-none ${styles.suit} ${colors.text}`}>{suit.symbol}</span>
+      <span className={`font-bold leading-none ${styles.rank} ${paint.text}`}>{rank}</span>
+      <span className={`self-end leading-none ${styles.suit} ${paint.text}`}>{suit.symbol}</span>
     </button>
   )
 }

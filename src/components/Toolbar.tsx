@@ -1,3 +1,4 @@
+import { useDeckPaint } from '../lib/cardDeck'
 import { SUITS } from '../types/poker'
 import { useRange } from '../state/RangeContext'
 import { PredefinedRangePicker } from './PredefinedRangePicker'
@@ -12,6 +13,7 @@ const MODES: { id: import('../types/poker').InteractionMode; label: string }[] =
 
 export function Toolbar() {
   const { state, dispatch } = useRange()
+  const deck = useDeckPaint()
 
   return (
     <div className="flex flex-col gap-3">
@@ -52,7 +54,7 @@ export function Toolbar() {
             className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
               state.excludedSuits.includes(suit.id)
                 ? 'bg-amber-900/60 text-amber-200/70 brightness-50 ring-1 ring-amber-600/40'
-                : `bg-slate-700 hover:bg-slate-600 ${suit.color}`
+                : `bg-slate-700 hover:bg-slate-600 ${deck[suit.id].onDark}`
             }`}
           >
             {suit.symbol}

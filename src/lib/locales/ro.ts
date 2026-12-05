@@ -135,6 +135,21 @@ export const ro: Dictionary = {
     'Dacă se tot întâmplă, scrie-mi ce făceai:',
   Language: 'Limbă',
 
+  // The deck picker, next to the language switcher in the footer. The deck
+  // names describe what you are looking at, so they are translated; the
+  // suits themselves are drawn, not written.
+  'Card deck': 'Pachetul de cărți',
+  Cards: 'Cărți',
+  Classic: 'Clasic',
+  'Four colour': 'Patru culori',
+  'Four full colour': 'Patru culori pline',
+  'Two colours, as a live room deals: spades and clubs black, hearts and diamonds red.':
+    'Două culori, cum se împarte într-o sală: spades și clubs negre, hearts și diamonds roșii.',
+  'A colour per suit on a white card: spades black, hearts red, diamonds blue, clubs green.':
+    'Câte o culoare pentru fiecare simbol, pe carte albă: spades negru, hearts roșu, diamonds albastru, clubs verde.',
+  'The whole card takes the suit colour, with the rank and pip in white.':
+    'Toată cartea ia culoarea simbolului, cu valoarea și semnul în alb.',
+
   // ----------------------------------------------------------------- home --
   'Poker Tools': 'Poker Tools',
   'Choose a tool to get started': 'Alege un instrument ca să începi',
