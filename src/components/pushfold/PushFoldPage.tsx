@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { ALL_CELLS } from '../../lib/matrix'
 import { cellKey, type RankIndex } from '../../types/poker'
 import { POSITIONS, type Position } from '../../lib/preflopCharts'
+import { EQUITY_PRESET_CATEGORIES, EQUITY_PRESET_RANGES } from '../../lib/predefinedRanges'
 import {
-  EQUITY_PRESET_CATEGORIES,
-  EQUITY_PRESET_RANGES,
-  parsePredefinedRange,
-} from '../../lib/predefinedRanges'
+  callingPresetFor,
+  presetStates,
+  shovingPresetFor,
+} from '../../lib/pushFoldRanges'
 import { countRangeCombosFromStates, type RangeCellStates } from '../../lib/equityRange'
 import {
   TABLE_BOARDS,
@@ -41,8 +42,20 @@ import { Footer } from '../Footer'
 import { LocalOnlyBanner } from '../LocalOnlyBanner'
 import { RangeDialog } from '../equity/RangeDialog'
 import { DecisionGrid, DecisionLegend, type DecisionCell } from './DecisionGrid'
+import { DRILL_SIZE } from '../../lib/pushFoldDrill'
+import { PushFoldDrill } from './PushFoldDrill'
 
 type Tab = 'shove' | 'call'
+
+/**
+ * Whether the page is a chart to read or a drill to answer.
+ *
+ * The chart is the tool and stays the way in: it is what the page is for.
+ * The drill is the same spots with the answer withheld until you have given
+ * yours, which is the only way to find out whether you would have got them
+ * right away from the chart.
+ */
+type View = 'chart' | 'drill'
 
 /**
  * Whether a chart is counting chips or counting money.
@@ -77,52 +90,21 @@ interface SeatState {
 }
 
 /**
- * Who calls a shove with what, before you tell it otherwise.
+ * What every seat starts out holding.
  *
- * Somebody has to be the default and one range for every seat is the wrong
- * somebody. A big blind closing the action has a blind in the pot and is
- * getting a price nobody else is getting, so it calls far wider than the
- * hijack — and giving them all the same tight range makes the chart say
- * "shove everything" at ten big blinds, which is true against that caller
- * and useless as a starting point.
- *
- * These are roughly where a reasonable player lands at push/fold depths: the
- * big blind near the heads-up equilibrium, the small blind tighter for having
- * somebody still to act behind it, everyone else tighter again. All editable,
- * which is the point of the page.
+ * The ranges themselves — who calls a shove with what, and who shoves what —
+ * live in `pushFoldRanges.ts`, because the drill is scored against the same
+ * opponents and two copies of "what the big blind calls with" would drift
+ * apart the first time either was touched. All editable here, which is the
+ * point of the page.
  */
-const DEFAULT_CALLING_PRESETS: Partial<Record<Position, string>> = {
-  BB: 'top-40',
-  SB: 'top-25',
-}
-const DEFAULT_CALLING_PRESET = 'top-15'
-
-/**
- * And what each seat shoves, which is the wider of its two ranges.
- *
- * Shoving is the side with the fold equity, so every seat does it with more
- * hands than it calls with, and the later the seat the more of them — a
- * small blind at ten big blinds is shoving half the deck.
- */
-const DEFAULT_SHOVING_PRESETS: Partial<Record<Position, string>> = {
-  SB: 'top-50',
-  BTN: 'top-40',
-  CO: 'top-30',
-}
-const DEFAULT_SHOVING_PRESET = 'top-20'
-
-function presetStates(id: string): RangeCellStates {
-  const preset = EQUITY_PRESET_RANGES.find((range) => range.id === id)
-  return preset ? (parsePredefinedRange(preset) as RangeCellStates) : {}
-}
-
 function initialSeats(): Record<Position, SeatState> {
   const seats = {} as Record<Position, SeatState>
   for (const position of POSITIONS) {
     seats[position] = {
       stack: '',
-      call: presetStates(DEFAULT_CALLING_PRESETS[position] ?? DEFAULT_CALLING_PRESET),
-      shove: presetStates(DEFAULT_SHOVING_PRESETS[position] ?? DEFAULT_SHOVING_PRESET),
+      call: presetStates(callingPresetFor(position)),
+      shove: presetStates(shovingPresetFor(position)),
     }
   }
   return seats
@@ -338,6 +320,7 @@ function callDecisionCells(defence: CallChart, t: TranslateFn): DecisionCell[] {
 
 export function PushFoldPage() {
   const t = useT()
+  const [view, setView] = useState<View>('chart')
   const [tab, setTab] = useState<Tab>('shove')
   const [mode, setMode] = useState<Mode>('chips')
   const [payoutText, setPayoutText] = useState(DEFAULT_PAYOUTS)
@@ -551,775 +534,807 @@ export function PushFoldPage() {
 
         <div className="mb-4 flex flex-wrap items-center gap-3">
           <div className="inline-flex rounded-lg border border-slate-800 bg-slate-900/60 p-1">
-            {(['shove', 'call'] as Tab[]).map((option) => (
+            {(['chart', 'drill'] as View[]).map((option) => (
               <button
                 key={option}
                 type="button"
-                onClick={() => {
-                  setTab(option)
-                  setSelected(null)
-                }}
+                onClick={() => setView(option)}
                 className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  tab === option
-                    ? 'bg-indigo-600 text-white'
+                  view === option
+                    ? 'bg-slate-200 text-slate-900'
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                {option === 'shove' ? t('I am shoving') : t('I am facing a shove')}
+                {option === 'chart' ? t('The chart') : t('Drill me')}
               </button>
             ))}
           </div>
-
-          <div className="inline-flex rounded-lg border border-slate-800 bg-slate-900/60 p-1">
-            {(['chips', 'icm'] as Mode[]).map((option) => (
-              <button
-                key={option}
-                type="button"
-                onClick={() => {
-                  setMode(option)
-                  setNashNote(null)
-                }}
-                className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
-                  mode === option
-                    ? 'bg-emerald-600 text-white'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                {option === 'chips' ? t('Chip EV') : t('Prize money')}
-              </button>
-            ))}
-          </div>
+          <p className="text-[11px] text-slate-500">
+            {view === 'chart'
+              ? t('Every hand, worked out, with the answer on screen.')
+              : t('{total} spots, one at a time, with the answer withheld until you have given yours.', {
+                  total: DRILL_SIZE,
+                })}
+          </p>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
-          {/* A grid item is as wide as its widest child unless told otherwise,
-              and the 13x13 is wider than a phone. Without this the chart
-              stretches the column and takes the whole page sideways with it,
-              instead of scrolling inside its own panel. */}
-          <div className="flex min-w-0 flex-col gap-4">
-            <Panel>
-              <h2 className="mb-3 text-sm font-semibold text-white">{t('The table')}</h2>
-              <div className="grid grid-cols-2 gap-3">
-                <Labelled label={t('Players')}>
-                  <select
-                    value={players}
-                    onChange={(event) => {
-                      setPlayers(Number(event.target.value))
-                      setNashNote(null)
-                    }}
-                    className={FIELD}
-                  >
-                    {[2, 3, 4, 5, 6, 7, 8].map((count) => (
-                      <option key={count} value={count}>
-                        {count}
-                      </option>
-                    ))}
-                  </select>
-                </Labelled>
-                <Labelled label={t('Stack (bb)')}>
-                  <input
-                    type="number"
-                    min="0.5"
-                    step="0.5"
-                    value={heroStack}
-                    onChange={(event) => {
-                      setHeroStack(event.target.value)
-                      setNashNote(null)
-                    }}
-                    className={FIELD}
-                  />
-                </Labelled>
-                <Labelled label={t('Ante (bb)')}>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.25"
-                    value={ante}
-                    onChange={(event) => {
-                      setAnte(event.target.value)
-                      setNashNote(null)
-                    }}
-                    className={FIELD}
-                  />
-                </Labelled>
-                <Labelled label={t('Ante posted by')}>
-                  <select
-                    value={anteMode}
-                    onChange={(event) => {
-                      setAnteMode(event.target.value as AnteMode)
-                      setNashNote(null)
-                    }}
-                    className={FIELD}
-                  >
-                    <option value="none">{t('No ante')}</option>
-                    <option value="bb">{t('Big blind')}</option>
-                    <option value="each">{t('Every seat')}</option>
-                  </select>
-                </Labelled>
-              </div>
-              <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
-                {t('Every seat has your stack unless you give it one of its own.')}
-              </p>
-            </Panel>
+        {view === 'chart' ? (
+          <>
+          <div className="mb-4 flex flex-wrap items-center gap-3">
+            <div className="inline-flex rounded-lg border border-slate-800 bg-slate-900/60 p-1">
+              {(['shove', 'call'] as Tab[]).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  onClick={() => {
+                    setTab(option)
+                    setSelected(null)
+                  }}
+                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    tab === option
+                      ? 'bg-indigo-600 text-white'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  {option === 'shove' ? t('I am shoving') : t('I am facing a shove')}
+                </button>
+              ))}
+            </div>
 
-            {icm && (
+            <div className="inline-flex rounded-lg border border-slate-800 bg-slate-900/60 p-1">
+              {(['chips', 'icm'] as Mode[]).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  onClick={() => {
+                    setMode(option)
+                    setNashNote(null)
+                  }}
+                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    mode === option
+                      ? 'bg-emerald-600 text-white'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  {option === 'chips' ? t('Chip EV') : t('Prize money')}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
+            {/* A grid item is as wide as its widest child unless told otherwise,
+                and the 13x13 is wider than a phone. Without this the chart
+                stretches the column and takes the whole page sideways with it,
+                instead of scrolling inside its own panel. */}
+            <div className="flex min-w-0 flex-col gap-4">
               <Panel>
-                <h2 className="mb-3 text-sm font-semibold text-white">{t('The money')}</h2>
-                <Labelled label={t('Payout structure')}>
-                  <select
-                    value=""
-                    onChange={(event) => {
-                      const structure = payoutStructure(event.target.value)
-                      if (!structure) return
-                      setPayoutText(structure.payouts.join('/'))
-                      setNashNote(null)
-                    }}
-                    className={`${FIELD} w-full`}
-                  >
-                    <option value="">{t('Load a structure…')}</option>
-                    {PAYOUT_STRUCTURES.map((structure) => (
-                      <option key={structure.id} value={structure.id}>
-                        {t(structure.label)}
-                      </option>
-                    ))}
-                  </select>
-                </Labelled>
-                <div className="mt-3">
-                  <Labelled label={t('What each place pays')}>
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      value={payoutText}
+                <h2 className="mb-3 text-sm font-semibold text-white">{t('The table')}</h2>
+                <div className="grid grid-cols-2 gap-3">
+                  <Labelled label={t('Players')}>
+                    <select
+                      value={players}
                       onChange={(event) => {
-                        setPayoutText(event.target.value)
+                        setPlayers(Number(event.target.value))
                         setNashNote(null)
                       }}
-                      className={`${FIELD} w-full`}
+                      className={FIELD}
+                    >
+                      {[2, 3, 4, 5, 6, 7, 8].map((count) => (
+                        <option key={count} value={count}>
+                          {count}
+                        </option>
+                      ))}
+                    </select>
+                  </Labelled>
+                  <Labelled label={t('Stack (bb)')}>
+                    <input
+                      type="number"
+                      min="0.5"
+                      step="0.5"
+                      value={heroStack}
+                      onChange={(event) => {
+                        setHeroStack(event.target.value)
+                        setNashNote(null)
+                      }}
+                      className={FIELD}
                     />
+                  </Labelled>
+                  <Labelled label={t('Ante (bb)')}>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.25"
+                      value={ante}
+                      onChange={(event) => {
+                        setAnte(event.target.value)
+                        setNashNote(null)
+                      }}
+                      className={FIELD}
+                    />
+                  </Labelled>
+                  <Labelled label={t('Ante posted by')}>
+                    <select
+                      value={anteMode}
+                      onChange={(event) => {
+                        setAnteMode(event.target.value as AnteMode)
+                        setNashNote(null)
+                      }}
+                      className={FIELD}
+                    >
+                      <option value="none">{t('No ante')}</option>
+                      <option value="bb">{t('Big blind')}</option>
+                      <option value="each">{t('Every seat')}</option>
+                    </select>
                   </Labelled>
                 </div>
                 <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
-                  {payouts.length === 0
-                    ? t('Best place first, separated by slashes, spaces or commas.')
-                    : payouts.length > players
-                      ? t(
-                          '{typed} places typed but only {players} seats dealt in, so the first {places} of them are in play: a pool of {pool}.',
-                          {
-                            typed: payouts.length,
-                            players,
-                            places: paidPlaces,
-                            pool: poolLabel,
-                          },
-                        )
-                      : t(
-                          '{places} of {players} paid, a pool of {pool}. Any units will do — percentages, buy-ins or cash — so long as they are all the same.',
-                          { places: paidPlaces, players, pool: poolLabel },
-                        )}
+                  {t('Every seat has your stack unless you give it one of its own.')}
                 </p>
+              </Panel>
 
-                {flatLadder && (
-                  <p className="mt-3 rounded-lg border border-amber-900/60 bg-amber-950/30 px-3 py-2 text-[11px] leading-relaxed text-amber-200">
-                    {t(
-                      'Two players and two prizes make prize money a straight line in chips, so there is nothing here for ICM to bend and every premium below is zero. That is the right answer, not a broken one: heads-up for the title, chips are the money. Deal a third stack in to see a premium appear.',
-                    )}
-                  </p>
-                )}
-
-                {unpricedSeats.length > 0 && (
-                  <>
-                    <h3 className="mb-2 mt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                      {t('The stacks not in the hand')}
-                    </h3>
-                    <div className="grid grid-cols-3 gap-2">
-                      {unpricedSeats.map((seat) => (
-                        <Labelled key={seat} label={seat}>
-                          <input
-                            type="number"
-                            min="0.5"
-                            step="0.5"
-                            placeholder={heroStack}
-                            value={seats[seat].stack}
-                            onChange={(event) => setSeat(seat, { stack: event.target.value })}
-                            className={`${FIELD} w-full`}
-                          />
-                        </Labelled>
+              {icm && (
+                <Panel>
+                  <h2 className="mb-3 text-sm font-semibold text-white">{t('The money')}</h2>
+                  <Labelled label={t('Payout structure')}>
+                    <select
+                      value=""
+                      onChange={(event) => {
+                        const structure = payoutStructure(event.target.value)
+                        if (!structure) return
+                        setPayoutText(structure.payouts.join('/'))
+                        setNashNote(null)
+                      }}
+                      className={`${FIELD} w-full`}
+                    >
+                      <option value="">{t('Load a structure…')}</option>
+                      {PAYOUT_STRUCTURES.map((structure) => (
+                        <option key={structure.id} value={structure.id}>
+                          {t(structure.label)}
+                        </option>
                       ))}
-                    </div>
-                    <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
+                    </select>
+                  </Labelled>
+                  <div className="mt-3">
+                    <Labelled label={t('What each place pays')}>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        value={payoutText}
+                        onChange={(event) => {
+                          setPayoutText(event.target.value)
+                          setNashNote(null)
+                        }}
+                        className={`${FIELD} w-full`}
+                      />
+                    </Labelled>
+                  </div>
+                  <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
+                    {payouts.length === 0
+                      ? t('Best place first, separated by slashes, spaces or commas.')
+                      : payouts.length > players
+                        ? t(
+                            '{typed} places typed but only {players} seats dealt in, so the first {places} of them are in play: a pool of {pool}.',
+                            {
+                              typed: payouts.length,
+                              players,
+                              places: paidPlaces,
+                              pool: poolLabel,
+                            },
+                          )
+                        : t(
+                            '{places} of {players} paid, a pool of {pool}. Any units will do — percentages, buy-ins or cash — so long as they are all the same.',
+                            { places: paidPlaces, players, pool: poolLabel },
+                          )}
+                  </p>
+
+                  {flatLadder && (
+                    <p className="mt-3 rounded-lg border border-amber-900/60 bg-amber-950/30 px-3 py-2 text-[11px] leading-relaxed text-amber-200">
                       {t(
-                        'They have folded, but what they hold still decides what every finish is worth, so the money changes with them.',
+                        'Two players and two prizes make prize money a straight line in chips, so there is nothing here for ICM to bend and every premium below is zero. That is the right answer, not a broken one: heads-up for the title, chips are the money. Deal a third stack in to see a premium appear.',
                       )}
                     </p>
-                  </>
-                )}
-              </Panel>
-            )}
+                  )}
 
-            {tab === 'shove' ? (
-              <Panel>
-                <h2 className="mb-3 text-sm font-semibold text-white">{t('Hero')}</h2>
-                <Labelled label={t('Shoving from')}>
-                  <select
-                    value={hero}
-                    onChange={(event) => {
-                      setHeroSeat(event.target.value as Position)
-                      setNashNote(null)
-                    }}
-                    className={FIELD}
-                  >
-                    {canShoveFrom.map((seat) => (
-                      <option key={seat} value={seat}>
-                        {seat}
-                      </option>
-                    ))}
-                  </select>
-                </Labelled>
-
-                <h3 className="mb-2 mt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  {t('Who is behind, and what they call with')}
-                </h3>
-                <div className="flex flex-col gap-2">
-                  {spot?.opponents.map((opponent) => {
-                    const position = opponent.label as Position
-                    return (
-                      <div
-                        key={position}
-                        className="rounded-lg border border-slate-800 bg-slate-950/40 p-2.5"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-sm font-semibold text-white">{position}</span>
-                          <span className="text-[11px] text-slate-500">
-                            {t('calls {pct}%', {
-                              pct: widthPct(seats[position].call),
-                            })}
-                          </span>
-                        </div>
-                        <div className="mt-2 flex items-end gap-2">
-                          <Labelled label={t('Stack')}>
+                  {unpricedSeats.length > 0 && (
+                    <>
+                      <h3 className="mb-2 mt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        {t('The stacks not in the hand')}
+                      </h3>
+                      <div className="grid grid-cols-3 gap-2">
+                        {unpricedSeats.map((seat) => (
+                          <Labelled key={seat} label={seat}>
                             <input
                               type="number"
                               min="0.5"
                               step="0.5"
                               placeholder={heroStack}
-                              value={seats[position].stack}
-                              onChange={(event) => setSeat(position, { stack: event.target.value })}
-                              className={`${FIELD} w-20`}
+                              value={seats[seat].stack}
+                              onChange={(event) => setSeat(seat, { stack: event.target.value })}
+                              className={`${FIELD} w-full`}
                             />
                           </Labelled>
-                          <button
-                            type="button"
-                            onClick={() => setEditing({ position, kind: 'call' })}
-                            className="rounded-md border border-slate-600 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700"
-                          >
-                            {t('Edit range')}
-                          </button>
-                        </div>
-                        <div className="mt-2">{presetPicker(position, 'call')}</div>
+                        ))}
                       </div>
-                    )
-                  })}
-                </div>
-
-                <div className="mt-4">
-                  <button
-                    type="button"
-                    onClick={solve}
-                    disabled={!spot || spot.opponents.length !== 1}
-                    className="w-full rounded-md border border-indigo-500 bg-indigo-600 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-500 disabled:cursor-not-allowed disabled:border-slate-700 disabled:bg-slate-800 disabled:text-slate-500"
-                  >
-                    {t('Solve this spot')}
-                  </button>
-                  <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">
-                    {spot && spot.opponents.length === 1
-                      ? icm
-                        ? t(
-                            'Finds the pair of ranges neither player can improve on in prize money, with both sides paying their own risk premium.',
-                          )
-                        : t(
-                            'Finds the pair of ranges neither player can improve on, and loads the solved calling range above.',
-                          )
-                      : t(
-                          'One player behind only. With more than one there is no single solved answer without saying how the seats behind coordinate, and prize money does not settle that either.',
+                      <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
+                        {t(
+                          'They have folded, but what they hold still decides what every finish is worth, so the money changes with them.',
                         )}
-                  </p>
-                </div>
-              </Panel>
-            ) : (
-              <Panel>
-                <h2 className="mb-3 text-sm font-semibold text-white">{t('The shove')}</h2>
-                <div className="grid grid-cols-2 gap-3">
-                  <Labelled label={t('You are in')}>
-                    <select
-                      value={caller}
-                      onChange={(event) => setCallerSeat(event.target.value as Position)}
-                      className={FIELD}
-                    >
-                      {table.slice(1).map((seat) => (
-                        <option key={seat} value={seat}>
-                          {seat}
-                        </option>
-                      ))}
-                    </select>
-                  </Labelled>
-                  <Labelled label={t('Shove from')}>
-                    <select
-                      value={shover}
-                      onChange={(event) => setShoverSeat(event.target.value as Position)}
-                      className={FIELD}
-                    >
-                      {shoverCandidates.map((seat) => (
-                        <option key={seat} value={seat}>
-                          {seat}
-                        </option>
-                      ))}
-                    </select>
-                  </Labelled>
-                  <Labelled label={t('Your stack (bb)')}>
-                    <input
-                      type="number"
-                      min="0.5"
-                      step="0.5"
-                      placeholder={heroStack}
-                      value={seats[caller].stack}
-                      onChange={(event) => setSeat(caller, { stack: event.target.value })}
-                      className={FIELD}
-                    />
-                  </Labelled>
-                  <Labelled label={t('Their stack (bb)')}>
-                    <input
-                      type="number"
-                      min="0.5"
-                      step="0.5"
-                      placeholder={heroStack}
-                      value={seats[shover].stack}
-                      onChange={(event) => setSeat(shover, { stack: event.target.value })}
-                      className={FIELD}
-                    />
-                  </Labelled>
-                </div>
-
-                <h3 className="mb-2 mt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  {t('What {seat} is shoving', { seat: shover })}
-                </h3>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setEditing({ position: shover, kind: 'shove' })}
-                    className="rounded-md border border-slate-600 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700"
-                  >
-                    {t('Edit range')}
-                  </button>
-                  <span className="text-[11px] text-slate-500">
-                    {t('{pct}% of hands', {
-                      pct: widthPct(seats[shover].shove),
-                    })}
-                  </span>
-                </div>
-                <div className="mt-2">{presetPicker(shover, 'shove')}</div>
-              </Panel>
-            )}
-          </div>
-
-          <div className="flex min-w-0 flex-col gap-4">
-            {error && (
-              <p className="rounded-lg border border-red-900/60 bg-red-950/30 px-4 py-3 text-xs text-red-300">
-                {error}
-              </p>
-            )}
-            {nashNote && tab === 'shove' && (
-              <p className="rounded-lg border border-indigo-900/60 bg-indigo-950/30 px-4 py-3 text-xs leading-relaxed text-indigo-200">
-                {nashNote}
-              </p>
-            )}
-
-            {tab === 'shove' && chart && spot && (
-              <>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  <Stat
-                    label={t('Shove')}
-                    value={`${(icmChart ?? chart).shovePct.toFixed(1)}%`}
-                    hint={
-                      icmChart
-                        ? t('chips would shove {pct}%', {
-                            pct: chart.shovePct.toFixed(1),
-                          })
-                        : t('{combos} combos', { combos: chart.shoveCombos })
-                    }
-                  />
-                  {icmChart ? (
-                    <Stat
-                      label={t('Folding is worth')}
-                      value={icmChart.foldValue.toFixed(2)}
-                      hint={t('of the prize pool, as it stands')}
-                    />
-                  ) : (
-                    <Stat
-                      label={t('In the middle')}
-                      value={`${chart.foldOutGain.toFixed(2)}bb`}
-                      hint={t('what getting through wins')}
-                    />
+                      </p>
+                    </>
                   )}
-                  <Stat
-                    label={t('Risking')}
-                    value={`${shortestStack.toFixed(1)}bb`}
-                    hint={t('shortest stack in the hand')}
-                  />
-                  <Stat
-                    label={t('Thinnest shove')}
-                    value={(icmChart ?? chart).worstShove?.label ?? '—'}
-                    hint={
-                      (icmChart ?? chart).bestFold
-                        ? t('best fold {hand}', {
-                            hand: (icmChart ?? chart).bestFold!.label,
-                          })
-                        : t('every hand shoves')
-                    }
-                  />
-                </div>
-
-                <Panel>
-                  <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-                    <h2 className="text-sm font-semibold text-white">
-                      {t('{seat} shoving {stack}bb', {
-                        seat: hero,
-                        stack: spot.heroStack,
-                      })}
-                    </h2>
-                    <DecisionLegend onLabel={t('shove')} offLabel={t('fold')} />
-                  </div>
-                  <DecisionGrid cells={shoveCells} selected={selected} onSelect={setSelected} />
-                  <p className="mt-2 text-[10px] text-slate-500">
-                    {icmChart
-                      ? t(
-                          'Each cell shows what shoving gains over folding, in points of the prize pool.',
-                        )
-                      : t('Each cell shows the EV of shoving, in big blinds, against folding.')}
-                  </p>
                 </Panel>
+              )}
 
-                {icmChart && selectedIcmShove && (
-                  <Panel>
-                    <h2 className="mb-3 text-sm font-semibold text-white">
-                      {t('{hand} in detail', { hand: selectedIcmShove.label })}
-                    </h2>
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                      <Stat
-                        label={t('Shove EV')}
-                        value={bb(selectedIcmShove.evPool)}
-                        hint={t('points of the pool')}
-                      />
-                      <Stat
-                        label={t('Everybody folds')}
-                        value={`${selectedIcmShove.foldOutPct.toFixed(1)}%`}
-                      />
-                      <Stat
-                        label={t('Called')}
-                        value={`${selectedIcmShove.calledPct.toFixed(1)}%`}
-                      />
-                      <Stat
-                        label={t('Equity when called')}
-                        value={`${selectedIcmShove.equityWhenCalledPct.toFixed(1)}%`}
-                      />
-                    </div>
-                    <p className="mt-3 text-xs leading-relaxed text-slate-400">
-                      {selectedIcmShove.marginal
-                        ? t(
-                            'Too close to call: {ev} points is inside what the equity table itself can resolve, so as far as these numbers can tell this hand is break-even.',
-                            { ev: bb(selectedIcmShove.evPool) },
-                          )
-                        : selectedIcmShove.shove
+              {tab === 'shove' ? (
+                <Panel>
+                  <h2 className="mb-3 text-sm font-semibold text-white">{t('Hero')}</h2>
+                  <Labelled label={t('Shoving from')}>
+                    <select
+                      value={hero}
+                      onChange={(event) => {
+                        setHeroSeat(event.target.value as Position)
+                        setNashNote(null)
+                      }}
+                      className={FIELD}
+                    >
+                      {canShoveFrom.map((seat) => (
+                        <option key={seat} value={seat}>
+                          {seat}
+                        </option>
+                      ))}
+                    </select>
+                  </Labelled>
+
+                  <h3 className="mb-2 mt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    {t('Who is behind, and what they call with')}
+                  </h3>
+                  <div className="flex flex-col gap-2">
+                    {spot?.opponents.map((opponent) => {
+                      const position = opponent.label as Position
+                      return (
+                        <div
+                          key={position}
+                          className="rounded-lg border border-slate-800 bg-slate-950/40 p-2.5"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-sm font-semibold text-white">{position}</span>
+                            <span className="text-[11px] text-slate-500">
+                              {t('calls {pct}%', {
+                                pct: widthPct(seats[position].call),
+                              })}
+                            </span>
+                          </div>
+                          <div className="mt-2 flex items-end gap-2">
+                            <Labelled label={t('Stack')}>
+                              <input
+                                type="number"
+                                min="0.5"
+                                step="0.5"
+                                placeholder={heroStack}
+                                value={seats[position].stack}
+                                onChange={(event) => setSeat(position, { stack: event.target.value })}
+                                className={`${FIELD} w-20`}
+                              />
+                            </Labelled>
+                            <button
+                              type="button"
+                              onClick={() => setEditing({ position, kind: 'call' })}
+                              className="rounded-md border border-slate-600 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700"
+                            >
+                              {t('Edit range')}
+                            </button>
+                          </div>
+                          <div className="mt-2">{presetPicker(position, 'call')}</div>
+                        </div>
+                      )
+                    })}
+                  </div>
+
+                  <div className="mt-4">
+                    <button
+                      type="button"
+                      onClick={solve}
+                      disabled={!spot || spot.opponents.length !== 1}
+                      className="w-full rounded-md border border-indigo-500 bg-indigo-600 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-500 disabled:cursor-not-allowed disabled:border-slate-700 disabled:bg-slate-800 disabled:text-slate-500"
+                    >
+                      {t('Solve this spot')}
+                    </button>
+                    <p className="mt-1.5 text-[11px] leading-relaxed text-slate-500">
+                      {spot && spot.opponents.length === 1
+                        ? icm
                           ? t(
-                              'Shove. Folding is worth {fold} of the pool and shoving is worth {total}, so it gains {ev}.',
-                              {
-                                fold: icmChart.foldValue.toFixed(2),
-                                total: (icmChart.foldValue + selectedIcmShove.evPool).toFixed(2),
-                                ev: bb(selectedIcmShove.evPool),
-                              },
+                              'Finds the pair of ranges neither player can improve on in prize money, with both sides paying their own risk premium.',
                             )
                           : t(
-                              'Fold. Shoving gives up {ev} points of the pool, whatever it does to your stack.',
-                              { ev: bb(Math.abs(selectedIcmShove.evPool)) },
-                            )}
-                    </p>
-                    {selectedShove && (
-                      <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
-                        {selectedShove.shove === selectedIcmShove.shove
-                          ? t('Chips agree: {ev}bb.', {
-                              ev: bb(selectedShove.evBb),
-                            })
-                          : selectedShove.shove
-                            ? t(
-                                'Chips disagree — they shove it, for {ev}bb. This is a hand the prize ladder takes away from you.',
-                                { ev: bb(selectedShove.evBb) },
-                              )
-                            : t(
-                                'Chips disagree — they fold it, at {ev}bb. The pay jumps make it a shove anyway.',
-                                { ev: bb(selectedShove.evBb) },
-                              )}
-                      </p>
-                    )}
-                  </Panel>
-                )}
-
-                {!icmChart && selectedShove && (
-                  <Panel>
-                    <h2 className="mb-3 text-sm font-semibold text-white">
-                      {t('{hand} in detail', { hand: selectedShove.label })}
-                    </h2>
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                      <Stat label={t('Shove EV')} value={`${bb(selectedShove.evBb)}bb`} />
-                      <Stat
-                        label={t('Everybody folds')}
-                        value={`${selectedShove.foldOutPct.toFixed(1)}%`}
-                      />
-                      <Stat label={t('Called')} value={`${selectedShove.calledPct.toFixed(1)}%`} />
-                      <Stat
-                        label={t('Equity when called')}
-                        value={`${selectedShove.equityWhenCalledPct.toFixed(1)}%`}
-                      />
-                    </div>
-                    <p className="mt-3 text-xs leading-relaxed text-slate-400">
-                      {selectedShove.marginal
-                        ? t(
-                            'Too close to call: {ev}bb is inside what the equity table itself can resolve, so as far as these numbers can tell this hand is break-even.',
-                            { ev: bb(selectedShove.evBb) },
-                          )
-                        : selectedShove.shove
-                          ? t(
-                              'Shove. It beats folding by {ev}bb, and it gets through uncalled {fold}% of the time.',
-                              {
-                                ev: bb(selectedShove.evBb),
-                                fold: selectedShove.foldOutPct.toFixed(0),
-                              },
+                              'Finds the pair of ranges neither player can improve on, and loads the solved calling range above.',
                             )
-                          : t('Fold. Shoving costs {ev}bb against passing.', {
-                              ev: bb(Math.abs(selectedShove.evBb)),
-                            })}
+                        : t(
+                            'One player behind only. With more than one there is no single solved answer without saying how the seats behind coordinate, and prize money does not settle that either.',
+                          )}
+                    </p>
+                  </div>
+                </Panel>
+              ) : (
+                <Panel>
+                  <h2 className="mb-3 text-sm font-semibold text-white">{t('The shove')}</h2>
+                  <div className="grid grid-cols-2 gap-3">
+                    <Labelled label={t('You are in')}>
+                      <select
+                        value={caller}
+                        onChange={(event) => setCallerSeat(event.target.value as Position)}
+                        className={FIELD}
+                      >
+                        {table.slice(1).map((seat) => (
+                          <option key={seat} value={seat}>
+                            {seat}
+                          </option>
+                        ))}
+                      </select>
+                    </Labelled>
+                    <Labelled label={t('Shove from')}>
+                      <select
+                        value={shover}
+                        onChange={(event) => setShoverSeat(event.target.value as Position)}
+                        className={FIELD}
+                      >
+                        {shoverCandidates.map((seat) => (
+                          <option key={seat} value={seat}>
+                            {seat}
+                          </option>
+                        ))}
+                      </select>
+                    </Labelled>
+                    <Labelled label={t('Your stack (bb)')}>
+                      <input
+                        type="number"
+                        min="0.5"
+                        step="0.5"
+                        placeholder={heroStack}
+                        value={seats[caller].stack}
+                        onChange={(event) => setSeat(caller, { stack: event.target.value })}
+                        className={FIELD}
+                      />
+                    </Labelled>
+                    <Labelled label={t('Their stack (bb)')}>
+                      <input
+                        type="number"
+                        min="0.5"
+                        step="0.5"
+                        placeholder={heroStack}
+                        value={seats[shover].stack}
+                        onChange={(event) => setSeat(shover, { stack: event.target.value })}
+                        className={FIELD}
+                      />
+                    </Labelled>
+                  </div>
+
+                  <h3 className="mb-2 mt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    {t('What {seat} is shoving', { seat: shover })}
+                  </h3>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setEditing({ position: shover, kind: 'shove' })}
+                      className="rounded-md border border-slate-600 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700"
+                    >
+                      {t('Edit range')}
+                    </button>
+                    <span className="text-[11px] text-slate-500">
+                      {t('{pct}% of hands', {
+                        pct: widthPct(seats[shover].shove),
+                      })}
+                    </span>
+                  </div>
+                  <div className="mt-2">{presetPicker(shover, 'shove')}</div>
+                </Panel>
+              )}
+            </div>
+
+            <div className="flex min-w-0 flex-col gap-4">
+              {error && (
+                <p className="rounded-lg border border-red-900/60 bg-red-950/30 px-4 py-3 text-xs text-red-300">
+                  {error}
+                </p>
+              )}
+              {nashNote && tab === 'shove' && (
+                <p className="rounded-lg border border-indigo-900/60 bg-indigo-950/30 px-4 py-3 text-xs leading-relaxed text-indigo-200">
+                  {nashNote}
+                </p>
+              )}
+
+              {tab === 'shove' && chart && spot && (
+                <>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    <Stat
+                      label={t('Shove')}
+                      value={`${(icmChart ?? chart).shovePct.toFixed(1)}%`}
+                      hint={
+                        icmChart
+                          ? t('chips would shove {pct}%', {
+                              pct: chart.shovePct.toFixed(1),
+                            })
+                          : t('{combos} combos', { combos: chart.shoveCombos })
+                      }
+                    />
+                    {icmChart ? (
+                      <Stat
+                        label={t('Folding is worth')}
+                        value={icmChart.foldValue.toFixed(2)}
+                        hint={t('of the prize pool, as it stands')}
+                      />
+                    ) : (
+                      <Stat
+                        label={t('In the middle')}
+                        value={`${chart.foldOutGain.toFixed(2)}bb`}
+                        hint={t('what getting through wins')}
+                      />
+                    )}
+                    <Stat
+                      label={t('Risking')}
+                      value={`${shortestStack.toFixed(1)}bb`}
+                      hint={t('shortest stack in the hand')}
+                    />
+                    <Stat
+                      label={t('Thinnest shove')}
+                      value={(icmChart ?? chart).worstShove?.label ?? '—'}
+                      hint={
+                        (icmChart ?? chart).bestFold
+                          ? t('best fold {hand}', {
+                              hand: (icmChart ?? chart).bestFold!.label,
+                            })
+                          : t('every hand shoves')
+                      }
+                    />
+                  </div>
+
+                  <Panel>
+                    <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                      <h2 className="text-sm font-semibold text-white">
+                        {t('{seat} shoving {stack}bb', {
+                          seat: hero,
+                          stack: spot.heroStack,
+                        })}
+                      </h2>
+                      <DecisionLegend onLabel={t('shove')} offLabel={t('fold')} />
+                    </div>
+                    <DecisionGrid cells={shoveCells} selected={selected} onSelect={setSelected} />
+                    <p className="mt-2 text-[10px] text-slate-500">
+                      {icmChart
+                        ? t(
+                            'Each cell shows what shoving gains over folding, in points of the prize pool.',
+                          )
+                        : t('Each cell shows the EV of shoving, in big blinds, against folding.')}
                     </p>
                   </Panel>
-                )}
-              </>
-            )}
 
-            {tab === 'call' && defence && callSpot && (
-              <>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  <Stat
-                    label={t('Call')}
-                    value={`${(icmDefence ?? defence).callPct.toFixed(1)}%`}
-                    hint={
-                      icmDefence
-                        ? t('chips would call {pct}%', {
-                            pct: icmDefence.chipCallPct.toFixed(1),
-                          })
-                        : t('{combos} combos', { combos: defence.callCombos })
-                    }
-                  />
-                  <Stat
-                    label={t('Equity needed')}
-                    value={`${(icmDefence?.price ?? defence.price).requiredEquityPct.toFixed(1)}%`}
-                    hint={
-                      icmDefence
-                        ? icmDefence.price.riskPremiumPct >= 0
-                          ? t('{premium} points more than the chips ask', {
-                              premium: icmDefence.price.riskPremiumPct.toFixed(1),
-                            })
-                          : t('{premium} points less than the chips ask', {
-                              premium: Math.abs(icmDefence.price.riskPremiumPct).toFixed(1),
-                            })
-                        : undefined
-                    }
-                  />
-                  {icmDefence ? (
-                    <Stat
-                      label={t('Bubble factor')}
-                      value={bubbleFactorLabel(icmDefence.price.bubbleFactor)}
-                      hint={t('equity risked per equity won')}
-                    />
-                  ) : (
-                    <Stat
-                      label={t('To call')}
-                      value={`${defence.price.toCall.toFixed(2)}bb`}
-                      hint={t('into {pot}bb', {
-                        pot: defence.price.pot.toFixed(2),
-                      })}
-                    />
-                  )}
-                  <Stat
-                    label={icmDefence ? t('To call') : t('Already in')}
-                    value={
-                      icmDefence
-                        ? `${defence.price.toCall.toFixed(2)}bb`
-                        : `${callSpot.heroPosted.toFixed(2)}bb`
-                    }
-                    hint={
-                      icmDefence
-                        ? t('into {pot}bb', {
-                            pot: defence.price.pot.toFixed(2),
-                          })
-                        : t('blind and ante')
-                    }
-                  />
-                </div>
-
-                <Panel>
-                  <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-                    <h2 className="text-sm font-semibold text-white">
-                      {t('{caller} against {shover} shoving {shove}bb', {
-                        caller,
-                        shover,
-                        shove: callSpot.shove,
-                      })}
-                    </h2>
-                    <DecisionLegend onLabel={t('call')} offLabel={t('fold')} />
-                  </div>
-                  <DecisionGrid cells={callCells} selected={selected} onSelect={setSelected} />
-                  <p className="mt-2 text-[10px] text-slate-500">
-                    {icmDefence
-                      ? t(
-                          'Each cell shows equity against the shoving range. The money asks for {needed}% where the chips ask for {chips}%.',
-                          {
-                            needed: icmDefence.price.requiredEquityPct.toFixed(1),
-                            chips: icmDefence.price.chipRequiredEquityPct.toFixed(1),
-                          },
-                        )
-                      : t('Each cell shows equity against the shoving range.')}
-                  </p>
-                </Panel>
-
-                {icmDefence && selectedIcmCall && (
-                  <Panel>
-                    <h2 className="mb-3 text-sm font-semibold text-white">
-                      {t('{hand} in detail', { hand: selectedIcmCall.label })}
-                    </h2>
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                      <Stat
-                        label={t('Equity')}
-                        value={`${selectedIcmCall.equityPct.toFixed(1)}%`}
-                      />
-                      <Stat
-                        label={t('Needed')}
-                        value={`${icmDefence.price.requiredEquityPct.toFixed(1)}%`}
-                        hint={t('chips: {pct}%', {
-                          pct: icmDefence.price.chipRequiredEquityPct.toFixed(1),
-                        })}
-                      />
-                      <Stat
-                        label={t('Call EV')}
-                        value={bb(selectedIcmCall.evPool)}
-                        hint={t('points of the pool')}
-                      />
-                      <Stat
-                        label={t('Margin')}
-                        value={`${bb(
-                          selectedIcmCall.equityPct - icmDefence.price.requiredEquityPct,
-                          1,
-                        )}%`}
-                      />
-                    </div>
-                    <p className="mt-3 text-xs leading-relaxed text-slate-400">
-                      {selectedIcmCall.marginal
-                        ? t(
-                            'Too close to call: {equity}% against a price of {needed}% is inside what the equity table itself can resolve, so this hand is break-even as far as these numbers can tell.',
-                            {
-                              equity: selectedIcmCall.equityPct.toFixed(1),
-                              needed: icmDefence.price.requiredEquityPct.toFixed(1),
-                            },
-                          )
-                        : selectedIcmCall.call
-                          ? t('Call. It clears the price the ladder sets, not just the pot odds.')
-                          : selectedIcmCall.equityPct >= icmDefence.price.chipRequiredEquityPct
+                  {icmChart && selectedIcmShove && (
+                    <Panel>
+                      <h2 className="mb-3 text-sm font-semibold text-white">
+                        {t('{hand} in detail', { hand: selectedIcmShove.label })}
+                      </h2>
+                      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                        <Stat
+                          label={t('Shove EV')}
+                          value={bb(selectedIcmShove.evPool)}
+                          hint={t('points of the pool')}
+                        />
+                        <Stat
+                          label={t('Everybody folds')}
+                          value={`${selectedIcmShove.foldOutPct.toFixed(1)}%`}
+                        />
+                        <Stat
+                          label={t('Called')}
+                          value={`${selectedIcmShove.calledPct.toFixed(1)}%`}
+                        />
+                        <Stat
+                          label={t('Equity when called')}
+                          value={`${selectedIcmShove.equityWhenCalledPct.toFixed(1)}%`}
+                        />
+                      </div>
+                      <p className="mt-3 text-xs leading-relaxed text-slate-400">
+                        {selectedIcmShove.marginal
+                          ? t(
+                              'Too close to call: {ev} points is inside what the equity table itself can resolve, so as far as these numbers can tell this hand is break-even.',
+                              { ev: bb(selectedIcmShove.evPool) },
+                            )
+                          : selectedIcmShove.shove
                             ? t(
-                                'Fold. The pot odds are there — {equity}% against {chips}% — but the money wants {needed}%, and busting costs more than the pot pays.',
+                                'Shove. Folding is worth {fold} of the pool and shoving is worth {total}, so it gains {ev}.',
                                 {
-                                  equity: selectedIcmCall.equityPct.toFixed(1),
-                                  chips: icmDefence.price.chipRequiredEquityPct.toFixed(1),
-                                  needed: icmDefence.price.requiredEquityPct.toFixed(1),
+                                  fold: icmChart.foldValue.toFixed(2),
+                                  total: (icmChart.foldValue + selectedIcmShove.evPool).toFixed(2),
+                                  ev: bb(selectedIcmShove.evPool),
                                 },
                               )
-                            : t('Fold. It is short of the price in chips, let alone in money.')}
+                            : t(
+                                'Fold. Shoving gives up {ev} points of the pool, whatever it does to your stack.',
+                                { ev: bb(Math.abs(selectedIcmShove.evPool)) },
+                              )}
+                      </p>
+                      {selectedShove && (
+                        <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
+                          {selectedShove.shove === selectedIcmShove.shove
+                            ? t('Chips agree: {ev}bb.', {
+                                ev: bb(selectedShove.evBb),
+                              })
+                            : selectedShove.shove
+                              ? t(
+                                  'Chips disagree — they shove it, for {ev}bb. This is a hand the prize ladder takes away from you.',
+                                  { ev: bb(selectedShove.evBb) },
+                                )
+                              : t(
+                                  'Chips disagree — they fold it, at {ev}bb. The pay jumps make it a shove anyway.',
+                                  { ev: bb(selectedShove.evBb) },
+                                )}
+                        </p>
+                      )}
+                    </Panel>
+                  )}
+
+                  {!icmChart && selectedShove && (
+                    <Panel>
+                      <h2 className="mb-3 text-sm font-semibold text-white">
+                        {t('{hand} in detail', { hand: selectedShove.label })}
+                      </h2>
+                      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                        <Stat label={t('Shove EV')} value={`${bb(selectedShove.evBb)}bb`} />
+                        <Stat
+                          label={t('Everybody folds')}
+                          value={`${selectedShove.foldOutPct.toFixed(1)}%`}
+                        />
+                        <Stat label={t('Called')} value={`${selectedShove.calledPct.toFixed(1)}%`} />
+                        <Stat
+                          label={t('Equity when called')}
+                          value={`${selectedShove.equityWhenCalledPct.toFixed(1)}%`}
+                        />
+                      </div>
+                      <p className="mt-3 text-xs leading-relaxed text-slate-400">
+                        {selectedShove.marginal
+                          ? t(
+                              'Too close to call: {ev}bb is inside what the equity table itself can resolve, so as far as these numbers can tell this hand is break-even.',
+                              { ev: bb(selectedShove.evBb) },
+                            )
+                          : selectedShove.shove
+                            ? t(
+                                'Shove. It beats folding by {ev}bb, and it gets through uncalled {fold}% of the time.',
+                                {
+                                  ev: bb(selectedShove.evBb),
+                                  fold: selectedShove.foldOutPct.toFixed(0),
+                                },
+                              )
+                            : t('Fold. Shoving costs {ev}bb against passing.', {
+                                ev: bb(Math.abs(selectedShove.evBb)),
+                              })}
+                      </p>
+                    </Panel>
+                  )}
+                </>
+              )}
+
+              {tab === 'call' && defence && callSpot && (
+                <>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    <Stat
+                      label={t('Call')}
+                      value={`${(icmDefence ?? defence).callPct.toFixed(1)}%`}
+                      hint={
+                        icmDefence
+                          ? t('chips would call {pct}%', {
+                              pct: icmDefence.chipCallPct.toFixed(1),
+                            })
+                          : t('{combos} combos', { combos: defence.callCombos })
+                      }
+                    />
+                    <Stat
+                      label={t('Equity needed')}
+                      value={`${(icmDefence?.price ?? defence.price).requiredEquityPct.toFixed(1)}%`}
+                      hint={
+                        icmDefence
+                          ? icmDefence.price.riskPremiumPct >= 0
+                            ? t('{premium} points more than the chips ask', {
+                                premium: icmDefence.price.riskPremiumPct.toFixed(1),
+                              })
+                            : t('{premium} points less than the chips ask', {
+                                premium: Math.abs(icmDefence.price.riskPremiumPct).toFixed(1),
+                              })
+                          : undefined
+                      }
+                    />
+                    {icmDefence ? (
+                      <Stat
+                        label={t('Bubble factor')}
+                        value={bubbleFactorLabel(icmDefence.price.bubbleFactor)}
+                        hint={t('equity risked per equity won')}
+                      />
+                    ) : (
+                      <Stat
+                        label={t('To call')}
+                        value={`${defence.price.toCall.toFixed(2)}bb`}
+                        hint={t('into {pot}bb', {
+                          pot: defence.price.pot.toFixed(2),
+                        })}
+                      />
+                    )}
+                    <Stat
+                      label={icmDefence ? t('To call') : t('Already in')}
+                      value={
+                        icmDefence
+                          ? `${defence.price.toCall.toFixed(2)}bb`
+                          : `${callSpot.heroPosted.toFixed(2)}bb`
+                      }
+                      hint={
+                        icmDefence
+                          ? t('into {pot}bb', {
+                              pot: defence.price.pot.toFixed(2),
+                            })
+                          : t('blind and ante')
+                      }
+                    />
+                  </div>
+
+                  <Panel>
+                    <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                      <h2 className="text-sm font-semibold text-white">
+                        {t('{caller} against {shover} shoving {shove}bb', {
+                          caller,
+                          shover,
+                          shove: callSpot.shove,
+                        })}
+                      </h2>
+                      <DecisionLegend onLabel={t('call')} offLabel={t('fold')} />
+                    </div>
+                    <DecisionGrid cells={callCells} selected={selected} onSelect={setSelected} />
+                    <p className="mt-2 text-[10px] text-slate-500">
+                      {icmDefence
+                        ? t(
+                            'Each cell shows equity against the shoving range. The money asks for {needed}% where the chips ask for {chips}%.',
+                            {
+                              needed: icmDefence.price.requiredEquityPct.toFixed(1),
+                              chips: icmDefence.price.chipRequiredEquityPct.toFixed(1),
+                            },
+                          )
+                        : t('Each cell shows equity against the shoving range.')}
                     </p>
                   </Panel>
-                )}
 
-                {!icmDefence && selectedCall && (
-                  <Panel>
-                    <h2 className="mb-3 text-sm font-semibold text-white">
-                      {t('{hand} in detail', { hand: selectedCall.label })}
-                    </h2>
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                      <Stat label={t('Equity')} value={`${selectedCall.equityPct.toFixed(1)}%`} />
-                      <Stat
-                        label={t('Needed')}
-                        value={`${defence.price.requiredEquityPct.toFixed(1)}%`}
-                      />
-                      <Stat label={t('Call EV')} value={`${bb(selectedCall.evBb)}bb`} />
-                      <Stat
-                        label={t('Margin')}
-                        value={`${bb(selectedCall.equityPct - defence.price.requiredEquityPct, 1)}%`}
-                      />
-                    </div>
-                  </Panel>
-                )}
-              </>
-            )}
+                  {icmDefence && selectedIcmCall && (
+                    <Panel>
+                      <h2 className="mb-3 text-sm font-semibold text-white">
+                        {t('{hand} in detail', { hand: selectedIcmCall.label })}
+                      </h2>
+                      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                        <Stat
+                          label={t('Equity')}
+                          value={`${selectedIcmCall.equityPct.toFixed(1)}%`}
+                        />
+                        <Stat
+                          label={t('Needed')}
+                          value={`${icmDefence.price.requiredEquityPct.toFixed(1)}%`}
+                          hint={t('chips: {pct}%', {
+                            pct: icmDefence.price.chipRequiredEquityPct.toFixed(1),
+                          })}
+                        />
+                        <Stat
+                          label={t('Call EV')}
+                          value={bb(selectedIcmCall.evPool)}
+                          hint={t('points of the pool')}
+                        />
+                        <Stat
+                          label={t('Margin')}
+                          value={`${bb(
+                            selectedIcmCall.equityPct - icmDefence.price.requiredEquityPct,
+                            1,
+                          )}%`}
+                        />
+                      </div>
+                      <p className="mt-3 text-xs leading-relaxed text-slate-400">
+                        {selectedIcmCall.marginal
+                          ? t(
+                              'Too close to call: {equity}% against a price of {needed}% is inside what the equity table itself can resolve, so this hand is break-even as far as these numbers can tell.',
+                              {
+                                equity: selectedIcmCall.equityPct.toFixed(1),
+                                needed: icmDefence.price.requiredEquityPct.toFixed(1),
+                              },
+                            )
+                          : selectedIcmCall.call
+                            ? t('Call. It clears the price the ladder sets, not just the pot odds.')
+                            : selectedIcmCall.equityPct >= icmDefence.price.chipRequiredEquityPct
+                              ? t(
+                                  'Fold. The pot odds are there — {equity}% against {chips}% — but the money wants {needed}%, and busting costs more than the pot pays.',
+                                  {
+                                    equity: selectedIcmCall.equityPct.toFixed(1),
+                                    chips: icmDefence.price.chipRequiredEquityPct.toFixed(1),
+                                    needed: icmDefence.price.requiredEquityPct.toFixed(1),
+                                  },
+                                )
+                              : t('Fold. It is short of the price in chips, let alone in money.')}
+                      </p>
+                    </Panel>
+                  )}
 
-            <Panel>
-              <h2 className="mb-2 text-sm font-semibold text-white">{t('What this assumes')}</h2>
-              <ul className="flex flex-col gap-2 text-xs leading-relaxed text-slate-400">
-                {icm ? (
-                  <>
+                  {!icmDefence && selectedCall && (
+                    <Panel>
+                      <h2 className="mb-3 text-sm font-semibold text-white">
+                        {t('{hand} in detail', { hand: selectedCall.label })}
+                      </h2>
+                      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                        <Stat label={t('Equity')} value={`${selectedCall.equityPct.toFixed(1)}%`} />
+                        <Stat
+                          label={t('Needed')}
+                          value={`${defence.price.requiredEquityPct.toFixed(1)}%`}
+                        />
+                        <Stat label={t('Call EV')} value={`${bb(selectedCall.evBb)}bb`} />
+                        <Stat
+                          label={t('Margin')}
+                          value={`${bb(selectedCall.equityPct - defence.price.requiredEquityPct, 1)}%`}
+                        />
+                      </div>
+                    </Panel>
+                  )}
+                </>
+              )}
+
+              <Panel>
+                <h2 className="mb-2 text-sm font-semibold text-white">{t('What this assumes')}</h2>
+                <ul className="flex flex-col gap-2 text-xs leading-relaxed text-slate-400">
+                  {icm ? (
+                    <>
+                      <li>
+                        {t(
+                          'The table is the tournament. ICM values every stack still in play, so the seats dealt in are treated as the whole field left. At a final table that is exactly true; three tables out it is not, and the premium will read high.',
+                        )}
+                      </li>
+                      <li>
+                        {t(
+                          'Folding gives the blinds to the big blind. The hand carries on without you and anybody left might win it, so this is the one honest shortcut in here. Heads-up it is exact; multiway it is the baseline everything else is measured against.',
+                        )}
+                      </li>
+                      <li>
+                        {t(
+                          'Malmuth–Harville, the model every tournament tool uses: your chance of winning is your share of the chips, and each place after that is the same question asked again. It knows nothing about position, skill or the blinds going up.',
+                        )}
+                      </li>
+                      <li>
+                        {t(
+                          'The ranges behind you are whatever you say they are, and a range worked out from chips is too wide for a bubble — the seat behind has a premium too. Solve the spot instead of charting it and both sides get one.',
+                        )}
+                      </li>
+                    </>
+                  ) : (
                     <li>
                       {t(
-                        'The table is the tournament. ICM values every stack still in play, so the seats dealt in are treated as the whole field left. At a final table that is exactly true; three tables out it is not, and the premium will read high.',
+                        'Chips, not prize money. Near a bubble or a pay jump this shoves wider than you should — switch to prize money to see by how much.',
                       )}
                     </li>
-                    <li>
-                      {t(
-                        'Folding gives the blinds to the big blind. The hand carries on without you and anybody left might win it, so this is the one honest shortcut in here. Heads-up it is exact; multiway it is the baseline everything else is measured against.',
-                      )}
-                    </li>
-                    <li>
-                      {t(
-                        'Malmuth–Harville, the model every tournament tool uses: your chance of winning is your share of the chips, and each place after that is the same question asked again. It knows nothing about position, skill or the blinds going up.',
-                      )}
-                    </li>
-                    <li>
-                      {t(
-                        'The ranges behind you are whatever you say they are, and a range worked out from chips is too wide for a bubble — the seat behind has a premium too. Solve the spot instead of charting it and both sides get one.',
-                      )}
-                    </li>
-                  </>
-                ) : (
+                  )}
                   <li>
                     {t(
-                      'Chips, not prize money. Near a bubble or a pay jump this shoves wider than you should — switch to prize money to see by how much.',
+                      'The hand ends heads-up. With more than one player behind, whoever calls first gets the pot to themselves — overcalls are not costed, so a loose table reads a little better here than it plays.',
                     )}
                   </li>
-                )}
-                <li>
-                  {t(
-                    'The hand ends heads-up. With more than one player behind, whoever calls first gets the pot to themselves — overcalls are not costed, so a loose table reads a little better here than it plays.',
-                  )}
-                </li>
-                <li>
-                  {t(
-                    'Blockers count. Every frequency on this page is worked out with your own two cards already out of the deck.',
-                  )}
-                </li>
-                <li>
-                  {t(
-                    'Equities come from a table of all 169 hands against each other, built from {boards} boards and accurate to ±{margin}%. Hands inside that margin are ringed rather than decided.',
-                    {
-                      boards: TABLE_BOARDS.toLocaleString(),
-                      margin: TABLE_MARGIN_PCT.toFixed(2),
-                    },
-                  )}
-                </li>
-              </ul>
-            </Panel>
+                  <li>
+                    {t(
+                      'Blockers count. Every frequency on this page is worked out with your own two cards already out of the deck.',
+                    )}
+                  </li>
+                  <li>
+                    {t(
+                      'Equities come from a table of all 169 hands against each other, built from {boards} boards and accurate to ±{margin}%. Hands inside that margin are ringed rather than decided.',
+                      {
+                        boards: TABLE_BOARDS.toLocaleString(),
+                        margin: TABLE_MARGIN_PCT.toFixed(2),
+                      },
+                    )}
+                  </li>
+                </ul>
+              </Panel>
+            </div>
           </div>
-        </div>
+          </>
+        ) : (
+          <PushFoldDrill />
+        )}
 
         <RangeDialog
           seat={

@@ -2458,6 +2458,55 @@ export const ro: Dictionary = {
   'The ranges behind you are whatever you say they are, and a range worked out from chips is too wide for a bubble — the seat behind has a premium too. Solve the spot instead of charting it and both sides get one.':
     'Range-urile din spatele tău sunt cele pe care le spui tu, iar un range calculat în chips e prea larg pentru un bubble — și locul din spate are un premium. Rezolvă spot-ul în loc să îl desenezi și îl primesc amândoi.',
 
+  // ------------------------------------------- push or fold, the drill --
+  // "Push", "fold", "shove", "stack", "chart" and "spot" stay English here
+  // too: the drill asks the same question the chart answers, in the same
+  // words the table uses.
+  'The chart': 'Chart-ul',
+  'Drill me': 'Antrenează-mă',
+  'Every hand, worked out, with the answer on screen.':
+    'Fiecare mână, calculată, cu răspunsul pe ecran.',
+  '{total} spots, one at a time, with the answer withheld until you have given yours.':
+    '{total} de spot-uri, unul câte unul, cu răspunsul ascuns până îl dai pe al tău.',
+  'Hand {n} of {total}': 'Mâna {n} din {total}',
+  'Everyone before you has folded. It is on you.':
+    'Toți de dinaintea ta au dat fold. E pe tine.',
+  'Your seat': 'Locul tău',
+  None: 'Fără',
+  '{ante}bb, big blind': '{ante}bb, big blind',
+  '{ante}bb, all seats': '{ante}bb, toate locurile',
+  'Everybody has your stack. Behind you:': 'Toți au stack-ul tău. În spatele tău:',
+  Push: 'Push',
+  'The chart shoves {hand} here, for {ev}bb.':
+    'Chart-ul dă shove cu {hand} aici, pentru {ev}bb.',
+  'The chart folds {hand} here: shoving it is worth {ev}bb.':
+    'Chart-ul dă fold cu {hand} aici: shove-ul valorează {ev}bb.',
+  'Everybody folds {foldOut}% of the time. When you are called you have {equity}% against the caller.':
+    'Toți dau fold în {foldOut}% din cazuri. Când primești call ai {equity}% împotriva celui care dă call.',
+  'See how it went': 'Vezi cum a fost',
+  'How it went': 'Cum a fost',
+  Answered: 'Răspunse',
+  '{edge} of the {answered} spots came from the handful of hands nearest the line in their own spot, which is where the money is and where the mistakes are.':
+    '{edge} din cele {answered} de spot-uri au venit din mâinile cele mai aproape de limită în spot-ul lor, adică de unde vin și banii și greșelile.',
+  'By stack depth': 'După adâncimea stack-ului',
+  'By seat': 'După loc',
+  '{correct} of {asked}': '{correct} din {asked}',
+  'Up to 6bb': 'Până la 6bb',
+  '7 to 10bb': '7–10bb',
+  '11 to 15bb': '11–15bb',
+  'Over 15bb': 'Peste 15bb',
+  'What you got wrong': 'Ce ai greșit',
+  'Nothing. Every one of them was right.': 'Nimic. Toate au fost corecte.',
+  'In the order you were asked, with what shoving was worth in each one.':
+    'În ordinea în care ți-au fost puse, cu cât valora shove-ul în fiecare.',
+  'push, {ev}bb': 'push, {ev}bb',
+  'fold, {ev}bb': 'fold, {ev}bb',
+  '{seat}, {stack}bb, {players}-handed{ante}': '{seat}, {stack}bb, {players} jucători{ante}',
+  ', ante': ', ante',
+  'Every answer comes from the same engine the chart runs, against the same ranges, so a hand marked wrong here is a hand the chart folds. A run of {total} is drawn across the stack depths and table sizes the tool covers, leaning on the hands nearest the line — and it is kept as you go, so you can come back to it.':
+    'Fiecare răspuns vine din același motor pe care îl rulează chart-ul, împotriva acelorași range-uri, așa că o mână marcată greșit aici e o mână pe care chart-ul o dă fold. O serie de {total} e trasă prin adâncimile de stack și mărimile de masă pe care le acoperă unealta, înclinând spre mâinile cele mai aproape de limită — și se păstrează pe măsură ce mergi, ca să te poți întoarce la ea.',
+
+
   // -------------------------------------------------------- leaderboards --
   // The feature keeps its English name, like the tools around it. In prose a
   // leaderboard is a "clasament", which is the word a Romanian player would
