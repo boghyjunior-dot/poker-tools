@@ -567,6 +567,16 @@ const KNOWN_ERRORS: Record<string, string> = {
   // for 'not_set_up' by the substring match below.
   no_profile_table: 'Profiles have not been switched on for this site yet.',
   not_allowed: 'You are not allowed to do that, or it was already gone.',
+  // The Circuit, from 0003. Its functions raise these; see circuitStore.ts.
+  no_circuit_tables: 'The Circuit has not been switched on for this site yet.',
+  insufficient_funds: 'You cannot afford that yet.',
+  asset_locked: 'That business is in a town you have not reached.',
+  max_level: 'That one is as big as it goes.',
+  town_locked: 'You have not built up enough to move there yet.',
+  skill_gate: 'That town wants to see you playing better than this first. Go and drill.',
+  unknown_asset: 'There is no such business.',
+  unknown_town: 'There is no such town.',
+  unknown_drill: 'That drill does not pay.',
 }
 
 export const GENERIC_ERROR = 'That did not work. Check your connection and try again.'

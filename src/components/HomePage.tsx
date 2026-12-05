@@ -1,4 +1,6 @@
 import {
+  FEATURE_CIRCUIT_ENABLED,
+  FEATURE_CIRCUIT_PUBLISHED,
   FEATURE_GRIND_ENABLED,
   FEATURE_GRIND_PUBLISHED,
   FEATURE_KNOWLEDGE_ENABLED,
@@ -158,6 +160,19 @@ function TrackerIcon() {
       <path d="M4 19V5" />
       <path d="M4 19h16" />
       <path d="M7 15l4-5 3 3 5-7" />
+    </svg>
+  )
+}
+
+function CircuitIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8">
+      {/* A road between two towns, with a stop on the way. */}
+      <path d="M4 20c0-5 4-5 4-8s4-3 4-6" />
+      <circle cx="4" cy="20" r="1.6" />
+      <circle cx="12" cy="6" r="1.6" />
+      <path d="M12 6h8" />
+      <path d="M17 3v6" />
     </svg>
   )
 }
@@ -495,6 +510,26 @@ const TOOL_SECTIONS: Section[] = [
           'The same results read sideways: which stakes you are beating, which rooms earn their hours, and how this month compares.',
         accent: 'border-green-800/60 hover:border-green-600/80',
         status: 'done',
+      },
+    ],
+  },
+  {
+    // The only section that gives something back rather than telling you
+    // something. It sits last because it is worth nothing until the drills
+    // above it have been used.
+    name: 'For the hours',
+    enabled: FEATURE_CIRCUIT_ENABLED,
+    blurb: 'Play money, earned by studying well.',
+    tools: [
+      {
+        href: 'circuit.html',
+        icon: <CircuitIcon />,
+        title: 'The Circuit',
+        ...local(FEATURE_CIRCUIT_ENABLED, FEATURE_CIRCUIT_PUBLISHED),
+        description:
+          'Every decision you get right in a drill is priced in big blinds, and the win rate buys poker businesses town by town — from a Bucharest home game to the WSOP. The money is invented.',
+        accent: 'border-amber-800/60 hover:border-amber-600/80',
+        status: 'in-review',
       },
     ],
   },

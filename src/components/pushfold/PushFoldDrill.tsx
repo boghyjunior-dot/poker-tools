@@ -1,5 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useT, type TranslateFn } from '../../lib/i18n'
+import { lossFromShove, sessionFrom } from '../../lib/drillEv'
+import { reportDrillSession, type ReportOutcome } from '../../lib/circuitEarn'
+import { DrillPayout } from '../circuit/DrillPayout'
 import { PlayingCard } from '../PlayingCard'
 import { DrillTable } from './DrillTable'
 import { activeSeats, type AnteMode } from '../../lib/pushFold'
@@ -10,6 +13,7 @@ import {
   cardsOf,
   clearStoredRun,
   currentHand,
+  gradeRun,
   isFinished,
   readStoredRun,
   recordAnswer,
@@ -115,7 +119,15 @@ function Verdict({ result }: { result: DrillResult }) {
 }
 
 /** The score, and where the mistakes are. */
-function Summary({ run, onRestart }: { run: DrillRun; onRestart: () => void }) {
+function Summary({
+  run,
+  earned,
+  onRestart,
+}: {
+  run: DrillRun
+  earned: ReportOutcome
+  onRestart: () => void
+}) {
   const t = useT()
   const summary = summarise(run)
 
@@ -135,6 +147,7 @@ function Summary({ run, onRestart }: { run: DrillRun; onRestart: () => void }) {
             { edge: summary.edgeAsked, answered: summary.answered },
           )}
         </p>
+        <DrillPayout outcome={earned} className="mt-3" />
         <button
           type="button"
           onClick={onRestart}
@@ -220,6 +233,19 @@ export function PushFoldDrill() {
   const [run, setRun] = useState<DrillRun>(() => readStoredRun() ?? startRun())
   // Null while a question is open; the answer given once it has been.
   const [said, setSaid] = useState<DrillAnswer | null>(null)
+  const [earned, setEarned] = useState<ReportOutcome>(null)
+
+  /**
+   * This sitting, for The Circuit.
+   *
+   * A run survives a closed tab, so the thing worth paying for is not the
+   * run — it is the spots answered since the page was opened. Paying for the
+   * whole run would mean a resumed one claiming a hundred decisions and five
+   * minutes, which the server would rightly refuse as impossibly quick. So
+   * the sitting starts where the stored run left off.
+   */
+  const sitting = useRef<{ from: number; startedAt: number } | null>(null)
+  sitting.current ??= { from: answeredCount(run), startedAt: Date.now() }
 
   const asked = answeredCount(run)
   const hand: DrillHand | null = said === null ? currentHand(run) : (run.hands[asked - 1] ?? null)
@@ -239,6 +265,30 @@ export function PushFoldDrill() {
     setRun(next)
     setSaid(choice)
     storeRun(next)
+
+    if (isFinished(next)) {
+      const since = sitting.current?.from ?? 0
+      // Every answer priced at what the chart says passing on it was worth.
+      // No constant and no conversion: `evBb` is already big blinds.
+      const losses = gradeRun(next)
+        .slice(since)
+        .map((graded) => {
+          const verdict = verdictFor(graded.hand)
+          if (verdict === null) return 0
+          return lossFromShove({
+            evBb: verdict.evBb,
+            evMarginBb: verdict.marginBb,
+            shoved: graded.said === 'push',
+          })
+        })
+      const session = sessionFrom(losses)
+      void reportDrillSession({
+        drill: 'pushfold',
+        hands: session.hands,
+        edge: session.edge,
+        playedMs: Date.now() - (sitting.current?.startedAt ?? Date.now()),
+      }).then(setEarned)
+    }
   }
 
   const onwards = () => setSaid(null)
@@ -248,11 +298,13 @@ export function PushFoldDrill() {
     const fresh = startRun()
     setRun(fresh)
     setSaid(null)
+    setEarned(null)
+    sitting.current = { from: 0, startedAt: Date.now() }
     storeRun(fresh)
   }
 
   if (said === null && isFinished(run)) {
-    return <Summary run={run} onRestart={restart} />
+    return <Summary run={run} earned={earned} onRestart={restart} />
   }
 
   if (!hand) {

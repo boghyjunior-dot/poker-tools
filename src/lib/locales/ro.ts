@@ -2757,4 +2757,90 @@ export const ro: Dictionary = {
     'Poza nu a putut fi pregătită în browserul ăsta.',
   'That picture could not be made small enough to store. Try another one.':
     'Poza nu a putut fi micșorată destul ca să fie stocată. Încearcă alta.',
+
+  // ---------------------------------------------------------- the circuit --
+  // The chrome, the figures and the refusals. The town names and the names of
+  // the businesses are left in English on purpose: a circuit is a list of
+  // real places, and "Las Vegas" is not translated by anybody.
+  'The Circuit': 'The Circuit',
+  'Drill well, get paid, and buy your way from a Bucharest home game to the WSOP. The only income in this game is how well you play the drills — in play money, which is worth nothing.':
+    'Exersează bine, încasează, și cumpără-ți drumul de la un home game din București până la WSOP. Singurul venit din jocul ăsta e cât de bine joci la exerciții — în bani de jucărie, care nu valorează nimic.',
+  'How it works': 'Cum funcționează',
+  'The money here is invented. It cannot be bought, cashed out, or moved between accounts, and it is worth nothing anywhere else.':
+    'Banii de aici sunt inventați. Nu pot fi cumpărați, retrași sau mutați între conturi, și nu valorează nimic în altă parte.',
+  'Sign in to play': 'Conectează-te ca să joci',
+  'The Circuit is not available here': 'The Circuit nu e disponibil aici',
+  'The Circuit could not be loaded': 'The Circuit nu a putut fi încărcat',
+  'The Circuit has not been switched on for this site yet.':
+    'The Circuit nu a fost activat încă pentru acest site.',
+
+  'Cash': 'Bani',
+  'Net worth': 'Avere',
+  'Town': 'Oraș',
+  'Rank': 'Rang',
+  'Takings': 'Încasări',
+  'In the till': 'În casă',
+  'Collect': 'Încasează',
+  'Collecting…': 'Se încasează…',
+  'Form and rank': 'Formă și rang',
+  'Form': 'Formă',
+  'Businesses': 'Afaceri',
+  'The road': 'Drumul',
+  'Who is ahead': 'Cine e în față',
+  'Nobody has played yet.': 'Încă nu a jucat nimeni.',
+  'A player': 'Un jucător',
+  // 'You' is already above, from the leaderboard.
+  'Here': 'Aici',
+  'Passed': 'Trecut',
+  'Travel': 'Pleacă',
+  'Go back': 'Întoarce-te',
+  'Buy': 'Cumpără',
+  'Upgrade': 'Îmbunătățește',
+  'Pays': 'Plătește',
+  'Costs': 'Costă',
+  '/hour': '/oră',
+  'Level {level}': 'Nivel {level}',
+  'As big as it goes.': 'Atât de mare cât se poate.',
+  'Earned': 'Câștigat',
+  'Hands': 'Mâini',
+
+  // The ranks. Kept short, because they sit in a row of five chips.
+  'Rail': 'Rail',
+  'Reg': 'Reg',
+  'Crusher': 'Crusher',
+  'Pro': 'Pro',
+  'Governor': 'Guvernator',
+
+  '${rate} an hour, for up to {hours} hours away.':
+    '{rate}$ pe oră, pentru cel mult {hours} ore de absență.',
+  'Your last ten paid sessions ran at {edge} bb/100.':
+    'Ultimele zece sesiuni plătite au mers la {edge} bb/100.',
+  'Everything you own is paying at this rate until you drill again.':
+    'Tot ce ai plătește la rata asta până exersezi din nou.',
+  'That is what your businesses are paying on.':
+    'Asta e rata la care plătesc afacerile tale.',
+  '${amount} more in net worth.': 'Încă {amount}$ avere.',
+  'And {edge} bb/100 more over your last {sessions} sessions.':
+    'Și încă {edge} bb/100 peste ultimele {sessions} sesiuni.',
+
+  // What a drill says when the round is over.
+  '+${paid} on The Circuit.': '+{paid}$ pe The Circuit.',
+  'Saved. Sign in on The Circuit and this round will be paid for.':
+    'Salvat. Conectează-te pe The Circuit și runda asta va fi plătită.',
+  'Too quick through the spots to be paid for on The Circuit.':
+    'Prea repede prin spoturi ca să fie plătită pe The Circuit.',
+  'That is all The Circuit pays out today.':
+    'Atât plătește The Circuit astăzi.',
+  'Worth nothing on The Circuit this time. Every spot cost you.':
+    'Nu valorează nimic pe The Circuit de data asta. Fiecare spot te-a costat.',
+
+  // The refusals the database raises.
+  'You cannot afford that yet.': 'Nu-ți permiți încă.',
+  'That business is in a town you have not reached.':
+    'Afacerea asta e într-un oraș la care n-ai ajuns.',
+  'That one is as big as it goes.': 'Asta e atât de mare cât se poate.',
+  'You have not built up enough to move there yet.':
+    'Încă nu ai strâns destul ca să te muți acolo.',
+  'That town wants to see you playing better than this first. Go and drill.':
+    'Orașul ăla vrea să te vadă jucând mai bine înainte. Du-te și exersează.',
 }

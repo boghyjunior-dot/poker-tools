@@ -29,6 +29,9 @@ import {
 } from '../../lib/predefinedRanges'
 import { MDF_BETS, type BoardCard } from '../../types/poker'
 import { FEATURE_PRACTICE_ENABLED } from '../../lib/featureFlags'
+import { lossFromFoldFrequency, sessionFrom } from '../../lib/drillEv'
+import { reportDrillSession, type ReportOutcome } from '../../lib/circuitEarn'
+import { DrillPayout } from '../circuit/DrillPayout'
 
 type Phase = 'menu' | 'playing' | 'feedback' | 'complete'
 
@@ -70,6 +73,10 @@ function PracticeGame() {
   const [street, setStreet] = useState<PracticeStreet>('flop')
   const [scores, setScores] = useState<StreetScore[]>([])
   const [feedback, setFeedback] = useState<StreetScore | null>(null)
+  // What the session is worth to The Circuit. The clock runs from the deal so
+  // that three streets answered in two seconds are not paid for.
+  const [startedAt, setStartedAt] = useState(() => Date.now())
+  const [earned, setEarned] = useState<ReportOutcome>(null)
   const categories = getPredefinedRangeCategories()
 
   const totalPoints = scores.reduce((sum, s) => sum + s.points, 0)
@@ -104,6 +111,8 @@ function PracticeGame() {
     setStreet('flop')
     setScores([])
     setFeedback(null)
+    setStartedAt(Date.now())
+    setEarned(null)
     setPhase('playing')
   }
 
@@ -127,6 +136,16 @@ function PracticeGame() {
     const upcoming = nextStreet(street)
     if (!upcoming) {
       setPhase('complete')
+      // The river has been graded by now, so `scores` is the whole session.
+      // Each street is priced by how far its fold frequency missed minimum
+      // defence; see `drillEv.ts`.
+      const session = sessionFrom(scores.map((score) => lossFromFoldFrequency(score.delta)))
+      void reportDrillSession({
+        drill: 'practice',
+        hands: session.hands,
+        edge: session.edge,
+        playedMs: Date.now() - startedAt,
+      }).then(setEarned)
       return
     }
 
@@ -349,6 +368,7 @@ function PracticeGame() {
                   </div>
                 ))}
               </div>
+              <DrillPayout outcome={earned} className="text-center" />
               <button
                 type="button"
                 onClick={() => setPhase('menu')}

@@ -210,6 +210,54 @@ off.
 If the flag is on and the script has not been run, nothing breaks: the pages
 load and say leaderboards have not been switched on yet.
 
+## 7. Switch The Circuit on
+
+The minigame, which is the one page that pays people for using the others. Two
+halves again.
+
+**The database.** Same place, same way, once:
+
+3. [`supabase/migrations/0003_circuit.sql`](../supabase/migrations/0003_circuit.sql)
+
+It needs 0001 to have been run first — the board shows a player under the name
+they chose for a leaderboard, so it reads `challenge_members`. 0002 is
+optional in the same way it is for leaderboards: without it there are no
+avatars and no quotes, and the board draws initials.
+
+0003 creates:
+
+- `circuit_towns` and `circuit_catalogue`, which are the game itself: the six
+  towns with their blind values and unlock gates, and the businesses with
+  their prices and incomes. Both are readable by anybody and writable by
+  nobody, which is the point — **a price is a row here, never a number the
+  browser sends**. Rebalancing the game means editing this file and running it
+  again; the seed is written as `on conflict do update` for exactly that.
+- `circuit_players`, `circuit_holdings` and `circuit_sessions`: one player's
+  money, what they own, and every drill round they have claimed. No role is
+  granted insert or update on any of the three.
+- Five functions, which are the only way anything moves: `circuit_state`,
+  `circuit_record`, `circuit_collect`, `circuit_buy` and `circuit_travel`,
+  plus `circuit_board` for the table of who is ahead. This is where the limits
+  live — a round must have taken at least a second and a half a decision, a
+  win rate above 10 bb/100 is impossible, and a day is capped at twenty paid
+  rounds and four thousand hands.
+
+The server cannot verify a hand it did not deal, and does not pretend to. What
+it can do, and does, is own every figure that decides what a claim is worth.
+
+To check it took: **Table Editor** shows the five tables with RLS enabled, and
+`circuit_towns` has six rows in it.
+
+**The site.** In the same Build step,
+
+    VITE_PUBLISH_CIRCUIT: 'true'
+
+puts `circuit.html` into the build. Worth knowing before setting it: the game
+is fed by the drills, and two of those are themselves held back — MDF Practice
+runs only in the dev server, and Push or Fold sits behind
+`VITE_PUBLISH_IN_REVIEW`. On the live site today the equity drill would be the
+only thing paying.
+
 ### Things worth knowing afterwards
 
 - **Deleting a user.** Removing somebody under **Authentication → Users**

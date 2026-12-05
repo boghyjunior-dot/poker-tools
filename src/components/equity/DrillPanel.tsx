@@ -2,6 +2,9 @@ import { useMemo, useState } from 'react'
 import { PlayingCard } from '../PlayingCard'
 import { formatMoney } from '../../lib/formatNumber'
 import { useT } from '../../lib/i18n'
+import { lossFromEquityCall, sessionFrom } from '../../lib/drillEv'
+import { reportDrillSession, type ReportOutcome } from '../../lib/circuitEarn'
+import { DrillPayout } from '../circuit/DrillPayout'
 import { countRangeCombosFromStates } from '../../lib/equityRange'
 import {
   DRILL_SPOTS,
@@ -42,6 +45,12 @@ export function DrillPanel() {
   const [index, setIndex] = useState(0)
   const [answered, setAnswered] = useState<{ said: boolean; solution: DrillSolution } | null>(null)
   const [score, setScore] = useState({ right: 0, wrong: 0 })
+  // What the round is worth to The Circuit: a big blind figure per answer,
+  // the clock from the first spot to the last, and whatever the game paid.
+  // The drill does not read any of it back — see `circuitEarn.ts`.
+  const [losses, setLosses] = useState<number[]>([])
+  const [startedAt, setStartedAt] = useState(() => Date.now())
+  const [earned, setEarned] = useState<ReportOutcome>(null)
 
   const spot: DrillSpot | undefined = round[index]
   const villain = useMemo(() => (spot ? villainRangeOf(spot) : null), [spot])
@@ -67,6 +76,31 @@ export function DrillPanel() {
         ? { ...prev, right: prev.right + 1 }
         : { ...prev, wrong: prev.wrong + 1 },
     )
+
+    const priced = [
+      ...losses,
+      lossFromEquityCall({
+        equity: solution.equity,
+        needed: solution.needed,
+        enough: solution.enough,
+        tooClose: solution.tooClose,
+        said,
+      }),
+    ]
+    setLosses(priced)
+
+    // The round is over on the last answer, which is the moment it is worth
+    // something. Reported here rather than in an effect so it happens once,
+    // on the answer, and not again on every render that follows it.
+    if (index >= round.length - 1) {
+      const session = sessionFrom(priced)
+      void reportDrillSession({
+        drill: 'equity',
+        hands: session.hands,
+        edge: session.edge,
+        playedMs: Date.now() - startedAt,
+      }).then(setEarned)
+    }
   }
 
   const next = () => {
@@ -82,6 +116,9 @@ export function DrillPanel() {
     setAnswered(null)
     setIndex(0)
     setScore({ right: 0, wrong: 0 })
+    setLosses([])
+    setStartedAt(Date.now())
+    setEarned(null)
   }
 
   const correct = answered !== null && answered.said === answered.solution.enough
@@ -172,6 +209,8 @@ export function DrillPanel() {
                 n: answered.solution.iterations.toLocaleString(),
               })}
             </p>
+
+            {done && <DrillPayout outcome={earned} />}
 
             <div className="mt-3 flex gap-2">
               {done ? (

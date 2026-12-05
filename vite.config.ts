@@ -53,6 +53,9 @@ const LOCAL_ONLY: { name: string; variable: string; unlisted?: boolean }[] = [
   { name: 'schedule', variable: 'VITE_PUBLISH_GRIND' },
   { name: 'tracker', variable: 'VITE_PUBLISH_GRIND' },
   { name: 'stats', variable: 'VITE_PUBLISH_GRIND' },
+  // The Circuit: the minigame the drills pay for. On its own variable rather
+  // than sharing one, because it is the only page that owes anybody money.
+  { name: 'circuit', variable: 'VITE_PUBLISH_CIRCUIT' },
 ]
 
 function isOn(value: string | undefined): boolean {

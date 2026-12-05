@@ -25,7 +25,11 @@
 
 import { BackToMenu } from './BackToMenu'
 import { Footer } from './Footer'
-import { FEATURE_CHALLENGE_ENABLED, FEATURE_GRIND_ENABLED } from '../lib/featureFlags'
+import {
+  FEATURE_CHALLENGE_ENABLED,
+  FEATURE_CIRCUIT_ENABLED,
+  FEATURE_GRIND_ENABLED,
+} from '../lib/featureFlags'
 import { authIsConfigured } from '../lib/supabase'
 import { useT } from '../lib/i18n'
 
@@ -57,6 +61,8 @@ export function PrivacyPage() {
   const accounts = authIsConfigured()
   // Leaderboards need both: the pages, and somewhere to sign in to.
   const boards = accounts && FEATURE_CHALLENGE_ENABLED
+  // The Circuit, likewise: the page, and an account for it to belong to.
+  const circuit = accounts && FEATURE_CIRCUIT_ENABLED
 
   return (
     <div className="min-h-screen px-4 py-6">
@@ -246,6 +252,38 @@ export function PrivacyPage() {
               <p>
                 {t(
                   'All of this is held by Supabase, alongside the account. You can remove any result you entered; leave a leaderboard, which deletes your results and screenshots in it; or delete a leaderboard you started, which deletes everything in it. The organiser of a leaderboard can also remove a result or a player. For anything else, write to',
+                )}{' '}
+                <Mail />
+                {t('.')}
+              </p>
+            </Section>
+          )}
+
+          {circuit && (
+            <Section title={t('The Circuit')}>
+              <p>
+                {t(
+                  'The Circuit is a game, and it keeps your game on a server. It needs an account, and nothing in this section happens unless you sign in and play it.',
+                )}
+              </p>
+              <p>
+                {t(
+                  'What is stored is your play money, the businesses you have bought, which town you are in, your rank, and a list of the drill rounds you have finished — for each one: which drill, how many hands, the win rate it worked out at, what it paid and how long it took. Nothing about the hands themselves is stored, and nothing you typed into any other tool is sent here.',
+                )}
+              </p>
+              <p>
+                {t(
+                  'A round you finish before signing in is kept in this browser until you do, and then sent. Clearing the site data drops anything still waiting.',
+                )}
+              </p>
+              <p>
+                {t(
+                  'The game has a table of who is ahead, which shows your play-money net worth, your rank and your town to anybody who opens the page, next to the player name and profile you already chose to show on a leaderboard. If you have never joined a leaderboard you have chosen no name, and none is shown: your row appears without one. Your Google name, email address and picture are never shown.',
+                )}
+              </p>
+              <p>
+                {t(
+                  'The money is not money. It cannot be bought, cashed out or moved between accounts, and it is worth nothing anywhere. To have a game deleted, write to',
                 )}{' '}
                 <Mail />
                 {t('.')}

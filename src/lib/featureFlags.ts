@@ -133,3 +133,21 @@ export const FEATURE_GRIND_ENABLED = isEnabled(import.meta.env, GRIND_VARIABLE)
 
 /** True once Grind is set to ship. */
 export const FEATURE_GRIND_PUBLISHED = isPublished(import.meta.env, GRIND_VARIABLE)
+
+export const CIRCUIT_VARIABLE = 'VITE_PUBLISH_CIRCUIT'
+
+/**
+ * The Circuit runs locally until its economy has been played rather than
+ * reasoned about.
+ *
+ * It is the first page that pays people for using the rest of the site, which
+ * makes shipping it a promise about numbers: once somebody has a town and a
+ * rank, the price of a dealer school cannot quietly double. The faucet also
+ * reaches into tools that are themselves held back — MDF Practice runs only
+ * in the dev server, and Push or Fold is still in review — so on the live
+ * site there would be one drill paying until those ship.
+ */
+export const FEATURE_CIRCUIT_ENABLED = isEnabled(import.meta.env, CIRCUIT_VARIABLE)
+
+/** True once The Circuit is set to ship. */
+export const FEATURE_CIRCUIT_PUBLISHED = isPublished(import.meta.env, CIRCUIT_VARIABLE)
