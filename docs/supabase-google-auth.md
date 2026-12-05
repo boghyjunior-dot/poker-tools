@@ -232,6 +232,16 @@ load and say leaderboards have not been switched on yet.
 - **`redirect_uri_mismatch` on Google's page** — the authorized redirect URI
   on the Google client is not exactly Supabase's callback. Copy it again from
   the Supabase provider page.
+- **A page says leaderboards or profiles are not switched on** — the SQL has
+  not been run against this project, or it stopped partway. Run each script
+  again and watch the editor's output: it runs the whole file as one, so one
+  failing statement leaves everything after it undone, and the half that did
+  run looks like success from the outside.
+- **`permission denied for table …` (`42501`)** — the table is there and its
+  policies are there, but the role has no grant on it. Row-level security and
+  grants are separate: policies pick rows, grants decide whether the role may
+  read the table at all. Both scripts end with their `grant` lines, so this
+  means the run stopped before them.
 - **Supabase says the redirect is not allowed** — the address in step 3 does
   not match where you actually are. Usually www versus the apex, or a missing
   localhost line.

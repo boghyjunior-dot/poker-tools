@@ -86,6 +86,20 @@ create policy "a profile is removed by its owner"
   using ((select auth.uid()) = user_id);
 
 -- ---------------------------------------------------------------------------
+-- Privileges
+-- ---------------------------------------------------------------------------
+-- Row-level security decides which rows a role may touch. A grant decides
+-- whether it may touch the table at all, and the two are separate: a table
+-- with perfect policies and no grant answers every request with
+--
+--   42501  permission denied for table profiles
+--
+-- which is what this table did until these lines existed. 0001 grants the
+-- same way for its three tables; this one was written without them.
+grant select                 on public.profiles to anon, authenticated;
+grant insert, update, delete on public.profiles to authenticated;
+
+-- ---------------------------------------------------------------------------
 -- The avatars bucket
 -- ---------------------------------------------------------------------------
 -- Public, unlike "proofs". A leaderboard draws every player's face at once,
