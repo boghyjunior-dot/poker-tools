@@ -98,11 +98,19 @@ export const FEATURE_CUTOFF_PUBLISHED = isPublished(import.meta.env, CUTOFF_VARI
 export const CHALLENGE_VARIABLE = 'VITE_PUBLISH_CHALLENGE'
 
 /**
- * The MTT Challenge runs locally until it has somewhere to get results from.
+ * The MTT Leaderboard. On, on the live site.
  *
- * The standings are a mock field, and a mock field on a live page that asks
- * people for an entry fee is the one thing this must not be — so the flag
- * stays off until the leaderboard is reading something real.
+ * It was held back while the standings were a mock field, on the reasoning
+ * that a made-up table on a page which asks people for an entry fee is the
+ * one thing this must not be. That stopped being true when anybody could
+ * start their own leaderboard and every row came from a player entering
+ * their own result with a screenshot behind it, so the deploy workflow sets
+ * this variable and the three pages ship.
+ *
+ * The flag stays, because it is still the switch: the pages need a Supabase
+ * project with the SQL in supabase/migrations/ run against it, and deleting
+ * the line from .github/workflows/static.yml takes them off the site again
+ * without touching any code.
  */
 export const FEATURE_CHALLENGE_ENABLED = isEnabled(import.meta.env, CHALLENGE_VARIABLE)
 

@@ -24,6 +24,57 @@ anything you save stays in your own `localStorage`.
 
 ---
 
+## Getting around
+
+`index.html` is the front door: what the site is, and the four categories
+laid out as cards. The same four are a bar across the top of **every** page,
+so a tool is always one press from any other:
+
+| Category | What is in it |
+| --- | --- |
+| Tools | MDF Range Tool, MDF Practice, Randomizer, Leak Finder |
+| Calculators | Equity Calculator, Bankroll, MTT Variance |
+| Challenge | Tournament Challenge |
+| Grind | Schedule, Bankroll Tracker, Stats |
+
+The categories are shortcuts, not the inventory — everything else lives in the
+full toolbox at `home.html`, which the bar links to as well.
+
+Both the bar and the front door read one list, `src/lib/siteMenu.ts`, so a
+tool cannot appear in one and be missing from the other. The bar is rendered
+by `mount()` rather than by each page, for the same reason the account badge
+is: twenty-odd entry points means twenty-odd chances to forget one, and the
+page that forgets is the page with no way out of it. An item whose page is
+held back by a flag is dropped from both, and a category left empty disappears
+rather than leaving a heading behind.
+
+The bar takes 3rem at the top of the document, so both stylesheets redefine
+`min-h-screen` as the viewport minus the bar — see the note at the foot of
+`src/index.css`. A page that wants to fill the screen goes on asking for
+`min-h-screen` and gets the room that is actually left.
+
+## Card decks
+
+Cards are dealt from one of three decks, picked in the footer and kept in
+this browser alongside the language:
+
+| Deck | What it looks like |
+| --- | --- |
+| Classic | Two colours, as a live room deals — spades and clubs black, hearts and diamonds red |
+| Four colour (default) | White card, a colour per suit: spades black, hearts red, diamonds blue, clubs green |
+| Four full colour | The whole card takes the suit colour, rank and pip in white |
+
+Four colour is the default because it is what the site dealt before the
+setting existed. The paint lives in `src/lib/cardDeck.ts` as whole Tailwind
+classes — never built by concatenation, or Tailwind would not emit them — and
+every place a suit is coloured reads it through `useDeckPaint()`: the cards
+themselves, the 52-card pickers, the suit row headers, the combo lists and
+the suit locks. A suit no longer carries a colour of its own in
+`src/types/poker.ts`; that would be a second source of truth, and the one
+that does not follow the setting.
+
+---
+
 ## Roadmap
 
 Six stages of understanding, from not knowing the rules to knowing the
@@ -254,15 +305,21 @@ Import a positional export from **PokerTracker**, **Hold'em Manager** or
 
 ## Local-only pages
 
-Six pages run in the dev server but are left out of the published site, in
-four groups that ship independently:
+Some pages run in the dev server but are left out of the published site, in
+six groups that ship independently:
 
-| Variable | Pages |
-| --- | --- |
-| `VITE_PUBLISH_ROADMAP` | Roadmap |
-| `VITE_PUBLISH_IN_REVIEW` | Mystery Bounty |
-| `VITE_PUBLISH_SESSION` | Schedule, Bankroll Tracker |
-| `VITE_PUBLISH_KNOWLEDGE` | Preflop Charts, Quiz Me |
+| Variable | Pages | On the live site |
+| --- | --- | --- |
+| `VITE_PUBLISH_CHALLENGE` | MTT Leaderboard, one leaderboard, Score Calculator | **Yes** |
+| `VITE_PUBLISH_ROADMAP` | Roadmap | No |
+| `VITE_PUBLISH_IN_REVIEW` | Mystery Bounty, Push or Fold | No |
+| `VITE_PUBLISH_KNOWLEDGE` | Preflop Charts, Quiz Me | No |
+| `VITE_PUBLISH_GRIND` | Grind, Schedule, Bankroll Tracker, Stats | No |
+| `VITE_PUBLISH_CIRCUIT` | The Circuit | No |
+
+What is on the live site is decided in one place and nowhere else: the `env`
+block of the build step in `.github/workflows/static.yml`. A group is shipped
+by adding its variable there and taken off the site by deleting the line.
 
 They are not merely hidden. The build drops the entry entirely, so no HTML
 reaches `dist`, there is no URL to stumble onto, nothing in the sitemap, and
@@ -278,9 +335,11 @@ VITE_PUBLISH_IN_REVIEW=true npm run build
 While a page is local-only it says so in a banner and its menu card carries a
 **Local only** badge, so the dev server cannot be mistaken for the live site.
 
-Adding another is three edits: an entry in `LOCAL_ONLY` in `vite.config.ts`, a
-flag pair in `src/lib/featureFlags.ts`, and `...local(ENABLED, PUBLISHED)` on
-the tool in `src/components/HomePage.tsx`.
+Adding another is four edits: an entry in `LOCAL_ONLY` in `vite.config.ts`, a
+flag pair in `src/lib/featureFlags.ts`, `...local(ENABLED, PUBLISHED)` on the
+tool in `src/components/HomePage.tsx`, and — if the tool belongs to one of the
+four categories — `...held(ENABLED, PUBLISHED)` on its entry in
+`src/lib/siteMenu.ts`.
 
 ## Development
 
