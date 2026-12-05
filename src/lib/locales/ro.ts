@@ -1847,12 +1847,53 @@ export const ro: Dictionary = {
   'Last Longer': 'Last Longer',
   Field: 'Field',
 
-  // The two doors
-  'Pick a door': 'Alege o ușă',
-  'Ask it something and it answers.': 'Îi pui o întrebare și îți răspunde.',
-  'MDF ranges, equity, bankroll, variance, preflop charts, the leak finder and the rest — grouped by the kind of question they answer.':
-    'MDF ranges, equity, bankroll, variance, preflop charts, leak finder și restul — grupate după felul întrebării la care răspund.',
-  'Open it': 'Deschide',
+  // The front door, and the bar above every page. Two of the four category
+  // names stay in English: "Challenge" and "Grind" are what Romanian players
+  // call them unchanged.
+  Tools: 'Unelte',
+  Challenge: 'Challenge',
+  Menu: 'Meniu',
+  'All tools': 'Toate uneltele',
+  Soon: 'În curând',
+  'Build a range, drill it, and find what is leaking.':
+    'Construiește un range, exersează-l și află ce curge.',
+  'A points race for your own group, run from a shared link.':
+    'O cursă de puncte pentru grupul tău, pornită de la un link trimis mai departe.',
+  'The three tools that keep what you put in them — in this browser, on this device.':
+    'Cele trei unelte care rețin ce pui în ele — în browserul ăsta, pe dispozitivul ăsta.',
+  'Tools for tournament poker: work out the spot, drill the ranges, and keep track of what the grind is actually doing.':
+    'Unelte pentru poker de turnee: calculează situația, exersează range-urile și ține socoteala la ce face de fapt grindul.',
+  'Free, all of it': 'Gratuit, tot',
+  'No account needed': 'Fără cont',
+  'Runs in your browser': 'Rulează în browserul tău',
+  'Every calculation happens on your own machine. Nothing you type is uploaded, and the tools that remember anything remember it in this browser.':
+    'Fiecare calcul se face pe mașina ta. Nimic din ce scrii nu pleacă nicăieri, iar uneltele care rețin ceva rețin în browserul ăsta.',
+  'Everything else': 'Tot restul',
+  'The full toolbox: preflop charts, the quiz, mystery bounty, push or fold, the roadmap and the rest.':
+    'Cutia completă: preflop charts, quiz, mystery bounty, push or fold, roadmap și restul.',
+  // The one line each tool gets in the bar and on the front door.
+  'Paint a defending range and watch it against the fold target.':
+    'Pictează un range de apărare și urmărește-l față de ținta de fold.',
+  'Defend a range against random bets, street by street, for a score.':
+    'Apără un range împotriva unor pariuri aleatorii, stradă cu stradă, pe puncte.',
+  'A number from 1 to 100, for the mixed branch of a strategy.':
+    'Un număr de la 1 la 100, pentru ramura mixată a unei strategii.',
+  'Rank the leaks in a tracker export, and watch them close.':
+    'Clasifică leak-urile dintr-un export de tracker și urmărește-le cum se închid.',
+  'How a hand or a range runs against what is up against it.':
+    'Cum stă o mână sau un range față de ce are în față.',
+  'What buy-ins your roll supports, at three levels of risk.':
+    'Ce buy-in-uri suportă rollul tău, la trei niveluri de risc.',
+  'How deep a downswing goes, and how long a sample has to be.':
+    'Cât de adânc merge un downswing și cât de mare trebuie să fie eșantionul.',
+  'Start a leaderboard or join one. Best ten a month, best fifty a year.':
+    'Pornește un leaderboard sau intră în unul. Cele mai bune zece pe lună, cele mai bune cincizeci pe an.',
+  'Tonight’s card, with an alarm before late registration shuts.':
+    'Cardul de diseară, cu o alarmă înainte să se închidă late reg-ul.',
+  'Every result you have logged: profit, ROI, ITM, worst stretch.':
+    'Fiecare rezultat trecut în registru: profit, ROI, ITM, cea mai urâtă perioadă.',
+  'The same results read sideways, by stake, room and month.':
+    'Aceleași rezultate citite pe lat: după stake, cameră și lună.',
 
 
   // The controls above the table

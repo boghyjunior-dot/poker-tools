@@ -12,7 +12,6 @@ import {
   FEATURE_ROADMAP_PUBLISHED,
 } from '../lib/featureFlags'
 import { useT } from '../lib/i18n'
-import { BackToMenu } from './BackToMenu'
 import { Footer } from './Footer'
 
 type ToolStatus = 'done' | 'in-progress' | 'in-review' | 'coming-soon'
@@ -554,13 +553,12 @@ export function HomePage() {
     <div className="min-h-screen flex flex-col items-center justify-center p-6">
       <div className="w-full max-w-4xl">
         <header className="mb-10 text-center">
-          {/* The top right belongs to the account badge now, which mount.tsx
-              fixes over every page. The language switcher was duplicated
-              here and in the footer; the footer is where every other page
-              keeps it, so this header keeps only the way back. */}
-          <div className="mb-2 flex items-center justify-between gap-3">
-            <BackToMenu href="./" label="Poker Tools" />
-          </div>
+          {/* Nothing but the title. The account badge, the language switcher
+              and the way back all used to be placed here by hand; the badge
+              and the way back are in the bar mount.tsx puts above every page
+              now, and the switcher is in the footer, where every other page
+              keeps it. A second link to the front door an inch under the
+              first one is not navigation, it is noise. */}
           <h1 className="text-3xl font-bold text-white mb-2">Poker Tools</h1>
           <p className="text-slate-400 text-sm">{t('Choose a tool to get started')}</p>
         </header>

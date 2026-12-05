@@ -1,5 +1,5 @@
 import './index.css'
-import { LandingPage } from './components/LandingPage.tsx'
+import { LaunchPage } from './components/LaunchPage.tsx'
 import { mount } from './mount.tsx'
 
-mount(<LandingPage />)
+mount(<LaunchPage />)

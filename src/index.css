@@ -75,3 +75,28 @@ body {
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------- the bar -- */
+/*
+ * The top bar takes 3rem of the document, so "full height" means the room
+ * left under it.
+ *
+ * Every page on the site asks for `min-h-screen`, meaning "fill the screen at
+ * least" — written when there was nothing above the page. A bar in the flow
+ * makes each of those pages 3rem taller than the window, which on a short
+ * page like the randomizer is a scrollbar over nothing. Rather than edit the
+ * same class on thirty components and rely on remembering it on the
+ * thirty-first, the class is redefined once: on this site `min-h-screen`
+ * means the viewport minus the bar.
+ *
+ * Deliberately outside any `@layer`, where it beats Tailwind's own layered
+ * utility whatever order the two are emitted in.
+ */
+:root {
+  /* The bar is 3rem of content plus the hairline under it. */
+  --site-nav-h: calc(3rem + 1px);
+}
+
+html .min-h-screen {
+  min-height: calc(100vh - var(--site-nav-h));
+}

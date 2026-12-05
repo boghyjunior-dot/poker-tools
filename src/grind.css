@@ -56,3 +56,16 @@ body {
   color: #e3f4ea;
   font-family: system-ui, -apple-system, sans-serif;
 }
+
+/* ---------------------------------------------------------------- the bar -- */
+/* The same reading of `min-h-screen` as index.css: the room under the top
+   bar. Repeated rather than imported, because these two stylesheets are
+   deliberately never loaded together — see the note at the top of this file. */
+:root {
+  /* The bar is 3rem of content plus the hairline under it. */
+  --site-nav-h: calc(3rem + 1px);
+}
+
+html .min-h-screen {
+  min-height: calc(100vh - var(--site-nav-h));
+}
