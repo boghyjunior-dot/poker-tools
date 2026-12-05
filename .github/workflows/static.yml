@@ -40,14 +40,10 @@ jobs:
         # reaches dist, so there is no URL to open and none of its code or
         # its results are in any bundle that does ship.
         env:
-          # MTT Leaderboard: the list of leaderboards, the page for one, and
-          # the score calculator. On. It needs the two Supabase values below
-          # and the SQL in supabase/migrations/ to have been run against that
-          # project; without the first it says accounts are not set up, and
-          # without the second it says leaderboards are not switched on yet.
-          # To take it back off the site, delete this line and push: the
-          # front door greys its card out and says "Coming soon" by itself.
-          VITE_PUBLISH_CHALLENGE: 'true'
+          # No publish flag is set at the moment: the MTT Leaderboard had the
+          # only one, and it is an ordinary page now. Add a variable here to
+          # ship a group, and delete the line to take it off the site again.
+          #
           # Accounts. Both are public values that ship in the bundle; they are
           # secrets here only so the dashboard is the one place they live.
           # Unset, these are empty strings, which readConfig treats as "this

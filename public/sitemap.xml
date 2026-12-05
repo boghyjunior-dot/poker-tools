@@ -37,6 +37,14 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://www.snapper.poker/leaderboard.html</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.snapper.poker/calculator.html</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.snapper.poker/privacy.html</loc>
     <priority>0.3</priority>
   </url>

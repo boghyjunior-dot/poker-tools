@@ -28,13 +28,11 @@ import {
   type Problems,
 } from '../../lib/challenges'
 import { createChallenge, listMine, listPublic } from '../../lib/challengeStore'
-import { CHALLENGE_VARIABLE, FEATURE_CHALLENGE_PUBLISHED } from '../../lib/featureFlags'
 import { useT } from '../../lib/i18n'
 import { CHALLENGE_NAME, FORMATS, STAKE_CEILING, STAKE_FLOOR } from '../../lib/leaderboard'
 import { BackToMenu } from '../BackToMenu'
 import { DeployedViewSwitch } from '../DeployedViewSwitch'
 import { Footer } from '../Footer'
-import { LocalOnlyBanner } from '../LocalOnlyBanner'
 import { BUTTON, INPUT } from './challengeStyles'
 import {
   Field,
@@ -304,12 +302,6 @@ export function LeaderboardPage() {
             'Start a points race for your own group, or join one. Everybody enters their own tournament results with a screenshot as proof, and the table scores them — on how deep you ran in how big a field, with a bit on top for bounties.',
           )}
         </p>
-
-        <LocalOnlyBanner
-          published={FEATURE_CHALLENGE_PUBLISHED}
-          variable={CHALLENGE_VARIABLE}
-          className="mb-4"
-        />
 
         <div className="flex flex-col gap-4">
           {status === 'unavailable' ? (

@@ -19,6 +19,16 @@ const PAGES = [
   'bankroll',
   'randomizer',
   'privacy',
+  // The MTT Leaderboard: the list, the page for one by id, and the score
+  // calculator. They were held back behind VITE_PUBLISH_CHALLENGE while the
+  // standings were a mock field; they have been on the live site since that
+  // stopped being true, so they are ordinary pages now rather than a flag
+  // that is always set. challenge.html is built and deliberately absent from
+  // public/sitemap.xml: the bare address is not a page of anything — it
+  // needs an id, most leaderboards are private, and it is marked noindex.
+  'leaderboard',
+  'challenge',
+  'calculator',
   // Always built, but inert without VITE_SUPABASE_URL and
   // VITE_SUPABASE_ANON_KEY, and never listed in the sitemap: see account.html.
   'account',
@@ -37,13 +47,6 @@ const LOCAL_ONLY: { name: string; variable: string; unlisted?: boolean }[] = [
   { name: 'pushfold', variable: 'VITE_PUBLISH_IN_REVIEW' },
   { name: 'charts', variable: 'VITE_PUBLISH_KNOWLEDGE' },
   { name: 'quiz', variable: 'VITE_PUBLISH_KNOWLEDGE' },
-  { name: 'leaderboard', variable: 'VITE_PUBLISH_CHALLENGE' },
-  // One leaderboard, by id. On the same variable as the list it is opened
-  // from: either both exist or neither does. Unlisted, because the bare
-  // address is not a page of anything — it needs an id, most of them are
-  // private, and it is marked noindex — so it has no place in a sitemap.
-  { name: 'challenge', variable: 'VITE_PUBLISH_CHALLENGE', unlisted: true },
-  { name: 'calculator', variable: 'VITE_PUBLISH_CHALLENGE' },
   // Grind: the front door and its three screens, on one variable because none
   // of them is any use without the others. They were a separate local app
   // with its own config until they moved in here. `demo.html` sits beside

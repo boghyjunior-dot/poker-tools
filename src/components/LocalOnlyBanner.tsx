@@ -3,9 +3,16 @@ import { useT } from '../lib/i18n'
 /**
  * Says out loud that a page is not on the live site.
  *
- * Five pages are held back now, so the notice is one component rather than
- * five copies of a paragraph — and naming the variable in the banner means the
- * way to ship the page is written on the page itself.
+ * Several pages are held back at any one time, so the notice is one
+ * component rather than a paragraph copied into each — and naming the
+ * variable in the banner means the way to ship the page is written on the
+ * page itself.
+ *
+ * It is only ever as true as the flag it is given. A page whose variable is
+ * set in the deploy workflow but not in the dev server's environment will
+ * say "local only" while it is live, which is exactly what happened to the
+ * MTT Leaderboard: the fix was to stop gating a shipped page, not to word
+ * this differently.
  */
 export function LocalOnlyBanner({
   published,

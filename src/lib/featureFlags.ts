@@ -95,27 +95,20 @@ export const FEATURE_CUTOFF_ENABLED = isEnabled(import.meta.env, CUTOFF_VARIABLE
 /** True once the targets are set to ship. */
 export const FEATURE_CUTOFF_PUBLISHED = isPublished(import.meta.env, CUTOFF_VARIABLE)
 
-export const CHALLENGE_VARIABLE = 'VITE_PUBLISH_CHALLENGE'
-
-/**
- * The MTT Leaderboard. On, on the live site.
+/*
+ * The MTT Leaderboard had a flag here, VITE_PUBLISH_CHALLENGE, and no longer
+ * does. It was held back while the standings were a mock field, on the
+ * reasoning that a made-up table on a page which asks people for an entry
+ * fee is the one thing this must not be. That stopped being true once
+ * anybody could start their own leaderboard and every row came from a player
+ * entering their own result with a screenshot behind it.
  *
- * It was held back while the standings were a mock field, on the reasoning
- * that a made-up table on a page which asks people for an entry fee is the
- * one thing this must not be. That stopped being true when anybody could
- * start their own leaderboard and every row came from a player entering
- * their own result with a screenshot behind it, so the deploy workflow sets
- * this variable and the three pages ship.
- *
- * The flag stays, because it is still the switch: the pages need a Supabase
- * project with the SQL in supabase/migrations/ run against it, and deleting
- * the line from .github/workflows/static.yml takes them off the site again
- * without touching any code.
+ * A flag that is set in the only build that matters is not a switch, it is a
+ * lie told to the dev server: every one of those pages went on saying "local
+ * only" while it was live. So the pages ship like any other, and what they
+ * still need — a Supabase project with the SQL in supabase/migrations/ run
+ * against it — they say for themselves when it is missing.
  */
-export const FEATURE_CHALLENGE_ENABLED = isEnabled(import.meta.env, CHALLENGE_VARIABLE)
-
-/** True once the challenge is set to ship. */
-export const FEATURE_CHALLENGE_PUBLISHED = isPublished(import.meta.env, CHALLENGE_VARIABLE)
 
 export const KNOWLEDGE_VARIABLE = 'VITE_PUBLISH_KNOWLEDGE'
 

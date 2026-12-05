@@ -47,7 +47,6 @@ import {
   submitResult,
   type LoadedChallenge,
 } from '../../lib/challengeStore'
-import { CHALLENGE_VARIABLE, FEATURE_CHALLENGE_PUBLISHED } from '../../lib/featureFlags'
 import { useT } from '../../lib/i18n'
 import {
   CHALLENGE_NAME,
@@ -65,7 +64,6 @@ import { prepareProof, proofProblem } from '../../lib/proofImage'
 import { BackToMenu } from '../BackToMenu'
 import { DeployedViewSwitch } from '../DeployedViewSwitch'
 import { Footer } from '../Footer'
-import { LocalOnlyBanner } from '../LocalOnlyBanner'
 import { Avatar } from './Avatar'
 import { Board } from './Board'
 import { BUTTON, INPUT, QUIET_BUTTON } from './challengeStyles'
@@ -945,11 +943,6 @@ export function ChallengePage() {
     <div className="min-h-screen px-4 py-6">
       <div className="mx-auto w-full max-w-5xl">
         <BackToMenu className="mb-3" href="./leaderboard.html" label={CHALLENGE_NAME} />
-        <LocalOnlyBanner
-          published={FEATURE_CHALLENGE_PUBLISHED}
-          variable={CHALLENGE_VARIABLE}
-          className="mb-4"
-        />
         {body}
         <Footer />
         <DeployedViewSwitch />

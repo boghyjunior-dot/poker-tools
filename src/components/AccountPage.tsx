@@ -19,7 +19,6 @@
 
 import { useEffect, useState } from 'react'
 import { signInWithGoogle, signOut, useAuth } from '../lib/auth'
-import { FEATURE_CHALLENGE_ENABLED } from '../lib/featureFlags'
 import { takeReturn } from '../lib/returnTo'
 import { useT } from '../lib/i18n'
 import { BackToMenu } from './BackToMenu'
@@ -154,44 +153,27 @@ function SignedIn({
         {error !== null && <Problem message={error} />}
       </Panel>
 
-      {FEATURE_CHALLENGE_ENABLED && <ProfileEditor key={user.id} userId={user.id} name={user.name} />}
+      <ProfileEditor key={user.id} userId={user.id} name={user.name} />
 
       <Panel>
         <h2 className="text-sm font-semibold text-white">{t('What this account does')}</h2>
-        {FEATURE_CHALLENGE_ENABLED ? (
-          <>
-            <p className="mt-2 text-sm leading-relaxed text-slate-400">
-              {t(
-                'One thing: it lets you start and join leaderboards, where the results and screenshots you enter are stored under this account so the other players can see them.',
-              )}{' '}
-              <a
-                href="./leaderboard.html"
-                className="font-medium text-indigo-400 underline-offset-2 hover:underline"
-              >
-                {t('Open the leaderboards')}
-              </a>
-              {t('.')}
-            </p>
-            <p className="mt-2 text-sm leading-relaxed text-slate-400">
-              {t(
-                'Everything else is unchanged. Your ranges, charts, saved numbers and drill progress are still kept by your own browser and do not travel with the account.',
-              )}
-            </p>
-          </>
-        ) : (
-          <>
-            <p className="mt-2 text-sm leading-relaxed text-slate-400">
-              {t(
-                'Right now, not much: it signs you in, and the site knows your name on whatever device you sign in from. Your ranges, charts, saved numbers and drill progress are still kept by your own browser and do not travel with the account yet.',
-              )}
-            </p>
-            <p className="mt-2 text-sm leading-relaxed text-slate-400">
-              {t(
-                'Being signed in changes nothing about how the tools work. If that ever changes, it will say so here.',
-              )}
-            </p>
-          </>
-        )}
+        <p className="mt-2 text-sm leading-relaxed text-slate-400">
+          {t(
+            'One thing: it lets you start and join leaderboards, where the results and screenshots you enter are stored under this account so the other players can see them.',
+          )}{' '}
+          <a
+            href="./leaderboard.html"
+            className="font-medium text-indigo-400 underline-offset-2 hover:underline"
+          >
+            {t('Open the leaderboards')}
+          </a>
+          {t('.')}
+        </p>
+        <p className="mt-2 text-sm leading-relaxed text-slate-400">
+          {t(
+            'Everything else is unchanged. Your ranges, charts, saved numbers and drill progress are still kept by your own browser and do not travel with the account.',
+          )}
+        </p>
       </Panel>
 
       <Panel>

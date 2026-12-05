@@ -10,8 +10,6 @@
 import { BackToMenu } from '../BackToMenu'
 import { DeployedViewSwitch } from '../DeployedViewSwitch'
 import { Footer } from '../Footer'
-import { LocalOnlyBanner } from '../LocalOnlyBanner'
-import { CHALLENGE_VARIABLE, FEATURE_CHALLENGE_PUBLISHED } from '../../lib/featureFlags'
 import { useT } from '../../lib/i18n'
 import { CHALLENGE_NAME, STAKE_CEILING, STAKE_FLOOR } from '../../lib/leaderboard'
 import { ScoreCalculator } from './ScoreCalculator'
@@ -29,12 +27,6 @@ export function CalculatorPage() {
             'What a result is worth, before you play it. Put the tournament in and see the score broken out term by term — whether the dearer game is worth it, and how deep you would have to go in the cheap one to match it.',
           )}
         </p>
-
-        <LocalOnlyBanner
-          published={FEATURE_CHALLENGE_PUBLISHED}
-          variable={CHALLENGE_VARIABLE}
-          className="mb-5"
-        />
 
         <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
           <p className="font-mono text-sm text-indigo-300">

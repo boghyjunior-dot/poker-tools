@@ -26,7 +26,6 @@
 import { BackToMenu } from './BackToMenu'
 import { Footer } from './Footer'
 import {
-  FEATURE_CHALLENGE_ENABLED,
   FEATURE_CIRCUIT_ENABLED,
   FEATURE_GRIND_ENABLED,
 } from '../lib/featureFlags'
@@ -59,8 +58,9 @@ function Mail() {
 export function PrivacyPage() {
   const t = useT()
   const accounts = authIsConfigured()
-  // Leaderboards need both: the pages, and somewhere to sign in to.
-  const boards = accounts && FEATURE_CHALLENGE_ENABLED
+  // The leaderboards ship on every build, so what is left to ask is
+  // whether this one has anywhere to sign in to.
+  const boards = accounts
   // The Circuit, likewise: the page, and an account for it to belong to.
   const circuit = accounts && FEATURE_CIRCUIT_ENABLED
 

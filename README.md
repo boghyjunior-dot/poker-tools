@@ -306,20 +306,26 @@ Import a positional export from **PokerTracker**, **Hold'em Manager** or
 ## Local-only pages
 
 Some pages run in the dev server but are left out of the published site, in
-six groups that ship independently:
+five groups that ship independently. None of them is on the live site today:
 
-| Variable | Pages | On the live site |
-| --- | --- | --- |
-| `VITE_PUBLISH_CHALLENGE` | MTT Leaderboard, one leaderboard, Score Calculator | **Yes** |
-| `VITE_PUBLISH_ROADMAP` | Roadmap | No |
-| `VITE_PUBLISH_IN_REVIEW` | Mystery Bounty, Push or Fold | No |
-| `VITE_PUBLISH_KNOWLEDGE` | Preflop Charts, Quiz Me | No |
-| `VITE_PUBLISH_GRIND` | Grind, Schedule, Bankroll Tracker, Stats | No |
-| `VITE_PUBLISH_CIRCUIT` | The Circuit | No |
+| Variable | Pages |
+| --- | --- |
+| `VITE_PUBLISH_ROADMAP` | Roadmap |
+| `VITE_PUBLISH_IN_REVIEW` | Mystery Bounty, Push or Fold |
+| `VITE_PUBLISH_KNOWLEDGE` | Preflop Charts, Quiz Me |
+| `VITE_PUBLISH_GRIND` | Grind, Schedule, Bankroll Tracker, Stats |
+| `VITE_PUBLISH_CIRCUIT` | The Circuit |
 
 What is on the live site is decided in one place and nowhere else: the `env`
 block of the build step in `.github/workflows/static.yml`. A group is shipped
 by adding its variable there and taken off the site by deleting the line.
+
+Shipping a group for good is a different move from setting its variable. A
+flag that is set in the only build that matters is not a switch — it is a
+page that goes on calling itself local-only in the dev server while it is
+live, which is what the MTT Leaderboard did until its flag was retired. When
+a group is meant to stay, move its pages into `PAGES` in `vite.config.ts`,
+add the ones worth indexing to `public/sitemap.xml`, and delete the flag.
 
 They are not merely hidden. The build drops the entry entirely, so no HTML
 reaches `dist`, there is no URL to stumble onto, nothing in the sitemap, and

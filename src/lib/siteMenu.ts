@@ -20,8 +20,6 @@
  */
 
 import {
-  FEATURE_CHALLENGE_ENABLED,
-  FEATURE_CHALLENGE_PUBLISHED,
   FEATURE_GRIND_ENABLED,
   FEATURE_GRIND_PUBLISHED,
   FEATURE_PRACTICE_ENABLED,
@@ -164,7 +162,7 @@ export const MENU: MenuCategory[] = [
         title: 'Tournament Challenge',
         blurb: 'Start a leaderboard or join one. Best ten a month, best fifty a year.',
         icon: 'challenge',
-        ...held(FEATURE_CHALLENGE_ENABLED, FEATURE_CHALLENGE_PUBLISHED),
+        ...SHIPPED,
       },
     ],
   },
