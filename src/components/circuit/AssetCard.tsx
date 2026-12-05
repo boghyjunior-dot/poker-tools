@@ -13,11 +13,11 @@
  */
 
 import { useT } from '../../lib/i18n'
+import { formatEv } from '../../lib/ev'
 import {
   ASSET_COPY,
   TOWN_COPY,
   costOf,
-  formatCash,
   incomeOf,
   type AssetRow,
   type TownId,
@@ -27,7 +27,7 @@ import { QUIET_BUTTON } from '../leaderboard/challengeStyles'
 export function AssetCard({
   asset,
   level,
-  cash,
+  balance,
   reachable,
   busy,
   onBuy,
@@ -35,7 +35,8 @@ export function AssetCard({
   asset: AssetRow
   /** How many levels are already held. 0 for something never bought. */
   level: number
-  cash: number
+  /** The EV wallet, which is what a purchase is paid out of. */
+  balance: number
   /** False when the asset is in a town the player has not got to yet. */
   reachable: boolean
   busy: boolean
@@ -48,7 +49,7 @@ export function AssetCard({
   const cost = costOf(asset, level)
   const now = incomeOf(asset, level)
   const next = incomeOf(asset, level + 1)
-  const affordable = cash >= cost
+  const affordable = balance >= cost
   const town = TOWN_COPY[asset.town as TownId]
 
   return (
@@ -81,9 +82,9 @@ export function AssetCard({
         <div>
           <dt className="inline text-slate-500">{t('Pays')} </dt>
           <dd className="inline tabular-nums text-slate-300">
-            ${formatCash(now)}
-            {!maxed && <span className="text-emerald-400"> → ${formatCash(next)}</span>}
-            <span className="text-slate-600"> {t('/hour')}</span>
+            {formatEv(now)}
+            {!maxed && <span className="text-emerald-400"> → {formatEv(next)}</span>}
+            <span className="text-slate-600"> {t('EV/hour')}</span>
           </dd>
         </div>
         {!maxed && (
@@ -92,7 +93,8 @@ export function AssetCard({
             <dd
               className={`inline tabular-nums ${affordable ? 'text-slate-300' : 'text-slate-500'}`}
             >
-              ${formatCash(cost)}
+              {formatEv(cost)}
+              <span className="text-slate-600"> {t('EV')}</span>
             </dd>
           </div>
         )}

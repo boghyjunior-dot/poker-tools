@@ -16,7 +16,8 @@
 
 import { useEffect, useState } from 'react'
 import { useT } from '../../lib/i18n'
-import { accrued, formatCash, type CircuitState } from '../../lib/circuit'
+import { accrued, type CircuitState } from '../../lib/circuit'
+import { formatEv } from '../../lib/ev'
 import { BUTTON } from '../leaderboard/challengeStyles'
 import { Bar } from './circuitMeters'
 
@@ -75,7 +76,9 @@ export function CollectPanel({
           <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
             {t('In the till')}
           </p>
-          <p className="text-3xl font-bold tabular-nums text-emerald-300">${formatCash(pending)}</p>
+          <p className="text-3xl font-bold tabular-nums text-emerald-300">
+            {formatEv(pending)} <span className="text-base text-emerald-300/60">{t('EV')}</span>
+          </p>
         </div>
         <button type="button" className={BUTTON} disabled={busy} onClick={onCollect}>
           {busy ? t('Collecting…') : t('Collect')}
@@ -90,8 +93,8 @@ export function CollectPanel({
                 'Full. Your businesses hold {hours} hours of takings and no more, so nothing is being added until you collect.',
                 { hours: String(Math.round(state.capHours)) },
               )
-            : t('${rate} an hour, for up to {hours} hours away.', {
-                rate: formatCash(state.rate),
+            : t('{rate} EV an hour, for up to {hours} hours away.', {
+                rate: formatEv(state.rate),
                 hours: String(Math.round(state.capHours)),
               })}
         </p>

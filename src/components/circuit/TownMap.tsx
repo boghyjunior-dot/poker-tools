@@ -13,9 +13,9 @@
  */
 
 import { useT } from '../../lib/i18n'
+import { formatEv } from '../../lib/ev'
 import {
   TOWN_COPY,
-  formatCash,
   townGate,
   type CircuitState,
   type TownId,
@@ -73,7 +73,7 @@ function Row({
             {copy !== undefined ? t(copy.venue) : null}
             <span className="text-slate-600">
               {' · '}
-              {t('${bb} a big blind', { bb: formatCash(town.bbValue) })}
+              {t('{bb} EV a big blind', { bb: formatEv(town.bbValue) })}
             </span>
           </p>
         </div>
@@ -88,7 +88,7 @@ function Row({
       {!gate.open && (
         <p className="mt-1.5 text-[11px] leading-relaxed text-amber-400/80">
           {gate.needsNetWorth > 0 &&
-            t('${amount} more in net worth.', { amount: formatCash(gate.needsNetWorth) })}
+            t('{amount} EV more in net worth.', { amount: formatEv(gate.needsNetWorth) })}
           {gate.needsNetWorth > 0 && gate.needsEdge > 0 ? ' ' : null}
           {gate.needsEdge > 0 &&
             t('And {edge} bb/100 more over your last {sessions} sessions.', {

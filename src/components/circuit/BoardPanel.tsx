@@ -13,7 +13,8 @@
  */
 
 import { useT } from '../../lib/i18n'
-import { RANK_NAMES, TOWN_COPY, formatCash, type BoardRow, type TownId } from '../../lib/circuit'
+import { RANK_NAMES, TOWN_COPY, type BoardRow, type TownId } from '../../lib/circuit'
+import { formatEv } from '../../lib/ev'
 import { avatarPublicUrl } from '../../lib/profiles'
 import { Avatar } from '../leaderboard/Avatar'
 
@@ -72,7 +73,7 @@ export function BoardPanel({
               </span>
             </span>
             <span className="shrink-0 text-sm font-semibold tabular-nums text-emerald-300">
-              ${formatCash(row.netWorth)}
+              {formatEv(row.netWorth)}
             </span>
           </li>
         )

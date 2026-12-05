@@ -259,6 +259,31 @@ export function PrivacyPage() {
             </Section>
           )}
 
+          {accounts && (
+            <Section title={t('EV')}>
+              <p>
+                {t(
+                  'EV is what the drills and quizzes on this site pay you for playing them well. It is a number attached to your account, so it needs one: nothing in this section happens unless you sign in.',
+                )}
+              </p>
+              <p>
+                {t(
+                  'EV is not money. It cannot be bought, cashed out, converted into anything, or sent to another account, and there is no function on the server that could do any of those — not as a rule we follow, but as something the database has no way to express.',
+                )}
+              </p>
+              <p>
+                {t(
+                  'What is stored is your balance, the totals you have earned and spent, and one line for every round you finish: which drill or quiz it was, how many hands or questions, how many you got right, the win rate it worked out at, what it paid, how long it took, and the reason if it paid nothing. Nothing about the hands or the cards themselves is kept, and nothing you typed into any other tool is sent here.',
+                )}
+              </p>
+              <p>
+                {t(
+                  'A round you finish before signing in is kept in this browser until you do, and then sent. Clearing the site data drops anything still waiting.',
+                )}
+              </p>
+            </Section>
+          )}
+
           {circuit && (
             <Section title={t('The Circuit')}>
               <p>

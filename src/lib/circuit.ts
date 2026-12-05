@@ -14,12 +14,12 @@
  * wrong, which is the right way round: the worst that happens is a button
  * quoting a price that turns out to be stale, and the purchase is refused.
  *
- * The money is not money. It cannot be bought, cashed out or moved between
+ * The money is EV, the site's own currency, and it is not money. It cannot
+ * be bought, cashed out or moved between
  * accounts, and the page says so.
  */
 
 import { PERFECT_EDGE } from './drillEv'
-import { formatMoney } from './formatNumber'
 
 /** The towns, in the order they come. Mirrors the seed in 0003. */
 export const TOWN_ORDER = [
@@ -154,7 +154,8 @@ export interface Holding {
 
 /** Everything `circuit_state()` says, in one object. */
 export interface CircuitState {
-  cash: number
+  /** The EV wallet, which is the only purse this game has. */
+  balance: number
   lifetimeEarned: number
   lifetimeHands: number
   town: string
@@ -271,7 +272,7 @@ export function parseState(raw: unknown): CircuitState | null {
     ? value.holdings.map(parseHolding).filter((held): held is Holding => held !== null)
     : []
   return {
-    cash: number(value.cash),
+    balance: number(value.balance),
     lifetimeEarned: number(value.lifetime_earned),
     lifetimeHands: number(value.lifetime_hands),
     town: text(value.town) === '' ? 'bucharest' : text(value.town),
@@ -413,9 +414,9 @@ export function rankFor(lifetimeEarned: number, lifetimeHands: number): Rank {
   return 0
 }
 
-/** Net worth: what is in hand plus what has been put into the board. */
-export function netWorth(cash: number, holdings: readonly Holding[]): number {
-  let total = Number.isFinite(cash) ? cash : 0
+/** Net worth: the wallet plus everything spent out of it on the board. */
+export function netWorth(balance: number, holdings: readonly Holding[]): number {
+  let total = Number.isFinite(balance) ? balance : 0
   for (const held of holdings) total += Number.isFinite(held.spent) ? held.spent : 0
   return round2(total)
 }
@@ -451,21 +452,6 @@ export function townGate(
 
 function round2(value: number): number {
   return Math.round(value * 100) / 100
-}
-
-/**
- * Game money, written out.
- *
- * Cents below a hundred dollars and none above it. Early on the difference
- * between $8 and $8.40 is a third of the next purchase and worth seeing;
- * by the time the figures are five digits long, the cents are noise that
- * changes width every second the till ticks.
- */
-export function formatCash(value: number): string {
-  if (!Number.isFinite(value)) return '0'
-  const abs = Math.abs(value)
-  if (abs >= 100) return formatMoney(value)
-  return value.toFixed(2)
 }
 
 /** The holdings, by asset, so a shop row can find its own level. */

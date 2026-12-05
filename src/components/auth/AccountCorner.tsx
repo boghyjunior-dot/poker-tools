@@ -16,15 +16,20 @@
  * the top of every page swallowing clicks — on the back link, on the first
  * row of a chart — and it would be a hard thing to find afterwards.
  *
- * On a build with no Supabase project `AccountBadge` renders nothing, so
- * this adds an empty strip and no visible change at all.
+ * The balance sits to the left of the account control, so the pair reads as
+ * one thing and the control people already know stays where it was.
+ *
+ * On a build with no Supabase project both badges render nothing, so this
+ * adds an empty strip and no visible change at all.
  */
 
 import { AccountBadge } from './AccountBadge'
+import { EvBadge } from './EvBadge'
 
 export function AccountCorner() {
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-0 z-40 flex justify-end p-3 sm:p-4">
+    <div className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-center justify-end gap-2 p-3 sm:p-4">
+      <EvBadge className="pointer-events-auto" />
       <AccountBadge className="pointer-events-auto" />
     </div>
   )

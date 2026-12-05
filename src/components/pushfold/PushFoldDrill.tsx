@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react'
 import { useT, type TranslateFn } from '../../lib/i18n'
 import { lossFromShove, sessionFrom } from '../../lib/drillEv'
-import { reportDrillSession, type ReportOutcome } from '../../lib/circuitEarn'
-import { DrillPayout } from '../circuit/DrillPayout'
+import { reportRound } from '../../lib/evWallet'
+import type { EvAward } from '../../lib/ev'
+import { DrillPayout } from '../drills/DrillPayout'
 import { PlayingCard } from '../PlayingCard'
 import { DrillTable } from './DrillTable'
 import { activeSeats, type AnteMode } from '../../lib/pushFold'
@@ -125,7 +126,7 @@ function Summary({
   onRestart,
 }: {
   run: DrillRun
-  earned: ReportOutcome
+  earned: EvAward | null
   onRestart: () => void
 }) {
   const t = useT()
@@ -233,7 +234,7 @@ export function PushFoldDrill() {
   const [run, setRun] = useState<DrillRun>(() => readStoredRun() ?? startRun())
   // Null while a question is open; the answer given once it has been.
   const [said, setSaid] = useState<DrillAnswer | null>(null)
-  const [earned, setEarned] = useState<ReportOutcome>(null)
+  const [earned, setEarned] = useState<EvAward | null>(null)
 
   /**
    * This sitting, for The Circuit.
@@ -282,9 +283,9 @@ export function PushFoldDrill() {
           })
         })
       const session = sessionFrom(losses)
-      void reportDrillSession({
-        drill: 'pushfold',
-        hands: session.hands,
+      void reportRound({
+        source: 'pushfold',
+        items: session.hands,
         edge: session.edge,
         playedMs: Date.now() - (sitting.current?.startedAt ?? Date.now()),
       }).then(setEarned)

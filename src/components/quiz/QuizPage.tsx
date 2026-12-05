@@ -1,9 +1,12 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { BackToMenu } from '../BackToMenu'
 import { Footer } from '../Footer'
 import bundledDeckFile from '../../content/quizDecks.json'
 import { useT } from '../../lib/i18n'
 import { LocalOnlyBanner } from '../LocalOnlyBanner'
+import { DrillPayout } from '../drills/DrillPayout'
+import { reportRound } from '../../lib/evWallet'
+import type { EvAward } from '../../lib/ev'
 import { FEATURE_KNOWLEDGE_PUBLISHED, KNOWLEDGE_VARIABLE } from '../../lib/featureFlags'
 import {
   collectTags,
@@ -182,6 +185,36 @@ export function QuizPage() {
   const finished = queue.length > 0 && position >= queue.length
   const answered = right + wrong
 
+  // What the sitting was worth in EV. Tagged with the session it belongs to
+  // rather than cleared when a new one starts: resetting it would mean
+  // setting state from an effect, which the compiler rules here forbid, and
+  // a stale payout line under a fresh round would be worse than either.
+  const [earned, setEarned] = useState<{ key: string; award: EvAward | null } | null>(null)
+  // Set by the effect below, which also runs on mount: calling Date.now()
+  // during render is impure, and the rules here rightly refuse it.
+  const startedAt = useRef(0)
+  const paidFor = useRef<string | null>(null)
+
+  useEffect(() => {
+    startedAt.current = Date.now()
+  }, [sessionKey])
+
+  // Reported once a sitting is over, because a quiz is paid on what it got
+  // right rather than on what a mistake cost — there is no pot here to price
+  // one against. The ref is what makes it once: `finished` stays true while
+  // somebody reads their score.
+  useEffect(() => {
+    if (!finished || answered === 0) return
+    if (paidFor.current === sessionKey) return
+    paidFor.current = sessionKey
+    void reportRound({
+      source: 'quiz',
+      items: answered,
+      correct: right,
+      playedMs: Date.now() - startedAt.current,
+    }).then((award) => setEarned({ key: sessionKey, award }))
+  }, [finished, answered, right, sessionKey])
+
   const toggle = (list: string[], value: string, set: (next: string[]) => void) => {
     set(list.includes(value) ? list.filter((item) => item !== value) : [...list, value])
   }
@@ -343,6 +376,9 @@ export function QuizPage() {
                     {t('{right} right · {wrong} wrong', { right, wrong })}
                     {replayed > 0 && t(' · {n} replayed', { n: replayed })}
                   </p>
+                  {earned?.key === sessionKey && (
+                    <DrillPayout outcome={earned.award} className="mt-2" />
+                  )}
                   <button
                     type="button"
                     onClick={restart}

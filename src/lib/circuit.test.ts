@@ -200,7 +200,7 @@ describe('rank', () => {
 })
 
 describe('net worth', () => {
-  it('is cash plus everything put into the board', () => {
+  it('is the wallet plus everything put into the board', () => {
     expect(
       netWorth(100, [
         { assetId: 'home-game-rake', level: 2, spent: 312 },
@@ -252,7 +252,7 @@ describe('the gate on a town', () => {
 describe('reading the database', () => {
   it('reads numeric columns that arrive as strings', () => {
     const state = parseState({
-      cash: '1250.50',
+      balance: '1250.50',
       lifetime_earned: '9000',
       lifetime_hands: '4000',
       town: 'vienna',
@@ -271,7 +271,7 @@ describe('reading the database', () => {
     })
 
     expect(state).not.toBeNull()
-    expect(state?.cash).toBe(1250.5)
+    expect(state?.balance).toBe(1250.5)
     expect(state?.rank).toBe(2)
     expect(state?.pending).toBe(412.3)
     expect(state?.holdings).toEqual([
@@ -280,8 +280,8 @@ describe('reading the database', () => {
   })
 
   it('reads a game that has never been played', () => {
-    const state = parseState({ cash: '100', holdings: null })
-    expect(state?.cash).toBe(100)
+    const state = parseState({ balance: '100', holdings: null })
+    expect(state?.balance).toBe(100)
     expect(state?.town).toBe('bucharest')
     expect(state?.holdings).toEqual([])
   })

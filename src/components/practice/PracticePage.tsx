@@ -30,8 +30,9 @@ import {
 import { MDF_BETS, type BoardCard } from '../../types/poker'
 import { FEATURE_PRACTICE_ENABLED } from '../../lib/featureFlags'
 import { lossFromFoldFrequency, sessionFrom } from '../../lib/drillEv'
-import { reportDrillSession, type ReportOutcome } from '../../lib/circuitEarn'
-import { DrillPayout } from '../circuit/DrillPayout'
+import { reportRound } from '../../lib/evWallet'
+import type { EvAward } from '../../lib/ev'
+import { DrillPayout } from '../drills/DrillPayout'
 
 type Phase = 'menu' | 'playing' | 'feedback' | 'complete'
 
@@ -76,7 +77,7 @@ function PracticeGame() {
   // What the session is worth to The Circuit. The clock runs from the deal so
   // that three streets answered in two seconds are not paid for.
   const [startedAt, setStartedAt] = useState(() => Date.now())
-  const [earned, setEarned] = useState<ReportOutcome>(null)
+  const [earned, setEarned] = useState<EvAward | null>(null)
   const categories = getPredefinedRangeCategories()
 
   const totalPoints = scores.reduce((sum, s) => sum + s.points, 0)
@@ -140,9 +141,9 @@ function PracticeGame() {
       // Each street is priced by how far its fold frequency missed minimum
       // defence; see `drillEv.ts`.
       const session = sessionFrom(scores.map((score) => lossFromFoldFrequency(score.delta)))
-      void reportDrillSession({
-        drill: 'practice',
-        hands: session.hands,
+      void reportRound({
+        source: 'practice',
+        items: session.hands,
         edge: session.edge,
         playedMs: Date.now() - startedAt,
       }).then(setEarned)

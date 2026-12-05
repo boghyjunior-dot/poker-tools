@@ -569,14 +569,16 @@ const KNOWN_ERRORS: Record<string, string> = {
   not_allowed: 'You are not allowed to do that, or it was already gone.',
   // The Circuit, from 0003. Its functions raise these; see circuitStore.ts.
   no_circuit_tables: 'The Circuit has not been switched on for this site yet.',
+  // 0005 moved the purse to the EV wallet, so the refusal changed name
+  // with it. The old one stays: a project still on 0003 raises it.
   insufficient_funds: 'You cannot afford that yet.',
+  insufficient_ev: 'Not enough EV for that yet. Go and drill.',
   asset_locked: 'That business is in a town you have not reached.',
   max_level: 'That one is as big as it goes.',
   town_locked: 'You have not built up enough to move there yet.',
   skill_gate: 'That town wants to see you playing better than this first. Go and drill.',
   unknown_asset: 'There is no such business.',
   unknown_town: 'There is no such town.',
-  unknown_drill: 'That drill does not pay.',
 }
 
 export const GENERIC_ERROR = 'That did not work. Check your connection and try again.'

@@ -78,7 +78,7 @@ export function RoadmapPath({
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
       className="mx-auto h-auto w-full max-w-[400px]"
       role="img"
-      aria-label={t('Six stages of understanding, from the rules to deliberate deviation')}
+      aria-label={t('Seven stages, from the rules of the game to a winning tournament regular')}
     >
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">

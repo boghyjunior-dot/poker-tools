@@ -7,6 +7,13 @@
  * it asks, and reports what the database said. Every price, every payout and
  * every unlock is in `supabase/migrations/0003_circuit.sql`.
  *
+ * Drills no longer report here. A finished round is paid in EV by
+ * `evStore.ts`, and 0005 moved this game onto the same wallet: buying a
+ * business spends EV and the drip pays it, capped per day like any other
+ * source. `circuit_record` is gone with the purse it used to fill.
+ *
+ * So this file reads and spends. It never credits anything.
+ *
  * Note that there is no insert and no update anywhere below. There cannot be
  * — 0003 grants neither, to anybody — so the only way anything moves is one
  * of the five functions. That is the whole design, not an accident of style.
@@ -24,13 +31,11 @@ import { parseRows } from './challenges'
 import {
   parseAsset,
   parseBoardRow,
-  parseRecorded,
   parseState,
   parseTown,
   type AssetRow,
   type BoardRow,
   type CircuitState,
-  type RecordedSession,
   type TownRow,
 } from './circuit'
 
@@ -99,29 +104,6 @@ export async function loadState(): Promise<CircuitState> {
   const state = parseState(Array.isArray(data) ? data[0] : data)
   if (state === null) throw new Error('not_set_up')
   return state
-}
-
-/**
- * Report a finished round, and be paid for it.
- *
- * The reason comes back rather than being thrown, because a refused session
- * is still a session: see the note on `circuit_record` in 0003.
- */
-export async function recordSession(session: {
-  drill: string
-  hands: number
-  edge: number
-  playedMs: number
-}): Promise<RecordedSession> {
-  const supabase = await client()
-  const { data, error } = await supabase.rpc('circuit_record', {
-    p_drill: session.drill,
-    p_hands: Math.round(session.hands),
-    p_edge: session.edge,
-    p_played_ms: Math.round(session.playedMs),
-  })
-  if (error) throw failure(error)
-  return parseRecorded(data)
 }
 
 /** Sweep up what the businesses have made. Returns the amount. */

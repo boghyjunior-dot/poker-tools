@@ -8,7 +8,8 @@
  */
 
 import { useT } from '../../lib/i18n'
-import { FORM_CEILING, RANK_NAMES, RANK_REQUIREMENTS, formatCash } from '../../lib/circuit'
+import { FORM_CEILING, RANK_NAMES, RANK_REQUIREMENTS } from '../../lib/circuit'
+import { formatEv } from '../../lib/ev'
 import { formatMoney } from '../../lib/formatNumber'
 
 /** One figure, labelled. */
@@ -144,7 +145,7 @@ export function RankTrack({
             <div>
               <p className="text-[11px] text-slate-500">{t('Earned')}</p>
               <p className="text-xs tabular-nums text-slate-300">
-                ${formatCash(lifetimeEarned)} / ${formatMoney(next.earned)}
+                {formatEv(lifetimeEarned)} / {formatMoney(next.earned)}
               </p>
               <Bar fill={lifetimeEarned / next.earned} />
             </div>

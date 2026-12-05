@@ -1122,6 +1122,144 @@ export const ro: Dictionary = {
   "Reference": "Referință",
 
   // ------------------------------------------------------------- roadmap --
+  "$0.10 – $1":
+    "$0,10 – $1",
+  "$400 – $1,200":
+    "$400 – $1.200",
+  "$1,500 – $4,000":
+    "$1.500 – $4.000",
+  "$5,000 – $15,000":
+    "$5.000 – $15.000",
+  "Seven stages, from never having played a hand to beating tournaments over a sample long enough to prove it. The rungs are what you know — buy-ins follow, they do not define it.":
+    "Șapte etape, de la a nu fi jucat nicio mână până la a bate turneele pe un eșantion suficient de mare cât să o dovedească. Treptele sunt ce știi — buy-in-urile vin după, nu le definesc.",
+  "Seven stages, from the rules of the game to a winning tournament regular":
+    "Șapte etape, de la regulile jocului până la un reg de turnee pe plus",
+  "You know what beats what, whose turn it is, and what the clock is doing.":
+    "Știi ce bate ce, al cui e rândul și ce face ceasul.",
+  "Blinds, antes and the clock: why a tournament will not let you wait":
+    "Blinduri, ante și ceasul: de ce un turneu nu te lasă să aștepți",
+  "You do not yet know that most of a tournament hand is decided before the flop, so you are still thinking about five cards rather than about a range and a stack size.":
+    "Încă nu știi că majoritatea unei mâini de turneu se decide înainte de flop, așa că încă te gândești la cinci cărți, nu la un range și la mărimea stack-ului.",
+  "The cheapest stage and the one people rush. Every hour here saves ten later, because everything above it is built on this.":
+    "Cea mai ieftină etapă și cea pe care oamenii o grăbesc. Fiecare oră de aici economisește zece mai târziu, fiindcă tot ce e deasupra se construiește pe ea.",
+  "Preflop by the chart":
+    "Preflop după chart",
+  "You open, fold and three-bet by seat rather than by feel.":
+    "Deschizi, dai fold și 3-betezi după poziție, nu după intuiție.",
+  "What to play, and from where":
+    "Ce joci, și de unde",
+  "Why a hand that is fine on the button is a fold from under the gun":
+    "De ce o mână bună de pe BTN e fold din UTG",
+  "Three-bet or flat, and what you do when it comes back at you":
+    "3-bet sau flat, și ce faci când revine la tine",
+  "Your chart assumes a stack you will rarely have. A tournament spends most of its life between 10 and 25 big blinds, where the ranges you just learned stop being the right ones.":
+    "Chart-ul tău presupune un stack pe care rar îl vei avea. Un turneu își petrece cea mai mare parte a vieții între 10 și 25 de big blinduri, unde range-urile pe care tocmai le-ai învățat încetează să fie cele corecte.",
+  "20–50 tournaments with a chart open":
+    "20–50 de turnee cu un chart deschis",
+  "1–3 months":
+    "1–3 luni",
+  "Most players learn ranges here and then abandon them the first time a disciplined session gets boring. Finishing this stage is mostly a test of patience.":
+    "Majoritatea jucătorilor învață range-urile aici și apoi le abandonează prima dată când o sesiune disciplinată devine plictisitoare. Să termini etapa asta e mai ales un test de răbdare.",
+  "Short stacks and the clock":
+    "Stack-uri scurte și ceasul",
+  "You can play 8 to 20 big blinds without guessing.":
+    "Poți juca de la 8 la 20 de big blinduri fără să ghicești.",
+  "When the hand is one decision":
+    "Când mâna e o singură decizie",
+  "Shove and call ranges by stack depth, seat and table size":
+    "Range-uri de shove și call după adâncimea stack-ului, poziție și mărimea mesei",
+  "What an ante does to every one of those ranges":
+    "Ce face ante-ul fiecăruia dintre acele range-uri",
+  "Re-shoving over an open, and why that range is wider than an opening one":
+    "Re-shove peste o deschidere, și de ce range-ul acela e mai larg decât unul de deschidere",
+  "Why the same hand is a shove at 12bb and a fold at 25bb":
+    "De ce aceeași mână e shove la 12bb și fold la 25bb",
+  "Dealt a hand at 11 big blinds in the cutoff, you can say push or fold and roughly what the shove is worth.":
+    "Cu o mână la 11 big blinduri din CO, poți spune push sau fold și cam cât valorează shove-ul.",
+  "Short-stack play is a closed problem with an answer you can look up. Deeper, the hand has three more streets in it, and you have never had to plan one.":
+    "Jocul cu stack scurt e o problemă închisă, cu un răspuns pe care îl poți căuta. Mai adânc, mâna mai are trei străzi în ea, și nu ai avut niciodată de plănuit una.",
+  "5,000 push-or-fold spots, drilled rather than guessed":
+    "5.000 de situații de push-or-fold, exersate, nu ghicite",
+  "4–6 h/week":
+    "4–6 h/săptămână",
+  "The stage that pays back fastest in tournaments, and the one beginners skip because it looks like a lookup table rather than poker.":
+    "Etapa care se amortizează cel mai repede în turnee, și cea pe care începătorii o sar fiindcă arată ca un tabel de căutare, nu ca poker.",
+  "You can read one street. The turn and the river still arrive as surprises rather than as branches you planned for while betting the flop.":
+    "Poți citi o singură stradă. Turn-ul și river-ul încă vin ca surprize, nu ca ramuri pe care le-ai plănuit în timp ce pariai flop-ul.",
+  "100–200 tournaments, reviewed afterwards":
+    "100–200 de turnee, analizate după",
+  "4–8 months":
+    "4–8 luni",
+  "Frequencies and defence":
+    "Frecvențe și apărare",
+  "You defend by number, and choose a river before you bet the turn.":
+    "Aperi după cifre și alegi river-ul înainte să pariezi turn-ul.",
+  "Everything you know still assumes a chip is worth a chip. In a tournament that stops being true exactly when the pots get big.":
+    "Tot ce știi presupune în continuare că un jeton valorează cât un jeton. Într-un turneu asta încetează să fie adevărat exact când pot-urile devin mari.",
+  "300+ tournaments, with the leaks tracked":
+    "300+ de turnee, cu leak-urile urmărite",
+  "Where most serious players top out, and there is nothing wrong with that. This is already more than most people at your table understand.":
+    "Aici se opresc majoritatea jucătorilor serioși, și nu e nimic greșit în asta. E deja mai mult decât înțeleg cei mai mulți de la masa ta.",
+  "What a chip is worth":
+    "Cât valorează un jeton",
+  "You know when a clear chip-EV call becomes a clear fold.":
+    "Știi când un call clar în chip-EV devine un fold clar.",
+  "ICM on the bubble, on pay jumps and at a final table":
+    "ICM pe bulă, la salturile de premii și la masa finală",
+  "Why folding a strong hand can be right with a short stack behind you":
+    "De ce poate fi corect să dai fold la o mână puternică având un stack scurt în spate",
+  "You can explain to somebody else why a clear chip-EV call can be a clear ICM fold.":
+    "Poți explica altcuiva de ce un call clar în chip-EV poate fi un fold clar în ICM.",
+  "You play the big spots well now and still cannot say whether you are a winning player, because you have never had a sample long enough to answer it.":
+    "Acum joci bine situațiile mari și tot nu poți spune dacă ești un jucător pe plus, fiindcă nu ai avut niciodată un eșantion suficient de mare cât să răspundă.",
+  "500+ tournaments, including deep runs":
+    "500+ de turnee, inclusiv parcursuri lungi",
+  "The point where your opponents study too. Understanding stops being rare, and the edge moves to whoever still applies it while tired.":
+    "Punctul în care și adversarii tăi studiază. Înțelegerea încetează să fie rară, iar edge-ul se mută spre cine o aplică și când e obosit.",
+  "The winning reg":
+    "Reg-ul pe plus",
+  "You beat the field over a sample long enough to prove it, and you keep turning up.":
+    "Bați field-ul pe un eșantion suficient de mare cât să o dovedească, și continui să te prezinți.",
+  "An edge that survives the sample":
+    "Un edge care supraviețuiește eșantionului",
+  "A schedule you actually keep, and the discipline to skip what is not on it":
+    "Un program pe care îl respecți cu adevărat, și disciplina de a sări ce nu e pe el",
+  "A bankroll built for tournament variance rather than for a good month":
+    "Un bankroll construit pentru varianța de turneu, nu pentru o lună bună",
+  "Reading your own results: ROI, sample size, and what neither can tell you yet":
+    "Să îți citești propriile rezultate: ROI, mărimea eșantionului, și ce nu îți poate spune încă niciunul",
+  "A review habit that survives a bad week":
+    "Un obicei de analiză care supraviețuiește unei săptămâni proaste",
+  "Knowing which leak to fix first without waiting to be told":
+    "Să știi care leak se repară primul, fără să aștepți să îți spună cineva",
+  "You can name your ROI, the sample it came from, and say honestly how much of it is edge and how much is run.":
+    "Poți spune care e ROI-ul tău, din ce eșantion vine, și cinstit cât din el e edge și cât e noroc.",
+  "Nothing structural is missing. From here it is upkeep — the field learns, the formats change, and staying level means never quite stopping.":
+    "Nu mai lipsește nimic structural. De aici e întreținere — field-ul învață, formatele se schimbă, iar să ții pasul înseamnă să nu te oprești niciodată de tot.",
+  "1,000+ tournaments before the number means anything":
+    "1.000+ de turnee până ca cifra să însemne ceva",
+  "12+ h/week, usually with a group":
+    "12+ h/săptămână, de obicei într-un grup",
+  "Ongoing — the sample never really closes":
+    "Continuu — eșantionul nu se închide niciodată de tot",
+  "$22 – $109, or wherever your edge holds":
+    "$22 – $109, sau oriunde ți se menține edge-ul",
+  "$15,000+, or 200 buy-ins of whatever you play":
+    "$15.000+, sau 200 de buy-in-uri din ce joci",
+  "The destination, and the loneliest rung: the work stops being about learning new ideas and becomes about applying old ones on the days you would rather not.":
+    "Destinația, și cea mai singuratică treaptă: munca nu mai e despre a învăța idei noi, ci despre a aplica unele vechi în zilele în care nu ai chef.",
+  "A winning reg still loses for months":
+    "Un reg pe plus pierde în continuare luni întregi",
+  "Tournament variance is violent enough that a genuinely profitable player can sit below break-even for hundreds of tournaments. That is why the roll is counted in buy-ins and why the schedule matters more than any single night.":
+    "Varianța de turneu e suficient de violentă încât un jucător cu adevărat profitabil să stea sub break-even sute de turnee. De aceea bankroll-ul se numără în buy-in-uri și de aceea programul contează mai mult decât orice seară luată separat.",
+  "Reading about board texture teaches you the words. A few hundred tournaments teaches you the pattern. Neither substitutes for the other, and study without volume produces players who can argue but not play.":
+    "Cititul despre textura board-ului te învață cuvintele. Câteva sute de turnee te învață tiparul. Niciunul nu îl înlocuiește pe celălalt, iar studiul fără volum produce jucători care pot argumenta, dar nu pot juca.",
+  "Moving up should follow understanding and a bankroll, never a heater. Plenty of players sit at buy-ins their game does not support, and plenty of strong players stay low on purpose.":
+    "Urcatul ar trebui să urmeze înțelegerii și bankroll-ului, niciodată unei perioade bune. Mulți jucători stau la buy-in-uri pe care jocul lor nu le susține, iar mulți jucători buni rămân jos intenționat.",
+  "Most people stop at stage four or five":
+    "Majoritatea se opresc la etapa patru sau cinci",
+  "Very few players ever really own frequencies, let alone ICM, and fewer still put in the sample that would prove they beat the game. Knowing that in advance turns the climb into a choice rather than a disappointment.":
+    "Foarte puțini jucători stăpânesc cu adevărat frecvențele, darămite ICM, și încă mai puțini acumulează eșantionul care ar dovedi că bat jocul. Să știi asta dinainte transformă urcușul într-o alegere, nu într-o dezamăgire.",
   "The idea you own here":
     "Ideea pe care o stăpânești aici",
   "Volume to internalise it":
@@ -1136,8 +1274,6 @@ export const ro: Dictionary = {
     "{stakes} · un bankroll de {bankroll}",
   "Context, not the milestone — plenty of players sit above or below the level they understand.":
     "Context, nu reperul — mulți jucători stau peste sau sub nivelul pe care îl înțeleg.",
-  "Six stages of understanding, from not knowing the rules to knowing the baseline well enough to leave it on purpose. The rungs are what you know — stakes follow, they do not define it.":
-    "Șase etape de înțelegere, de la a nu ști regulile până la a cunoaște linia de bază suficient de bine cât să o părăsești intenționat. Treptele sunt ce știi — limitele vin după, nu le definesc.",
   "What do you already know?":
     "Ce știi deja?",
   "The road fills in up to what you own. Tap again to clear it.":
@@ -1150,48 +1286,26 @@ export const ro: Dictionary = {
     "Șase etape de înțelegere, de la reguli la deviere deliberată — ce poți explica la fiecare, și ce încă nu vezi.",
   "The whole climb, measured by what you understand.":
     "Tot drumul, măsurat după cât înțelegi.",
-  "Six stages of understanding, from the rules to deliberate deviation, in six stages":
-    "Șase etape de înțelegere, de la reguli la deviere deliberată",
   "The mechanics":
     "Mecanica jocului",
-  "You know what beats what, and whose turn it is.":
-    "Știi ce bate ce și al cui e rândul.",
   "How the game runs":
     "Cum funcționează jocul",
   "Hand rankings without stopping to think":
     "Ierarhia mâinilor, fără să te oprești să gândești",
   "The seat names, and why acting last is worth something":
     "Numele pozițiilor și de ce acțiunea ultimă valorează ceva",
-  "Blinds, antes, and how a tournament clock changes the game":
-    "Blinduri, ante și cum schimbă jocul ceasul unui turneu",
   "Pot odds as a fraction you can actually work out":
     "Pot odds ca fracție pe care chiar o poți calcula",
   "You can explain why the button is the best seat without saying \"because it is\".":
     "Poți explica de ce BTN e cea mai bună poziție fără să spui „pentru că așa e”.",
-  "You do not yet know that most of your decisions are made before the flop, so you are still thinking of a hand as five cards rather than as a range.":
-    "Încă nu știi că majoritatea deciziilor tale se iau înainte de flop, așa că încă te gândești la o mână ca la cinci cărți, nu ca la un range.",
   "~50 hands played slowly, out loud":
     "~50 de mâini jucate rar, cu voce tare",
-  "Ranges, not hands":
-    "Range-uri, nu mâini",
-  "You think in the set of hands you could have, not the two you do.":
-    "Gândești în mulțimea mâinilor pe care le-ai putea avea, nu în cele două pe care le ai.",
-  "Range thinking":
-    "Gândire pe range-uri",
   "An opening range for every seat, and the reason it differs":
     "Un range de deschidere pentru fiecare poziție, și motivul pentru care diferă",
-  "Why a hand that looks playable from the button is a fold from UTG":
-    "De ce o mână care pare jucabilă de pe BTN e fold din UTG",
   "Combos: why AK is 16 hands and AA is only 6":
     "Combo-uri: de ce AK înseamnă 16 mâini, iar AA doar 6",
-  "Shove and call ranges when the stack gets short":
-    "Range-uri de shove și call când stack-ul devine scurt",
   "You can write out your opening range from any seat and defend each edge of it.":
     "Poți scrie range-ul de deschidere din orice poziție și poți justifica fiecare margine a lui.",
-  "You know your own range and have barely thought about theirs, so every flop still feels like it is about your cards.":
-    "Îți știi propriul range și abia dacă te-ai gândit la al lui, așa că fiecare flop încă pare că e despre cărțile tale.",
-  "500–1,000 hands with a chart open":
-    "500–1.000 de mâini cu un chart deschis",
   "Boards and equity":
     "Board-uri și equity",
   "You can say what a flop did to both ranges, not just to your hand.":
@@ -1208,16 +1322,10 @@ export const ro: Dictionary = {
     "Ce draw-uri merită continuate și care doar par că merită",
   "Shown a flop and two ranges, you can name who it favours and roughly by how much.":
     "Dându-ți-se un flop și două range-uri, poți spune pe cine favorizează și aproximativ cu cât.",
-  "You can read one street. Turn and river still arrive as surprises rather than as branches you planned for.":
-    "Poți citi o singură stradă. Turn-ul și river-ul încă vin ca surprize, nu ca ramuri pe care le-ai plănuit.",
-  "3,000–5,000 hands, reviewed afterwards":
-    "3.000–5.000 de mâini, analizate după",
   "The first real filter, and where most self-taught players stall — reading a board well is much harder than memorising a chart.":
     "Primul filtru adevărat, și locul unde se blochează majoritatea autodidacților — să citești bine un board e mult mai greu decât să memorezi un chart.",
   "Frequencies":
     "Frecvențe",
-  "You defend by number, and plan streets before you reach them.":
-    "Aperi după cifre și plănuiești străzile înainte să ajungi la ele.",
   "How often, not just what":
     "Cât de des, nu doar ce",
   "Minimum defence frequency, and when it stops applying":
@@ -1230,100 +1338,32 @@ export const ro: Dictionary = {
     "Să echilibrezi o linie, și să știi când echilibrul e efort irosit",
   "You can say what fraction of your range continues against a bet, and why that number.":
     "Poți spune ce fracțiune din range-ul tău continuă împotriva unui pariu, și de ce exact acea cifră.",
-  "Everything you know assumes chips are worth chips. In a tournament they stop being worth chips exactly when the pots get big.":
-    "Tot ce știi presupune că jetoanele valorează cât jetoane. Într-un turneu încetează să valoreze atât exact când pot-urile devin mari.",
-  "10,000+ hands, with the leaks tracked":
-    "10.000+ de mâini, cu leak-urile urmărite",
-  "Where most serious players top out, and there is nothing wrong with that. This is already more than most people at the table understand.":
-    "Aici se opresc majoritatea jucătorilor serioși, și nu e nimic greșit în asta. E deja mai mult decât înțeleg cei mai mulți de la masă.",
-  "Tournament theory":
-    "Teorie de turneu",
-  "You know when a chip stops being worth a chip.":
-    "Știi când un jeton încetează să mai valoreze cât un jeton.",
   "Chips are not money":
     "Jetoanele nu sunt bani",
-  "ICM on the bubble, on pay jumps, and at a final table":
-    "ICM pe bulă, la salturile de premii și la masa finală",
-  "Why the same shove is right at 40bb and terrible at 12bb":
-    "De ce același shove e corect la 40bb și groaznic la 12bb",
   "Bounties, and what they do to a calling range":
     "Bounty-urile, și ce fac unui range de call",
   "Reading a payout structure before you register":
     "Să citești structura de premii înainte să te înscrii",
-  "You can explain to somebody else why a clear chipEV call can be a clear ICM fold.":
-    "Poți explica altcuiva de ce un call clar în chipEV poate fi un fold clar în ICM.",
-  "You know the theory and still play the baseline against everybody. You have not yet learned to leave it on purpose.":
-    "Știi teoria și încă joci linia de bază împotriva tuturor. Încă nu ai învățat să o părăsești intenționat.",
-  "15,000+ hands, including deep runs":
-    "15.000+ de mâini, inclusiv parcursuri lungi",
-  "The point where your opponents study too. Understanding stops being rare, and the edge moves to who applies it consistently.":
-    "Punctul în care și adversarii tăi studiază. Înțelegerea încetează să fie rară, iar edge-ul se mută spre cine o aplică constant.",
-  "Deliberate deviation":
-    "Deviere deliberată",
-  "You know the baseline well enough to leave it on purpose.":
-    "Cunoști linia de bază suficient de bine cât să o părăsești intenționat.",
-  "Knowing why, not just what":
-    "Să știi de ce, nu doar ce",
-  "Why the solver does what it does, not only what it outputs":
-    "De ce face solverul ce face, nu doar ce afișează",
-  "Exploits you can switch on for one player and off for the next":
-    "Exploatări pe care le pornești pentru un jucător și le oprești pentru următorul",
-  "Diagnosing your own game without waiting for someone to tell you":
-    "Să îți diagnostichezi singur jocul, fără să aștepți să îți spună cineva",
-  "Explaining any of it clearly enough to teach it":
-    "Să explici orice din toate astea suficient de clar cât să le poți preda",
-  "You can name a spot where you deviate, say who you deviate against, and say what it costs if you are wrong.":
-    "Poți numi o situație în care deviezi, împotriva cui deviezi, și cât te costă dacă greșești.",
-  "Nothing structural is missing. From here it is upkeep — the game moves, and staying level means never quite stopping.":
-    "Nu mai lipsește nimic structural. De aici e întreținere — jocul se schimbă, iar să ții pasul înseamnă să nu te oprești niciodată de tot.",
-  "Selective study beats raw volume":
-    "Studiul selectiv bate volumul brut",
-  "Very few players get here, and knowing this much does not by itself pay. It is necessary for the top games, not sufficient.":
-    "Foarte puțini jucători ajung aici, iar atâta cunoaștere nu aduce bani prin ea însăși. E necesară pentru jocurile de top, nu suficientă.",
   "Knowing and doing are different rungs":
     "A ști și a face sunt trepte diferite",
   "You can explain minimum defence frequency perfectly and still fold too much at the table on a bad night. A concept is not yours until it survives being tired, tilted and behind.":
     "Poți explica perfect minimum defence frequency și tot să dai fold prea mult la masă într-o seară proastă. Un concept nu e al tău până nu supraviețuiește oboselii, tilt-ului și faptului că ești pe minus.",
   "Volume is what turns study into knowledge":
     "Volumul transformă studiul în cunoaștere",
-  "Reading about board texture teaches you the words. A few thousand hands teaches you the pattern. Neither substitutes for the other, and study without volume produces players who can argue but not play.":
-    "Cititul despre textura board-ului te învață cuvintele. Câteva mii de mâini te învață tiparul. Niciunul nu îl înlocuiește pe celălalt, iar studiul fără volum produce jucători care pot argumenta, dar nu pot juca.",
   "A rough working ratio is one hour of study for every three or four of play. Players who only play improve for about a year and then stop, because the game keeps moving and they do not.":
     "Un raport practic e o oră de studiu la fiecare trei-patru de joc. Jucătorii care doar joacă progresează vreo un an și apoi se opresc, fiindcă jocul merge înainte, iar ei nu.",
   "Stakes are a consequence, not a rung":
     "Limitele sunt o consecință, nu o treaptă",
-  "Moving up should follow understanding and a bankroll, never a heater. Plenty of players sit at stakes their game does not support, and plenty of strong players stay low on purpose.":
-    "Urcatul ar trebui să urmeze înțelegerii și bankroll-ului, niciodată unei perioade bune. Mulți jucători stau la limite pe care jocul lor nu le susține, iar mulți jucători buni rămân jos intenționat.",
   "The mental game is the last thing to close":
     "Mental game-ul e ultimul lucru pe care îl închizi",
-  "Most people stop at stage three or four":
-    "Majoritatea se opresc la etapa trei sau patru",
-  "Very few players ever really own frequencies, let alone ICM. Knowing that in advance turns the climb into a choice rather than a disappointment.":
-    "Foarte puțini jucători stăpânesc cu adevărat frecvențele, darămite ICM. Să știi asta dinainte transformă urcușul într-o alegere, nu într-o dezamăgire.",
-  "The road from beginner to high stakes, in six stages":
-    "Drumul de la începător la high stakes, în șase etape",
   "Roadmap":
     "Roadmap",
   "Start here":
     "Începe de aici",
-  "The whole climb, and what each step of it costs.":
-    "Tot drumul, și cât costă fiecare pas din el.",
-  "From knowing nothing to high stakes in six stages — the bankroll, volume and study hours each one takes, and how many players get through.":
-    "De la zero la high stakes în șase etape — bankroll-ul, volumul și orele de studiu pe care le cere fiecare, și câți jucători ajung până la capăt.",
-  "From never having played to sitting in a high-stakes game — the six stages, what each one costs in money and hours, and how many people actually get through.":
-    "De la a nu fi jucat niciodată până la a sta într-un joc de high stakes — cele șase etape, cât costă fiecare în bani și ore, și câți oameni ajung de fapt până la capăt.",
-  "Where are you now?":
-    "Unde te afli acum?",
-  "The road fills in up to where you are. Tap again to clear it.":
-    "Drumul se colorează până unde ești. Apasă din nou ca să ștergi.",
-  "Pick a stage to light up the road behind you. It stays in this browser.":
-    "Alege o etapă ca să aprinzi drumul din spatele tău. Rămâne în acest browser.",
   "Stage {n}":
     "Etapa {n}",
   "Stakes":
     "Limite",
-  "In buy-ins":
-    "În buy-in-uri",
   "Time here":
     "Timp aici",
   "Volume":
@@ -1332,8 +1372,6 @@ export const ro: Dictionary = {
     "Studiu",
   "Typically {low}–{high} months of playing before you get here at all.":
     "De obicei {low}–{high} luni de joc până să ajungi aici.",
-  "What you learn here":
-    "Ce înveți aici",
   "How you know you are ready":
     "Cum știi că ești pregătit",
   "The honest part":
@@ -1346,184 +1384,34 @@ export const ro: Dictionary = {
     "Părțile care nu aparțin unei singure etape, și cele care decid cine merge mai departe.",
   "The rules":
     "Regulile",
-  "Know what beats what, and what a position is.":
-    "Să știi ce bate ce, și ce înseamnă poziția.",
   "Play money · freerolls":
     "Bani virtuali · freeroll-uri",
   "2–4 weeks":
     "2–4 săptămâni",
-  "~50 tournaments":
-    "~50 de turnee",
   "2–3 h/week":
     "2–3 h/săptămână",
-  "Hand rankings without thinking about it":
-    "Ierarhia mâinilor, fără să te gândești",
-  "The seat names and why position matters":
-    "Numele pozițiilor și de ce contează poziția",
-  "Blinds, antes, and how a tournament clock works":
-    "Blinduri, ante și cum funcționează ceasul unui turneu",
-  "Pot odds as a fraction, not a feeling":
-    "Pot odds ca fracție, nu ca senzație",
-  "You never misread your hand and never miss that you are last to act.":
-    "Nu îți citești greșit mâna niciodată și nu ratezi niciodată faptul că ești ultimul care acționează.",
-  "The cheapest stage and the one people rush. Every hour here saves ten later, because everything above is built on it.":
-    "Etapa cea mai ieftină și cea peste care se trece în grabă. Fiecare oră de aici îți economisește zece mai târziu, fiindcă tot ce urmează se construiește pe ea.",
-  "Preflop discipline":
-    "Disciplină preflop",
-  "Play a tight, positionally aware opening game.":
-    "Joacă un joc de deschidere strâns și conștient de poziție.",
-  "$100 – $200":
-    "$100 – $200",
   "100 buy-ins":
     "100 de buy-in-uri",
-  "2–4 months":
-    "2–4 luni",
-  "500–1,000 tournaments":
-    "500–1.000 de turnee",
   "3–5 h/week":
     "3–5 h/săptămână",
-  "An opening range for every seat, memorised":
-    "Un range de deschidere pentru fiecare poziție, memorat",
-  "Folding the hands that look playable and are not":
-    "Să dai fold la mâinile care par jucabile și nu sunt",
-  "Shove and call ranges under 15bb":
-    "Range-uri de shove și call sub 15bb",
-  "3-betting for value before 3-betting as a bluff":
-    "Să dai 3-bet pentru valoare înainte să dai 3-bet ca bluff",
-  "You can name your open from any seat instantly, and your VPIP and PFR sit close together.":
-    "Poți spune instant ce deschizi din orice poziție, iar VPIP și PFR sunt aproape unul de altul.",
-  "Most players never finish this stage — they learn ranges, then abandon them the first time a tight session gets boring.":
-    "Majoritatea jucătorilor nu termină niciodată etapa asta — învață range-urile, apoi le abandonează prima dată când o sesiune strânsă devine plictisitoare.",
   "Micro stakes":
     "Micro stakes",
-  "Win for the first time, and prove it with volume.":
-    "Câștigă pentru prima dată, și dovedește-o cu volum.",
-  "$500 – $1,500":
-    "$500 – $1.500",
-  "150–250 buy-ins":
-    "150–250 de buy-in-uri",
   "6–12 months":
     "6–12 luni",
-  "3,000–5,000 tournaments":
-    "3.000–5.000 de turnee",
   "5–8 h/week":
     "5–8 h/săptămână",
-  "C-betting by board texture rather than by habit":
-    "Să dai c-bet după textura board-ului, nu din obișnuință",
-  "Reading a board for what it hits, not what you hold":
-    "Să citești board-ul după ce lovește, nu după ce ai tu",
-  "Basic ICM: why the bubble changes everything":
-    "ICM de bază: de ce bula schimbă totul",
-  "Tracking results honestly, including the losing months":
-    "Să îți urmărești rezultatele cinstit, inclusiv lunile pe minus",
-  "A positive ROI over 3,000+ tournaments — not 300, which tells you nothing.":
-    "Un ROI pozitiv pe 3.000+ de turnee — nu pe 300, care nu îți spune nimic.",
-  "The first real filter. Micro fields are soft but the rake is brutal, and a genuine winner here is often only making a few dollars an hour.":
-    "Primul filtru adevărat. Field-urile de micro sunt slabe, dar rake-ul e brutal, iar un câștigător real de aici scoate deseori doar câțiva dolari pe oră.",
-  "Low stakes":
-    "Low stakes",
-  "Turn a small edge into a repeatable one.":
-    "Transformă un edge mic într-unul care se repetă.",
   "$3,000 – $8,000":
     "$3.000 – $8.000",
-  "200–300 buy-ins":
-    "200–300 de buy-in-uri",
-  "1–2 years":
-    "1–2 ani",
-  "10,000+ tournaments":
-    "10.000+ de turnee",
   "8–12 h/week":
     "8–12 h/săptămână",
-  "Solver work on the spots that actually recur":
-    "Lucru cu solverul pe situațiile care chiar se repetă",
-  "Turn and river barrelling with a plan, not hope":
-    "Barrel pe turn și river cu un plan, nu cu speranță",
-  "ICM in the money, not just on the bubble":
-    "ICM în bani, nu doar pe bulă",
-  "Bankroll rules you follow on a bad day":
-    "Reguli de bankroll pe care le respecți și într-o zi proastă",
-  "You beat the level for a year, through at least one downswing you did not enjoy.":
-    "Bați nivelul timp de un an, trecând prin cel puțin un downswing care nu ți-a plăcut.",
-  "Where most serious players top out and stay — and there is nothing wrong with that. A good low-stakes grinder can make real money part-time.":
-    "Aici se opresc și rămân majoritatea jucătorilor serioși — și nu e nimic greșit în asta. Un grinder bun de low stakes poate scoate bani reali part-time.",
-  "Mid stakes":
-    "Mid stakes",
-  "Beat opponents who are also studying.":
-    "Bate adversari care studiază și ei.",
-  "$15,000 – $50,000":
-    "$15.000 – $50.000",
-  "250–400 buy-ins":
-    "250–400 de buy-in-uri",
-  "2–4 years":
-    "2–4 ani",
-  "15,000+ tournaments":
-    "15.000+ de turnee",
   "10–15 h/week":
     "10–15 h/săptămână",
-  "Population tendencies, not just theory":
-    "Tendințele populației, nu doar teorie",
-  "Exploits you can turn on and off deliberately":
-    "Exploatări pe care le pornești și le oprești deliberat",
-  "Mental game that survives a six-figure downswing":
-    "Un mental game care rezistă la un downswing de șase cifre",
-  "Treating it as a business: records, tax, expenses":
-    "Să tratezi totul ca pe o afacere: evidențe, taxe, cheltuieli",
-  "A winrate that holds up when the same names sit down every night.":
-    "Un winrate care rezistă când aceleași nume se așază la masă în fiecare seară.",
-  "Your opponents now study as hard as you do. Edge comes from game selection and consistency, not from knowing one more line.":
-    "Adversarii tăi studiază acum la fel de mult ca tine. Edge-ul vine din selecția jocurilor și din consecvență, nu din a ști încă o linie.",
-  "High stakes":
-    "High stakes",
-  "A small profession with very few seats.":
-    "O profesie mică, cu foarte puține locuri.",
-  "$215 – $10,000+":
-    "$215 – $10.000+",
-  "$100,000+ or backing":
-    "$100.000+ sau backing",
-  "300+ buy-ins, or a stable":
-    "300+ buy-in-uri, sau o echipă care te susține",
   "Ongoing":
     "Continuu",
-  "Selective, not maximal":
-    "Selectiv, nu maximal",
-  "15+ h/week, often with a group":
-    "15+ h/săptămână, deseori într-un grup",
-  "Game selection as the primary skill":
-    "Selecția jocurilor ca abilitate principală",
-  "Swings measured in tens of thousands":
-    "Oscilații măsurate în zeci de mii",
-  "A network: staking, swaps, study groups":
-    "O rețea: staking, swap-uri, grupuri de studiu",
-  "Knowing when a game is not worth sitting in":
-    "Să știi când un joc nu merită să te așezi la el",
-  "You are still here in five years, and the money is still yours.":
-    "Ești încă aici peste cinci ani, și banii sunt tot ai tăi.",
-  "Vanishingly few players arrive, and many who do are backed rather than playing their own roll. Most high-stakes careers are shorter than people imagine.":
-    "Extrem de puțini jucători ajung aici, iar mulți dintre cei care ajung sunt susținuți financiar, nu joacă din bankroll-ul propriu. Majoritatea carierelor de high stakes sunt mai scurte decât își imaginează lumea.",
-  "Volume is the entry fee":
-    "Volumul e taxa de intrare",
-  "Results under a few thousand tournaments are noise. A 10% ROI player can lose over 1,000 tournaments without doing anything wrong, so any conclusion drawn from a short sample is guesswork wearing a number.":
-    "Rezultatele sub câteva mii de turnee sunt zgomot. Un jucător cu 10% ROI poate pierde pe 1.000 de turnee fără să greșească cu nimic, deci orice concluzie trasă dintr-un eșantion scurt e o presupunere îmbrăcată în cifre.",
   "Study time is not optional":
     "Timpul de studiu nu e opțional",
-  "A rough working ratio is one hour of study for every three or four hours of play. Players who only play get better for about a year and then stop, because the game keeps moving and they do not.":
-    "Un raport practic e o oră de studiu la fiecare trei-patru ore de joc. Jucătorii care doar joacă se îmbunătățesc vreo un an și apoi se opresc, fiindcă jocul merge înainte, iar ei nu.",
-  "Bankroll rules break under pressure, not on paper":
-    "Regulile de bankroll se rup sub presiune, nu pe hârtie",
-  "Everyone agrees with the numbers when they are up. The rule only exists for the day you are stuck and a bigger game looks like the way out — that is the day it is worth something.":
-    "Toată lumea e de acord cu cifrele când e pe plus. Regula există doar pentru ziua în care ești pe minus și un joc mai mare pare soluția — aia e ziua în care valorează ceva.",
-  "Moving up is a decision, not a reward":
-    "Urcatul la limite e o decizie, nu o recompensă",
-  "Move up on a sample and a bankroll, never on a feeling or a heater. And be as willing to move back down: the players who survive are the ones who treat that as normal rather than as failure.":
-    "Urcă pe baza unui eșantion și a unui bankroll, niciodată pe baza unei senzații sau a unei perioade bune. Și fii la fel de dispus să cobori: jucătorii care supraviețuiesc sunt cei care tratează asta ca pe ceva normal, nu ca pe un eșec.",
-  "The mental game is the last leak to close":
-    "Mental game-ul e ultimul leak pe care îl închizi",
   "Tilt costs more than any strategic error most players will ever make, and it compounds — a bad session becomes a bad week through decisions made while upset rather than through cards.":
     "Tilt-ul costă mai mult decât orice eroare strategică pe care o va face majoritatea jucătorilor, și se acumulează — o sesiune proastă devine o săptămână proastă prin decizii luate la nervi, nu prin cărți.",
-  "Most people do not make it, and that is the honest part":
-    "Majoritatea nu reușesc, și asta e partea sinceră",
-  "The overwhelming majority of players never beat low stakes for a meaningful sample. Knowing that in advance makes the climb a choice rather than a disappointment.":
-    "Marea majoritate a jucătorilor nu bat niciodată low stakes pe un eșantion semnificativ. Să știi asta dinainte face din urcuș o alegere, nu o dezamăgire.",
 
   "Equity you need":
     "Equity de care ai nevoie",
@@ -2758,16 +2646,45 @@ export const ro: Dictionary = {
   'That picture could not be made small enough to store. Try another one.':
     'Poza nu a putut fi micșorată destul ca să fie stocată. Încearcă alta.',
 
+  // ------------------------------------------------------------------ EV --
+  // The currency itself keeps its name: "EV" is what a Romanian player
+  // says too, and so is "drill". What is translated is everything said
+  // around them — including, plainly, that it cannot be withdrawn.
+  "EV is what the drills and quizzes on this site pay you for playing them well. It is a number attached to your account, so it needs one: nothing in this section happens unless you sign in.":
+    "EV e ceea ce îți plătesc drill-urile și quiz-urile de pe site pentru că le joci bine. E un număr atașat contului tău, deci are nevoie de unul: nimic din secțiunea asta nu se întâmplă dacă nu te conectezi.",
+  "EV is not money. It cannot be bought, cashed out, converted into anything, or sent to another account, and there is no function on the server that could do any of those — not as a rule we follow, but as something the database has no way to express.":
+    "EV nu sunt bani. Nu pot fi cumpărați, retrași, transformați în altceva sau trimiși altui cont, și nu există nicio funcție pe server care să poată face vreuna dintre aceste lucruri — nu ca regulă pe care o respectăm, ci ca ceva ce baza de date nu are cum să exprime.",
+  "What is stored is your balance, the totals you have earned and spent, and one line for every round you finish: which drill or quiz it was, how many hands or questions, how many you got right, the win rate it worked out at, what it paid, how long it took, and the reason if it paid nothing. Nothing about the hands or the cards themselves is kept, and nothing you typed into any other tool is sent here.":
+    "Se stochează soldul tău, totalurile câștigate și cheltuite, și o linie pentru fiecare rundă terminată: care drill sau quiz a fost, câte mâini sau întrebări, câte ai nimerit, win rate-ul la care a ieșit, cât a plătit, cât a durat, și motivul dacă nu a plătit nimic. Nimic despre mâinile sau cărțile în sine nu se păstrează, și nimic din ce ai scris în alt instrument nu ajunge aici.",
+  "A round you finish before signing in is kept in this browser until you do, and then sent. Clearing the site data drops anything still waiting.":
+    "O rundă terminată înainte de conectare rămâne în browserul ăsta până te conectezi, apoi e trimisă. Dacă ștergi datele site-ului, se pierde ce mai aștepta.",
+  "EV, earned by playing the drills well. It is not money and cannot be withdrawn.":
+    "EV, câștigat jucând bine drill-urile. Nu sunt bani și nu pot fi retrași.",
+  "Saved. It will be paid for in EV once the site can be reached.":
+    "Salvat. Va fi plătită în EV imediat ce site-ul poate fi contactat.",
+  "Saved. Sign in and this round will be paid for in EV.":
+    "Salvat. Conectează-te și runda asta va fi plătită în EV.",
+  "Too quick through the spots to be paid for.":
+    "Prea repede prin situații ca să fie plătită.",
+  "That is all the EV this drill pays today.":
+    "Atât EV plătește drill-ul ăsta azi.",
+  "This drill is not paying EV at the moment.":
+    "Drill-ul ăsta nu plătește EV momentan.",
+  "+{paid} EV, which is the most this drill pays today.":
+    "+{paid} EV, care e maximul pe care îl plătește drill-ul ăsta azi.",
+  "Worth no EV this time. Every spot cost you.":
+    "Zero EV de data asta. Fiecare situație te-a costat.",
+
   // ---------------------------------------------------------- the circuit --
   // The chrome, the figures and the refusals. The town names and the names of
   // the businesses are left in English on purpose: a circuit is a list of
   // real places, and "Las Vegas" is not translated by anybody.
   'The Circuit': 'The Circuit',
-  'Drill well, get paid, and buy your way from a Bucharest home game to the WSOP. The only income in this game is how well you play the drills — in play money, which is worth nothing.':
-    'Exersează bine, încasează, și cumpără-ți drumul de la un home game din București până la WSOP. Singurul venit din jocul ăsta e cât de bine joci la exerciții — în bani de jucărie, care nu valorează nimic.',
+  'Drill well, get paid, and buy your way from a Bucharest home game to the WSOP. It is bought with EV, which you earn by playing the drills well and which is worth nothing anywhere else.':
+    'Exersează bine, încasează, și cumpără-ți drumul de la un home game din București până la WSOP. Se cumpără cu EV, pe care îi câștigi jucând bine drill-urile și care nu valorează nimic în altă parte.',
   'How it works': 'Cum funcționează',
-  'The money here is invented. It cannot be bought, cashed out, or moved between accounts, and it is worth nothing anywhere else.':
-    'Banii de aici sunt inventați. Nu pot fi cumpărați, retrași sau mutați între conturi, și nu valorează nimic în altă parte.',
+  'EV is invented. It cannot be bought, cashed out, or moved between accounts, and it is worth nothing anywhere else.':
+    'EV sunt inventați. Nu pot fi cumpărați, retrași sau mutați între conturi, și nu valorează nimic în altă parte.',
   'Sign in to play': 'Conectează-te ca să joci',
   'The Circuit is not available here': 'The Circuit nu e disponibil aici',
   'The Circuit could not be loaded': 'The Circuit nu a putut fi încărcat',
@@ -2798,7 +2715,7 @@ export const ro: Dictionary = {
   'Upgrade': 'Îmbunătățește',
   'Pays': 'Plătește',
   'Costs': 'Costă',
-  '/hour': '/oră',
+  'EV/hour': 'EV/oră',
   'Level {level}': 'Nivel {level}',
   'As big as it goes.': 'Atât de mare cât se poate.',
   'Earned': 'Câștigat',
@@ -2811,31 +2728,26 @@ export const ro: Dictionary = {
   'Pro': 'Pro',
   'Governor': 'Guvernator',
 
-  '${rate} an hour, for up to {hours} hours away.':
-    '{rate}$ pe oră, pentru cel mult {hours} ore de absență.',
+  '{rate} EV an hour, for up to {hours} hours away.':
+    '{rate} EV pe oră, pentru cel mult {hours} ore de absență.',
   'Your last ten paid sessions ran at {edge} bb/100.':
     'Ultimele zece sesiuni plătite au mers la {edge} bb/100.',
   'Everything you own is paying at this rate until you drill again.':
     'Tot ce ai plătește la rata asta până exersezi din nou.',
   'That is what your businesses are paying on.':
     'Asta e rata la care plătesc afacerile tale.',
-  '${amount} more in net worth.': 'Încă {amount}$ avere.',
+  '{amount} EV more in net worth.': 'Încă {amount} EV avere.',
+  '{bb} EV a big blind': '{bb} EV un big blind',
+  '{bb} EV a big blind here': '{bb} EV un big blind aici',
   'And {edge} bb/100 more over your last {sessions} sessions.':
     'Și încă {edge} bb/100 peste ultimele {sessions} sesiuni.',
 
   // What a drill says when the round is over.
-  '+${paid} on The Circuit.': '+{paid}$ pe The Circuit.',
-  'Saved. Sign in on The Circuit and this round will be paid for.':
-    'Salvat. Conectează-te pe The Circuit și runda asta va fi plătită.',
-  'Too quick through the spots to be paid for on The Circuit.':
-    'Prea repede prin spoturi ca să fie plătită pe The Circuit.',
-  'That is all The Circuit pays out today.':
-    'Atât plătește The Circuit astăzi.',
-  'Worth nothing on The Circuit this time. Every spot cost you.':
-    'Nu valorează nimic pe The Circuit de data asta. Fiecare spot te-a costat.',
 
   // The refusals the database raises.
   'You cannot afford that yet.': 'Nu-ți permiți încă.',
+  'Not enough EV for that yet. Go and drill.':
+    'Încă nu ai destui EV pentru asta. Du-te și exersează.',
   'That business is in a town you have not reached.':
     'Afacerea asta e într-un oraș la care n-ai ajuns.',
   'That one is as big as it goes.': 'Asta e atât de mare cât se poate.',

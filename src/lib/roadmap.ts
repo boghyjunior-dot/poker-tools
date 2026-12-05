@@ -1,11 +1,22 @@
 /**
- * The road from knowing nothing to knowing enough to play anywhere.
+ * The road from never having played to beating tournaments over a real sample.
  *
  * The rungs are what you understand, not what you play. Stakes make a bad
  * ladder: people move up on a heater and down on a downswing without their
  * game changing either way, and a player can grind micro for a decade while
  * genuinely understanding a great deal. Knowledge only moves one direction, so
  * it is the honest axis.
+ *
+ * It ends at a winning regular rather than at mastery, because that is the
+ * finish line people actually mean: an edge over the field, a sample long
+ * enough to prove it, and a schedule and a roll that let you keep playing it.
+ * There is plenty of game above that. None of it is needed to get there.
+ *
+ * The shape is tournament-specific on purpose. A cash ladder teaches deep
+ * preflop, then boards, then frequencies, and leaves short stacks and ICM as
+ * footnotes. A tournament spends most of its life under 25 big blinds and all
+ * of its money at the bubble and the final table, so push-or-fold arrives
+ * third here, long before anybody has planned a river.
  *
  * Money and volume still appear, because a concept is not learned until it has
  * survived a sample — but they sit under the idea rather than above it.
@@ -53,49 +64,49 @@ export const STAGES: RoadmapStage[] = [
     id: 'rules',
     step: 1,
     name: 'The mechanics',
-    tagline: 'You know what beats what, and whose turn it is.',
+    tagline: 'You know what beats what, whose turn it is, and what the clock is doing.',
     concept: 'How the game runs',
     skills: [
       'Hand rankings without stopping to think',
       'The seat names, and why acting last is worth something',
-      'Blinds, antes, and how a tournament clock changes the game',
+      'Blinds, antes and the clock: why a tournament will not let you wait',
       'Pot odds as a fraction you can actually work out',
     ],
     proof: 'You can explain why the button is the best seat without saying "because it is".',
     blindSpot:
-      'You do not yet know that most of your decisions are made before the flop, so you are still thinking of a hand as five cards rather than as a range.',
+      'You do not yet know that most of a tournament hand is decided before the flop, so you are still thinking about five cards rather than about a range and a stack size.',
     volume: '~50 hands played slowly, out loud',
     study: '2–3 h/week',
     months: '2–4 weeks',
     stakes: 'Play money · freerolls',
     bankroll: '$0',
     reality:
-      'The cheapest stage and the one people rush. Every hour here saves ten later, because everything above is built on it.',
+      'The cheapest stage and the one people rush. Every hour here saves ten later, because everything above it is built on this.',
     tools: [{ href: 'quiz.html', label: 'Quiz Me' }],
     color: '#64748b',
   },
   {
-    id: 'ranges',
+    id: 'preflop',
     step: 2,
-    name: 'Ranges, not hands',
-    tagline: 'You think in the set of hands you could have, not the two you do.',
-    concept: 'Range thinking',
+    name: 'Preflop by the chart',
+    tagline: 'You open, fold and three-bet by seat rather than by feel.',
+    concept: 'What to play, and from where',
     skills: [
       'An opening range for every seat, and the reason it differs',
-      'Why a hand that looks playable from the button is a fold from UTG',
+      'Why a hand that is fine on the button is a fold from under the gun',
+      'Three-bet or flat, and what you do when it comes back at you',
       'Combos: why AK is 16 hands and AA is only 6',
-      'Shove and call ranges when the stack gets short',
     ],
     proof: 'You can write out your opening range from any seat and defend each edge of it.',
     blindSpot:
-      'You know your own range and have barely thought about theirs, so every flop still feels like it is about your cards.',
-    volume: '500–1,000 hands with a chart open',
+      'Your chart assumes a stack you will rarely have. A tournament spends most of its life between 10 and 25 big blinds, where the ranges you just learned stop being the right ones.',
+    volume: '20–50 tournaments with a chart open',
     study: '3–5 h/week',
-    months: '2–4 months',
-    stakes: '$0.10 – $2',
-    bankroll: '$100 – $200',
+    months: '1–3 months',
+    stakes: '$0.10 – $1',
+    bankroll: '$50 – $150',
     reality:
-      'Most players never finish this stage — they learn ranges, then abandon them the first time a disciplined session gets boring.',
+      'Most players learn ranges here and then abandon them the first time a disciplined session gets boring. Finishing this stage is mostly a test of patience.',
     tools: [
       { href: 'charts.html', label: 'Preflop Charts' },
       { href: 'quiz.html', label: 'Quiz Me' },
@@ -103,8 +114,37 @@ export const STAGES: RoadmapStage[] = [
     color: '#0ea5e9',
   },
   {
-    id: 'boards',
+    id: 'shortstack',
     step: 3,
+    name: 'Short stacks and the clock',
+    tagline: 'You can play 8 to 20 big blinds without guessing.',
+    concept: 'When the hand is one decision',
+    skills: [
+      'Shove and call ranges by stack depth, seat and table size',
+      'What an ante does to every one of those ranges',
+      'Re-shoving over an open, and why that range is wider than an opening one',
+      'Why the same hand is a shove at 12bb and a fold at 25bb',
+    ],
+    proof:
+      'Dealt a hand at 11 big blinds in the cutoff, you can say push or fold and roughly what the shove is worth.',
+    blindSpot:
+      'Short-stack play is a closed problem with an answer you can look up. Deeper, the hand has three more streets in it, and you have never had to plan one.',
+    volume: '5,000 push-or-fold spots, drilled rather than guessed',
+    study: '4–6 h/week',
+    months: '1–3 months',
+    stakes: '$1 – $3',
+    bankroll: '$150 – $400',
+    reality:
+      'The stage that pays back fastest in tournaments, and the one beginners skip because it looks like a lookup table rather than poker.',
+    tools: [
+      { href: 'pushfold.html', label: 'Push or Fold' },
+      { href: 'charts.html', label: 'Preflop Charts' },
+    ],
+    color: '#06b6d4',
+  },
+  {
+    id: 'boards',
+    step: 4,
     name: 'Boards and equity',
     tagline: 'You can say what a flop did to both ranges, not just to your hand.',
     concept: 'Whose board is it?',
@@ -116,12 +156,12 @@ export const STAGES: RoadmapStage[] = [
     ],
     proof: 'Shown a flop and two ranges, you can name who it favours and roughly by how much.',
     blindSpot:
-      'You can read one street. Turn and river still arrive as surprises rather than as branches you planned for.',
-    volume: '3,000–5,000 hands, reviewed afterwards',
+      'You can read one street. The turn and the river still arrive as surprises rather than as branches you planned for while betting the flop.',
+    volume: '100–200 tournaments, reviewed afterwards',
     study: '5–8 h/week',
-    months: '6–12 months',
-    stakes: '$1 – $5',
-    bankroll: '$500 – $1,500',
+    months: '4–8 months',
+    stakes: '$2 – $5',
+    bankroll: '$400 – $1,200',
     reality:
       'The first real filter, and where most self-taught players stall — reading a board well is much harder than memorising a chart.',
     tools: [
@@ -132,9 +172,9 @@ export const STAGES: RoadmapStage[] = [
   },
   {
     id: 'frequencies',
-    step: 4,
-    name: 'Frequencies',
-    tagline: 'You defend by number, and plan streets before you reach them.',
+    step: 5,
+    name: 'Frequencies and defence',
+    tagline: 'You defend by number, and choose a river before you bet the turn.',
     concept: 'How often, not just what',
     skills: [
       'Minimum defence frequency, and when it stops applying',
@@ -144,14 +184,14 @@ export const STAGES: RoadmapStage[] = [
     ],
     proof: 'You can say what fraction of your range continues against a bet, and why that number.',
     blindSpot:
-      'Everything you know assumes chips are worth chips. In a tournament they stop being worth chips exactly when the pots get big.',
-    volume: '10,000+ hands, with the leaks tracked',
+      'Everything you know still assumes a chip is worth a chip. In a tournament that stops being true exactly when the pots get big.',
+    volume: '300+ tournaments, with the leaks tracked',
     study: '8–12 h/week',
-    months: '1–2 years',
+    months: '6–12 months',
     stakes: '$5 – $22',
-    bankroll: '$3,000 – $8,000',
+    bankroll: '$1,500 – $4,000',
     reality:
-      'Where most serious players top out, and there is nothing wrong with that. This is already more than most people at the table understand.',
+      'Where most serious players top out, and there is nothing wrong with that. This is already more than most people at your table understand.',
     tools: [
       { href: 'mdf.html', label: 'MDF Range Tool' },
       { href: 'practice.html', label: 'MDF Practice' },
@@ -161,60 +201,62 @@ export const STAGES: RoadmapStage[] = [
   },
   {
     id: 'icm',
-    step: 5,
-    name: 'Tournament theory',
-    tagline: 'You know when a chip stops being worth a chip.',
-    concept: 'Chips are not money',
+    step: 6,
+    name: 'Chips are not money',
+    tagline: 'You know when a clear chip-EV call becomes a clear fold.',
+    concept: 'What a chip is worth',
     skills: [
-      'ICM on the bubble, on pay jumps, and at a final table',
-      'Why the same shove is right at 40bb and terrible at 12bb',
+      'ICM on the bubble, on pay jumps and at a final table',
+      'Why folding a strong hand can be right with a short stack behind you',
       'Bounties, and what they do to a calling range',
       'Reading a payout structure before you register',
     ],
-    proof: 'You can explain to somebody else why a clear chipEV call can be a clear ICM fold.',
+    proof: 'You can explain to somebody else why a clear chip-EV call can be a clear ICM fold.',
     blindSpot:
-      'You know the theory and still play the baseline against everybody. You have not yet learned to leave it on purpose.',
-    volume: '15,000+ hands, including deep runs',
+      'You play the big spots well now and still cannot say whether you are a winning player, because you have never had a sample long enough to answer it.',
+    volume: '500+ tournaments, including deep runs',
     study: '10–15 h/week',
-    months: '2–4 years',
-    stakes: '$22 – $215',
-    bankroll: '$15,000 – $50,000',
+    months: '6–12 months',
+    stakes: '$11 – $55',
+    bankroll: '$5,000 – $15,000',
     reality:
-      'The point where your opponents study too. Understanding stops being rare, and the edge moves to who applies it consistently.',
+      'The point where your opponents study too. Understanding stops being rare, and the edge moves to whoever still applies it while tired.',
     tools: [
       { href: 'bounty.html', label: 'Mystery Bounty' },
       { href: 'variance.html', label: 'MTT Variance' },
-      { href: 'bankroll.html', label: 'Bankroll' },
     ],
     color: '#f97316',
   },
   {
-    id: 'deviation',
-    step: 6,
-    name: 'Deliberate deviation',
-    tagline: 'You know the baseline well enough to leave it on purpose.',
-    concept: 'Knowing why, not just what',
+    id: 'reg',
+    step: 7,
+    name: 'The winning reg',
+    tagline: 'You beat the field over a sample long enough to prove it, and you keep turning up.',
+    concept: 'An edge that survives the sample',
     skills: [
-      'Why the solver does what it does, not only what it outputs',
-      'Exploits you can switch on for one player and off for the next',
-      'Diagnosing your own game without waiting for someone to tell you',
-      'Explaining any of it clearly enough to teach it',
+      'A schedule you actually keep, and the discipline to skip what is not on it',
+      'A bankroll built for tournament variance rather than for a good month',
+      'Reading your own results: ROI, sample size, and what neither can tell you yet',
+      'A review habit that survives a bad week',
+      'Knowing which leak to fix first without waiting to be told',
     ],
-    proof: 'You can name a spot where you deviate, say who you deviate against, and say what it costs if you are wrong.',
+    proof:
+      'You can name your ROI, the sample it came from, and say honestly how much of it is edge and how much is run.',
     blindSpot:
-      'Nothing structural is missing. From here it is upkeep — the game moves, and staying level means never quite stopping.',
-    volume: 'Selective study beats raw volume',
-    study: '15+ h/week, usually with a group',
-    months: 'Ongoing',
-    stakes: '$215 – $10,000+',
-    bankroll: '$100,000+ or backing',
+      'Nothing structural is missing. From here it is upkeep — the field learns, the formats change, and staying level means never quite stopping.',
+    volume: '1,000+ tournaments before the number means anything',
+    study: '12+ h/week, usually with a group',
+    months: 'Ongoing — the sample never really closes',
+    stakes: '$22 – $109, or wherever your edge holds',
+    bankroll: '$15,000+, or 200 buy-ins of whatever you play',
     reality:
-      'Very few players get here, and knowing this much does not by itself pay. It is necessary for the top games, not sufficient.',
+      'The destination, and the loneliest rung: the work stops being about learning new ideas and becomes about applying old ones on the days you would rather not.',
     tools: [
-      { href: 'bankroll.html', label: 'Bankroll' },
       { href: 'variance.html', label: 'MTT Variance' },
+      { href: 'bankroll.html', label: 'Bankroll' },
+      { href: 'leakfinder.html', label: 'Leak Finder' },
     ],
-    color: '#ef4444',
+    color: '#f43f5e',
   },
 ]
 
@@ -233,7 +275,11 @@ export const TRUTHS: Truth[] = [
   },
   {
     title: 'Volume is what turns study into knowledge',
-    body: 'Reading about board texture teaches you the words. A few thousand hands teaches you the pattern. Neither substitutes for the other, and study without volume produces players who can argue but not play.',
+    body: 'Reading about board texture teaches you the words. A few hundred tournaments teaches you the pattern. Neither substitutes for the other, and study without volume produces players who can argue but not play.',
+  },
+  {
+    title: 'A winning reg still loses for months',
+    body: 'Tournament variance is violent enough that a genuinely profitable player can sit below break-even for hundreds of tournaments. That is why the roll is counted in buy-ins and why the schedule matters more than any single night.',
   },
   {
     title: 'Study time is not optional',
@@ -241,15 +287,15 @@ export const TRUTHS: Truth[] = [
   },
   {
     title: 'Stakes are a consequence, not a rung',
-    body: 'Moving up should follow understanding and a bankroll, never a heater. Plenty of players sit at stakes their game does not support, and plenty of strong players stay low on purpose.',
+    body: 'Moving up should follow understanding and a bankroll, never a heater. Plenty of players sit at buy-ins their game does not support, and plenty of strong players stay low on purpose.',
   },
   {
     title: 'The mental game is the last thing to close',
     body: 'Tilt costs more than any strategic error most players will ever make, and it compounds — a bad session becomes a bad week through decisions made while upset rather than through cards.',
   },
   {
-    title: 'Most people stop at stage three or four',
-    body: 'Very few players ever really own frequencies, let alone ICM. Knowing that in advance turns the climb into a choice rather than a disappointment.',
+    title: 'Most people stop at stage four or five',
+    body: 'Very few players ever really own frequencies, let alone ICM, and fewer still put in the sample that would prove they beat the game. Knowing that in advance turns the climb into a choice rather than a disappointment.',
   },
 ]
 
@@ -258,10 +304,11 @@ export function monthsToReach(step: number): { low: number; high: number } {
   const spans: [number, number][] = [
     [0, 0],
     [1, 1],
-    [3, 5],
-    [9, 17],
-    [21, 41],
-    [45, 89],
+    [2, 4],
+    [3, 7],
+    [7, 15],
+    [13, 27],
+    [19, 39],
   ]
   const index = Math.max(0, Math.min(spans.length - 1, step - 1))
   const [low, high] = spans[index]

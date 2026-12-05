@@ -298,3 +298,54 @@ only thing paying.
   on purpose; see `readConfig` in [`src/lib/supabase.ts`](../src/lib/supabase.ts).
 - **Changes seem not to apply** — Google's own documentation warns that OAuth
   client settings can take anywhere from five minutes to a few hours.
+
+## 8. Switch EV on
+The currency the drills pay in. One file, once:
+
+1. Open the SQL editor in your Supabase project.
+2. Paste [`supabase/migrations/0004_ev.sql`](../supabase/migrations/0004_ev.sql) and run it.
+
+It needs 0001 for accounts and nothing else. 0003 is optional: if you have
+already run it, any purse it created is swept into the new wallet once, so
+nobody loses a balance.
+
+0004 creates:
+
+- **`ev_rates`** — what each drill, game and exercise pays, and what it is
+  capped at per day. One row per source, readable by anybody and writable by
+  nobody. **Retuning the economy is an update to these rows**, not a deploy:
+  `unit` is the number worth turning first.
+- **`ev_wallets`** — a balance per account, and the lifetime totals.
+- **`ev_ledger`** — every round and every spend, refusals included, which is
+  both the audit trail and what the daily cap is counted from.
+- **`ev_award`** and **`ev_wallet`** — the only two functions a browser may
+  call. Neither takes a user: they read `auth.uid()`, so a page cannot name
+  somebody else's wallet.
+
+EV cannot be withdrawn, converted or transferred, and that is structural
+rather than a promise — there is no function in 0004 that could, and the one
+helper that moves EV off a balance is revoked from every client role.
+
+If a drill says nothing about EV after a round, check that the page is signed
+in and that the source's row in `ev_rates` has `enabled` set.
+
+## 9. Put The Circuit on EV
+Only if you run The Circuit. One file, once, after both 0003 and 0004:
+
+1. Open the SQL editor in your Supabase project.
+2. Paste [`supabase/migrations/0005_circuit_on_ev.sql`](../supabase/migrations/0005_circuit_on_ev.sql) and run it.
+
+0003 gave the game its own purse. This retires it: buying a business spends
+EV, the idle drip pays EV, and the game's standing — rank, hands, form, net
+worth — is read off the EV ledger instead of its own bookkeeping. Anything
+left in the old purse is swept into the wallet before the column is dropped.
+
+It also drops `circuit_record`, the function 0003 used to pay drills. The
+drills have paid through `ev_award` since 0004, so it had no callers; it
+did still have a grant, and a mint nobody calls is worth removing rather
+than leaving.
+
+The drip gets a `circuit` row in `ev_rates` with mode `drip`, which means
+the game prices it and `ev_rates` only caps it. Turn `daily_cap` down to
+slow the idle economy without touching the drills, or clear `enabled` to
+stop it paying at all while leaving the game playable as a sink.

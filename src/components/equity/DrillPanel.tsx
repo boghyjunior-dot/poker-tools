@@ -3,8 +3,9 @@ import { PlayingCard } from '../PlayingCard'
 import { formatMoney } from '../../lib/formatNumber'
 import { useT } from '../../lib/i18n'
 import { lossFromEquityCall, sessionFrom } from '../../lib/drillEv'
-import { reportDrillSession, type ReportOutcome } from '../../lib/circuitEarn'
-import { DrillPayout } from '../circuit/DrillPayout'
+import { reportRound } from '../../lib/evWallet'
+import type { EvAward } from '../../lib/ev'
+import { DrillPayout } from '../drills/DrillPayout'
 import { countRangeCombosFromStates } from '../../lib/equityRange'
 import {
   DRILL_SPOTS,
@@ -47,10 +48,10 @@ export function DrillPanel() {
   const [score, setScore] = useState({ right: 0, wrong: 0 })
   // What the round is worth to The Circuit: a big blind figure per answer,
   // the clock from the first spot to the last, and whatever the game paid.
-  // The drill does not read any of it back — see `circuitEarn.ts`.
+  // The drill does not read any of it back — see `evStore.ts`.
   const [losses, setLosses] = useState<number[]>([])
   const [startedAt, setStartedAt] = useState(() => Date.now())
-  const [earned, setEarned] = useState<ReportOutcome>(null)
+  const [earned, setEarned] = useState<EvAward | null>(null)
 
   const spot: DrillSpot | undefined = round[index]
   const villain = useMemo(() => (spot ? villainRangeOf(spot) : null), [spot])
@@ -94,9 +95,9 @@ export function DrillPanel() {
     // on the answer, and not again on every render that follows it.
     if (index >= round.length - 1) {
       const session = sessionFrom(priced)
-      void reportDrillSession({
-        drill: 'equity',
-        hands: session.hands,
+      void reportRound({
+        source: 'equity',
+        items: session.hands,
         edge: session.edge,
         playedMs: Date.now() - startedAt,
       }).then(setEarned)

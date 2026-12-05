@@ -1,7 +1,8 @@
 /**
  * The Circuit: the game the drills pay for.
  *
- * Everything on this page is play money. It cannot be bought, cashed out or
+ * Everything on this page is priced in EV, which is not money. It cannot
+ * be bought, cashed out or
  * moved between accounts, and the page says that out loud rather than leaving
  * anybody to work it out — a site with a real-money leaderboard on it cannot
  * afford to be coy about which of its numbers are invented.
@@ -9,7 +10,8 @@
  * The page owns no rules. It loads the world and the player's game, draws
  * them, and sends five requests: collect, buy, travel, and the two reads. The
  * database decides what each of those is worth; see
- * `supabase/migrations/0003_circuit.sql`. When a request is refused the page
+ * `supabase/migrations/0003_circuit.sql`, as amended by 0005, which moved
+ * the purse into the EV wallet. When a request is refused the page
  * reloads rather than patching its own copy, because the refusal usually
  * means its copy was the thing that was wrong.
  */
@@ -17,12 +19,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../../lib/auth'
 import { useT } from '../../lib/i18n'
+import { formatEv } from '../../lib/ev'
 import { explainError } from '../../lib/challenges'
 import {
   ASSET_COPY,
   TOWN_COPY,
   RANK_NAMES,
-  formatCash,
   levelsByAsset,
   type BoardRow,
   type CircuitState,
@@ -130,8 +132,8 @@ function Wallet({ state }: { state: CircuitState }) {
 
   return (
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-      <Stat label="Cash" value={`$${formatCash(state.cash)}`} tone="money" />
-      <Stat label="Net worth" value={`$${formatCash(state.netWorth)}`} />
+      <Stat label="EV" value={formatEv(state.balance)} tone="money" />
+      <Stat label="Net worth" value={formatEv(state.netWorth)} />
       <Stat
         label="Town"
         value={town !== undefined ? t(town.name) : state.town}
@@ -140,7 +142,7 @@ function Wallet({ state }: { state: CircuitState }) {
       <Stat
         label="Rank"
         value={t(RANK_NAMES[state.rank] ?? RANK_NAMES[0])}
-        hint={t('${bb} a big blind here', { bb: formatCash(state.bbValue) })}
+        hint={t('{bb} EV a big blind here', { bb: formatEv(state.bbValue) })}
       />
     </div>
   )
@@ -176,7 +178,7 @@ function HowItWorks() {
       </ul>
       <p className="mt-3 text-[11px] leading-relaxed text-slate-600">
         {t(
-          'The money here is invented. It cannot be bought, cashed out, or moved between accounts, and it is worth nothing anywhere else.',
+          'EV is invented. It cannot be bought, cashed out, or moved between accounts, and it is worth nothing anywhere else.',
         )}
       </p>
     </Panel>
@@ -237,7 +239,7 @@ export function CircuitPage() {
         <h1 className="text-3xl font-bold text-white">{t('The Circuit')}</h1>
         <p className="mb-5 max-w-2xl text-sm text-slate-400">
           {t(
-            'Drill well, get paid, and buy your way from a Bucharest home game to the WSOP. The only income in this game is how well you play the drills — in play money, which is worth nothing.',
+            'Drill well, get paid, and buy your way from a Bucharest home game to the WSOP. It is bought with EV, which you earn by playing the drills well and which is worth nothing anywhere else.',
           )}
         </p>
 
@@ -337,7 +339,7 @@ export function CircuitPage() {
                               key={asset.assetId}
                               asset={asset}
                               level={levels.get(asset.assetId) ?? 0}
-                              cash={state.cash}
+                              balance={state.balance}
                               reachable={reachable}
                               busy={busy !== null}
                               onBuy={() => {

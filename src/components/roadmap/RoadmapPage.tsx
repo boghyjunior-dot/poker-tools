@@ -167,7 +167,7 @@ export function RoadmapPage() {
         <h1 className="text-3xl font-bold text-white">{t('Roadmap')}</h1>
         <p className="mb-6 max-w-2xl text-sm text-slate-400">
           {t(
-            'Six stages of understanding, from not knowing the rules to knowing the baseline well enough to leave it on purpose. The rungs are what you know — stakes follow, they do not define it.',
+            'Seven stages, from never having played a hand to beating tournaments over a sample long enough to prove it. The rungs are what you know — buy-ins follow, they do not define it.',
           )}
         </p>
 
