@@ -16,6 +16,7 @@
 import { StrictMode, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { AccountCorner } from './components/auth/AccountCorner'
 
 export function mount(page: ReactNode) {
   const host = document.getElementById('root')
@@ -25,7 +26,13 @@ export function mount(page: ReactNode) {
 
   createRoot(host).render(
     <StrictMode>
-      <ErrorBoundary>{page}</ErrorBoundary>
+      {/* Inside the boundary, not beside it: the fallback is a full-screen
+          panel, so giving a corner widget its own would mean a crash in the
+          badge covering the page it is a corner of. */}
+      <ErrorBoundary>
+        <AccountCorner />
+        {page}
+      </ErrorBoundary>
     </StrictMode>,
   )
 }

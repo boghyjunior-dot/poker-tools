@@ -11,9 +11,7 @@ import {
 } from '../lib/featureFlags'
 import { useT } from '../lib/i18n'
 import { BackToMenu } from './BackToMenu'
-import { LanguageSwitcher } from './LanguageSwitcher'
 import { Footer } from './Footer'
-import { AccountBadge } from './auth/AccountBadge'
 
 type ToolStatus = 'done' | 'in-progress' | 'in-review' | 'coming-soon'
 
@@ -521,12 +519,12 @@ export function HomePage() {
     <div className="min-h-screen flex flex-col items-center justify-center p-6">
       <div className="w-full max-w-4xl">
         <header className="mb-10 text-center">
+          {/* The top right belongs to the account badge now, which mount.tsx
+              fixes over every page. The language switcher was duplicated
+              here and in the footer; the footer is where every other page
+              keeps it, so this header keeps only the way back. */}
           <div className="mb-2 flex items-center justify-between gap-3">
             <BackToMenu href="./" label="Poker Tools" />
-            <div className="flex items-center gap-3">
-              <AccountBadge />
-              <LanguageSwitcher />
-            </div>
           </div>
           <h1 className="text-3xl font-bold text-white mb-2">Poker Tools</h1>
           <p className="text-slate-400 text-sm">{t('Choose a tool to get started')}</p>
