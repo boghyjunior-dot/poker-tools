@@ -1,0 +1,86 @@
+name: CI
+
+# The fast loop, on the self-hosted runner under the desk.
+#
+# The deploy workflow already runs the suite, but only on main and only as
+# the first half of shipping: by the time it is red the change is already on
+# the branch everything deploys from. This runs the same checks on every
+# other branch, so a push that breaks the build says so before it is merged.
+#
+# main is deliberately absent: a push there is the deploy workflow's job,
+# and running both would be the same suite twice on the same commit.
+on:
+  push:
+    branches-ignore: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+# One run per branch. Push again and the run in flight is given up on, which
+# matters more here than on hosted runners: there is one machine, and a
+# queue of superseded runs is a queue nobody is waiting for.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # This repository is public and the runner is somebody's desktop, which
+    # is the pairing GitHub tells you not to make. A pull request from a
+    # fork carries the fork's own workflow code and would run it here, so it
+    # is skipped: nothing outside this repository reaches the machine.
+    #
+    # The cost is that fork pull requests get no CI at all. That is the
+    # right trade while this repository takes no outside contributions; the
+    # day it does, the answer is a second job on ubuntu-latest for them, not
+    # loosening this one.
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository
+
+    # poker-tools is this repository's own label, added at registration. The
+    # three before it come free with any Windows runner, so a bare
+    # [self-hosted, Windows] would also match a runner registered later for
+    # something else.
+    runs-on: [self-hosted, Windows, poker-tools]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # No `cache: npm` here, unlike the deploy workflow. That caches npm's
+      # own cache directory through GitHub, which is worth it on a hosted
+      # runner that starts empty every time and pointless on a machine whose
+      # cache is still sitting there from the last run — it would only spend
+      # the house's upload bandwidth to re-fetch what is already on disk.
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # Says out loud where this job is writing. The machine's C: drive runs
+      # close to full, so the runner redirects npm's cache and TEMP to D: in
+      # its own .env; if that ever stops being applied, the failure it causes
+      # looks like a network error or a corrupt tarball, and this line is
+      # what tells you otherwise.
+      - name: Where this runs
+        run: |
+          node -v
+          npm -v
+          echo "npm cache: $(npm config get cache)"
+          echo "temp: $env:TEMP"
+        shell: pwsh
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      # tsc -b and then vite build. This is the only typecheck that reads the
+      # project references — `tsc --noEmit` against the root config checks an
+      # empty file list and always passes.
+      - name: Build
+        run: npm run build
