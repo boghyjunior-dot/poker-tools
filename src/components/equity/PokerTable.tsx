@@ -304,8 +304,35 @@ export function PokerTable({
          * nothing left to price. Raise and all-in say what hero did on the
          * way in, which is exactly what the chips in front of them mean.
          */
+        /*
+         * Out of sight until the pointer is on the seat.
+         *
+         * Nine seats carrying four buttons each is thirty-six controls on a
+         * felt the size of a postcard, and all of them shout as loudly as
+         * the stacks and the bets, which are what the table is for reading.
+         * They are one keystroke or one pointer away, which is as close as
+         * they need to be.
+         *
+         * `hidden` rather than invisible, so the seat card is actually
+         * smaller when it is not being used rather than carrying a hole
+         * where the buttons would be. The card grows on hover and, being
+         * centred on its place in the ring, grows evenly up and down: the
+         * pointer that opened it stays inside it, so there is no flicker.
+         *
+         * Three ways in, because hover is the one that excludes people:
+         *   group-hover       — a pointer on the seat.
+         *   group-focus-within — the card itself takes focus (it is the
+         *     button that selects the seat), which reveals the chips before
+         *     the next Tab reaches them. Without this a keyboard could
+         *     never get to them at all: display:none cannot take focus, so
+         *     nothing inside could ever trigger the reveal.
+         *   pointer-coarse    — a touch screen, where hovering is not a
+         *     thing that happens. Tailwind compiles group-hover behind
+         *     `@media (hover: hover)`, so without this the buttons would be
+         *     unreachable on a phone rather than merely hidden.
+         */
         const quickActions = (seatIndex: number, isHero: boolean) => (
-          <span className="mt-0.5 block space-y-0.5">
+          <span className="mt-0.5 hidden space-y-0.5 group-hover:block group-focus-within:block pointer-coarse:block">
             <span className="flex gap-0.5">
               {!isHero && (
                 <ActionChip
@@ -403,7 +430,7 @@ export function PokerTable({
               key={seat.position}
               style={{ left: `${x}%`, top: `${y}%` }}
               onClick={(event) => handleSeatClick(index, event)}
-              className="absolute w-[74px] -translate-x-1/2 -translate-y-1/2 space-y-0.5 rounded-lg border border-indigo-500 bg-slate-800 px-1.5 py-1 text-center ring-2 ring-indigo-500/40 sm:w-[86px]"
+              className="group absolute w-[74px] -translate-x-1/2 -translate-y-1/2 space-y-0.5 rounded-lg border border-indigo-500 bg-slate-800 px-1.5 py-1 text-center ring-2 ring-indigo-500/40 hover:z-10 focus-within:z-10 sm:w-[86px]"
             >
               {positionLabel}
               {seat.isHero && (
@@ -459,7 +486,7 @@ export function PokerTable({
               }
             }}
             style={{ left: `${x}%`, top: `${y}%` }}
-            className={`absolute w-[74px] -translate-x-1/2 -translate-y-1/2 cursor-pointer select-none rounded-lg border border-slate-700 bg-slate-900 px-1.5 py-1 text-center transition-colors hover:border-slate-500 sm:w-[86px] ${
+            className={`group absolute w-[74px] -translate-x-1/2 -translate-y-1/2 cursor-pointer select-none rounded-lg border border-slate-700 bg-slate-900 px-1.5 py-1 text-center transition-colors hover:z-10 hover:border-slate-500 focus-within:z-10 sm:w-[86px] ${
               dimmed ? 'opacity-80' : ''
             }`}
           >
