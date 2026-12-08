@@ -63,7 +63,7 @@ describe('importing the same folder twice', () => {
   })
 
   it('says why, rather than quietly doing nothing', () => {
-    expect(skipCounts(second)).toEqual([{ reason: 'already in the log', count: 2 }])
+    expect(skipCounts(second)).toEqual([{ code: 'duplicate', detail: undefined, count: 2 }])
   })
 })
 
@@ -120,9 +120,28 @@ Tournament started 2025/11/20 16:30:00
     expect(plan.entries).toHaveLength(1)
   })
 
-  it('names the currency in the reason, so it can be dealt with', () => {
-    expect(plan.skipped[0].reason).toContain('¥')
+  it('names the currency, so it can be dealt with', () => {
     expect(plan.skipped[0].code).toBe('currency')
+    expect(plan.skipped[0].detail).toBe('¥')
+  })
+
+  it('keeps two foreign currencies apart rather than adding them up', () => {
+    const foreign = (symbol: string) =>
+      `Tournament #9, Zodiac Heater ${symbol}110, Hold'em No Limit
+Buy-in: ${symbol}51.2+${symbol}8.8+${symbol}50
+710 Players
+Total Prize Pool: ${symbol}71,852
+Tournament started 2025/11/20 16:30:00 
+266th : Hero, ${symbol}0`
+    const mixed = planImport(
+      [file('yuan.txt', foreign('¥')), file('pounds.txt', foreign('£'))],
+      [],
+      ids,
+    )
+    expect(skipCounts(mixed)).toEqual([
+      { code: 'currency', detail: '¥', count: 1 },
+      { code: 'currency', detail: '£', count: 1 },
+    ])
   })
 })
 
@@ -157,9 +176,7 @@ You made 1 re-entries and received a total of $300.`,
   })
 
   it('names the file that was never a summary', () => {
-    expect(plan.skipped).toEqual([
-      { file: 'notes.txt', code: 'not-a-summary', reason: 'not a GG tournament summary' },
-    ])
+    expect(plan.skipped).toEqual([{ file: 'notes.txt', code: 'not-a-summary' }])
   })
 })
 

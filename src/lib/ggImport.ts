@@ -27,8 +27,16 @@ export interface SourceFile {
 export interface Skipped {
   file: string
   code: SkipCode
-  /** What to put on the screen next to the file name. */
-  reason: string
+  /**
+   * The part of the reason only this file knows — today, the currency it was
+   * played in.
+   *
+   * The sentence itself is not here. It is a sentence shown to a person, so
+   * it belongs to the panel that shows it and goes through the same
+   * translation as the rest of it; what this module owns is the code, which
+   * is the fact rather than the wording of it.
+   */
+  detail?: string
 }
 
 /**
@@ -60,14 +68,6 @@ export interface ImportPlan {
   /** Of the ready rows, how many cost more than one buy-in. */
   reEntryRows: number
   doubleCharges: DoubleCharge[]
-}
-
-const REASONS: Record<SkipCode, string> = {
-  'not-a-summary': 'not a GG tournament summary',
-  'no-buy-in': 'no buy-in line to price it from',
-  'no-date': 'no start date to file it under',
-  currency: 'not in the log’s currency',
-  duplicate: 'already in the log',
 }
 
 /** The event behind a flight: the name without its trailing bracket. */
@@ -132,7 +132,7 @@ export function planImport(
   for (const file of files) {
     const parsed = parseGgSummary(file.text)
     if (!parsed.ok) {
-      skipped.push({ file: file.name, code: parsed.code, reason: REASONS[parsed.code] })
+      skipped.push({ file: file.name, code: parsed.code })
       continue
     }
     const summary = parsed.summary
@@ -144,14 +144,14 @@ export function planImport(
         // Named rather than converted: the rates this app carries are a
         // dated snapshot of three currencies, and the archive holds six.
         // A wrong rate on an old result is a wrong bankroll forever.
-        reason: `${summary.currency} — ${REASONS.currency}`,
+        detail: summary.currency,
       })
       continue
     }
 
     if (already.has(summary.tournamentId)) {
       duplicates += 1
-      skipped.push({ file: file.name, code: 'duplicate', reason: REASONS.duplicate })
+      skipped.push({ file: file.name, code: 'duplicate' })
       continue
     }
 
@@ -176,9 +176,22 @@ export function planImport(
   }
 }
 
-/** The skipped files grouped by reason, for a report that stays short. */
-export function skipCounts(plan: ImportPlan): { reason: string; count: number }[] {
-  const counts = new Map<string, number>()
-  for (const skip of plan.skipped) counts.set(skip.reason, (counts.get(skip.reason) ?? 0) + 1)
-  return [...counts].map(([reason, count]) => ({ reason, count })).sort((a, b) => b.count - a.count)
+/**
+ * The skipped files grouped, for a report that stays short.
+ *
+ * Grouped by code and detail together rather than by code alone, so a batch
+ * holding two foreign currencies still says which two. Collapsing those into
+ * one line would hide the only thing that makes the skip actionable.
+ */
+export function skipCounts(
+  plan: ImportPlan,
+): { code: SkipCode; detail?: string; count: number }[] {
+  const counts = new Map<string, { code: SkipCode; detail?: string; count: number }>()
+  for (const skip of plan.skipped) {
+    const key = `${skip.code}\u0000${skip.detail ?? ''}`
+    const seen = counts.get(key)
+    if (seen) seen.count += 1
+    else counts.set(key, { code: skip.code, detail: skip.detail, count: 1 })
+  }
+  return [...counts.values()].sort((a, b) => b.count - a.count)
 }

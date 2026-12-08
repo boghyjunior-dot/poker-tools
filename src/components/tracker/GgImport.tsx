@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
 import { planImport, skipCounts, type ImportPlan, type SourceFile } from '../../lib/ggImport'
+import type { SkipCode } from '../../lib/ggSummary'
 import { formatMoney } from '../../lib/formatNumber'
-import { useT } from '../../lib/i18n'
+import { useT, type TranslateFn } from '../../lib/i18n'
 import type { Entry } from '../../lib/tracker'
 
 /**
@@ -24,6 +25,32 @@ import type { Entry } from '../../lib/tracker'
 
 /** The same input element serves both buttons; this is what it was opened for. */
 type Mode = 'files' | 'folder'
+
+/**
+ * Why a file was left out, in words.
+ *
+ * Here rather than in `ggImport` because it is a sentence read by a person,
+ * and every other sentence on this page goes through `t`. The importer hands
+ * over a code and, for a currency, which one.
+ */
+function reasonOf(skip: { code: SkipCode; detail?: string }, t: TranslateFn): string {
+  switch (skip.code) {
+    case 'not-a-summary':
+      return t('not a GG tournament summary')
+    case 'no-buy-in':
+      return t('no buy-in line to price it from')
+    case 'no-date':
+      return t('no start date to file it under')
+    case 'duplicate':
+      return t('already in the log')
+    case 'currency':
+      // The currency first, because it is the word that tells you what to do
+      // about it, and it is the same word in both languages.
+      return skip.detail
+        ? `${skip.detail} — ${t('not in the log’s currency')}`
+        : t('not in the log’s currency')
+  }
+}
 
 export function GgImport({
   existing,
@@ -164,8 +191,8 @@ function Report({
           </button>
           <ul className="mt-1 space-y-0.5 text-slate-400">
             {skips.map((skip) => (
-              <li key={skip.reason}>
-                {skip.count} × {skip.reason}
+              <li key={`${skip.code}-${skip.detail ?? ''}`}>
+                {skip.count} × {reasonOf(skip, t)}
               </li>
             ))}
           </ul>
@@ -173,7 +200,7 @@ function Report({
             <ul className="mt-2 max-h-40 space-y-0.5 overflow-y-auto rounded border border-slate-800 bg-slate-900/60 p-2 text-[11px] text-slate-500">
               {plan.skipped.map((skip) => (
                 <li key={`${skip.file}-${skip.code}`} className="truncate">
-                  {skip.file} — {skip.reason}
+                  {skip.file} — {reasonOf(skip, t)}
                 </li>
               ))}
             </ul>

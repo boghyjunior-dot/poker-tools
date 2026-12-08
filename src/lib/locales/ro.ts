@@ -2873,4 +2873,32 @@ export const ro: Dictionary = {
     'Poate fi citit de contul tău și de nimeni altcineva. Asta o impune baza de date, nu pagina: o cerere care vine cu cheia publică a site-ului poate citi doar rândurile celui care e conectat. Nimic din Grind nu e public, partajat, agregat sau arătat altui jucător, și nu există nimic pe site care să îl listeze.',
   'If you had been keeping results in this browser before Grind asked for an account, they are moved up into it the first time you sign in, once. The front door at grind.html will write the lot out to a file you keep yourself, and read one back; deleting your account deletes all of it.':
     'Dacă țineai rezultate în browserul ăsta înainte ca Grind să ceară un cont, sunt mutate în el la prima conectare, o singură dată. Pagina de la grind.html scrie tot într-un fișier pe care îl ții tu, și citește unul înapoi; dacă îți ștergi contul, se șterge tot.',
+  // ------------------------------------------ reading a folder of GG files --
+  'Import GG summaries': 'Importă sumare GG',
+  'Import a folder': 'Importă un folder',
+  'Reading…': 'Se citește…',
+  'No .txt files in there. GG writes one per tournament.':
+    'Nu sunt fișiere .txt acolo. GG scrie câte unul pentru fiecare turneu.',
+  '{count} of {read} files are ready to add':
+    '{count} din {read} fișiere sunt gata de adăugat',
+  '${cost} staked, ${back} back — a profit of ${profit}.':
+    '${cost} investiți, ${back} înapoi — un profit de ${profit}.',
+  'Add {count} results': 'Adaugă {count} rezultate',
+
+  // Why a file was left out. Lower case: each one is read after a count and a
+  // multiplication sign, as the tail of "3 × …", not as a sentence.
+  'not a GG tournament summary': 'nu e un sumar de turneu GG',
+  'no buy-in line to price it from': 'nu are linia de buy-in din care să fie prețuit',
+  'no start date to file it under': 'nu are data de start sub care să fie trecut',
+  'not in the log’s currency': 'nu e în moneda jurnalului',
+  'already in the log': 'deja în jurnal',
+  '{count} left out': '{count} lăsate deoparte',
+
+  // The three things the files cannot settle.
+  '{count} bounty events: GG reports prize and bounty as one figure, so the whole return is logged as bounty. Profit and ROI are exact; ITM counts only non-bounty cashes.':
+    '{count} turnee cu bounty: GG raportează premiul și bounty-ul ca o singură sumă, așa că tot ce vine înapoi e trecut ca bounty. Profitul și ROI-ul sunt exacte; ITM numără doar cash-urile fără bounty.',
+  '{count} rows had re-entries, and are charged one buy-in per entry.':
+    '{count} rânduri au avut re-entry și sunt taxate cu un buy-in pentru fiecare intrare.',
+  '{count} day-one flights advanced to a later stage that is also in this batch. GG reprints the buy-in on both, so those entries are counted twice — worth checking after the import.':
+    '{count} flight-uri de Day 1 au avansat într-o etapă care e și ea în lotul ăsta. GG retipărește buy-in-ul pe amândouă, așa că intrările alea sunt numărate de două ori — merită verificat după import.',
 }
