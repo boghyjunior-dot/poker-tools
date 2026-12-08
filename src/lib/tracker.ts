@@ -29,6 +29,14 @@ export interface Entry {
    */
   position?: number
   notes?: string
+  /**
+   * GG's own number for the tournament, on rows that came from a summary file.
+   *
+   * It is what makes importing the same folder twice a no-op. Absent on every
+   * row typed by hand, which is why it is optional rather than a key: the log
+   * predates the importer and most of it always will.
+   */
+  tournamentId?: string
 }
 
 export interface EntryView extends Entry {
@@ -206,6 +214,10 @@ export function parseStored(raw: unknown): Entry[] {
       bounties: money(entry.bounties),
       position: place(entry.position),
       notes: typeof entry.notes === 'string' ? entry.notes : undefined,
+      tournamentId:
+        typeof entry.tournamentId === 'string' && entry.tournamentId
+          ? entry.tournamentId
+          : undefined,
     })
   }
   return out

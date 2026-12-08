@@ -29,6 +29,7 @@ import {
   type SiteBankroll,
 } from '../../lib/siteBankrolls'
 import { Footer } from '../Footer'
+import { GgImport } from './GgImport'
 import { formatMoney } from '../../lib/formatNumber'
 import { localDay } from '../../lib/localDay'
 import { useT } from '../../lib/i18n'
@@ -322,6 +323,19 @@ export function TrackerPage() {
     draft.name.trim() !== '' &&
     tournamentKey(draft.name, draft.site) === tournamentKey(saved.name, saved.site)
 
+  /**
+   * Rows arriving in bulk, from a folder of GG summaries.
+   *
+   * Appended rather than merged: the importer has already decided what is new
+   * by tournament number, and the saving effect below writes the log the same
+   * way it does for a row typed by hand.
+   */
+  const addMany = (added: Entry[]) => {
+    if (added.length === 0) return
+    setDbError(null)
+    setEntries((prev) => [...prev, ...added])
+  }
+
   const exportCsv = () => {
     const blob = new Blob([toCsv(views)], { type: 'text/csv' })
     const url = URL.createObjectURL(blob)
@@ -405,7 +419,7 @@ export function TrackerPage() {
               />
             </div>
 
-            <div className="mt-4 flex flex-wrap items-end gap-4">
+            <div className="mt-4 flex flex-wrap items-center gap-2">
               {totals.count > 0 && (
                 <button
                   type="button"
@@ -415,6 +429,7 @@ export function TrackerPage() {
                   {t('Export CSV')}
                 </button>
               )}
+              <GgImport existing={entries} onAdd={addMany} />
             </div>
 
             {totals.count > 0 && (
