@@ -6,10 +6,11 @@
  * cope with arriving back carrying `?code=`, so instead this is the only
  * address Supabase ever has to send anybody to.
  *
- * It is also deliberately plain about what an account currently buys:
- * leaderboards, on a build that has them, and otherwise a name and not much
- * else. There is no sync of the tools. Promising storage the site does not
- * have would be the one way to make a login worse than none.
+ * It is also deliberately plain about what an account buys: Grind — the
+ * schedule and the results log — the leaderboards, and an EV balance. Not the
+ * rest of the tools, which still work out their answers in the browser and
+ * forget them. Promising storage the site does not have would be the one way
+ * to make a login worse than none.
  *
  * Arriving here signed in is not always the end of the journey. Somebody who
  * pressed "sign in to join" on an invitation wanted the invitation, so if a
@@ -60,7 +61,7 @@ function SignedOut({ error }: { error: string | null }) {
       </p>
       <p className="mt-2 text-sm leading-relaxed text-slate-400">
         {t(
-          'Signing in is optional. Every tool on this site works exactly the same whether you do or not, and your work stays in your own browser either way.',
+          'One part of the site needs it: Grind, which keeps your tournament schedule and your results log in your account rather than in one browser. Everything else works exactly the same whether you sign in or not, and its work stays in your own browser either way.',
         )}
       </p>
 

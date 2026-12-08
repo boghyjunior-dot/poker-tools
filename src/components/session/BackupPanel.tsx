@@ -1,9 +1,15 @@
 /**
- * Take the database out, and put one back.
+ * Take the account out, and put one back.
  *
  * On the front door rather than inside a tool, because it is not one tool's
  * data: a backup that saved the results and left the schedule and the
  * bankrolls behind would be the same half-measure the CSV export already is.
+ *
+ * It reads the account rather than this browser, now that the account is
+ * where the four lists live. Which makes it a different thing than it was:
+ * not the only copy any more, but still the only one that is neither in a
+ * browser nor on somebody else's computer — and still the only way to carry a
+ * results log somewhere this site is not.
  *
  * Restoring is the only destructive thing in Grind, so it is two steps
  * with the numbers on screen between them. The first step reads the file and
@@ -28,9 +34,10 @@ import {
   type StoreKey,
 } from '../../lib/backup'
 import { readEverything, restoreEverything } from '../../lib/backupStore'
+import { explainGrindError } from '../../lib/grindErrors'
 import { useT } from '../../lib/i18n'
 
-/** The counts for one database, as a row of small figures. */
+/** The counts for one set of stores, as a row of small figures. */
 function Counts({ stores }: { stores: BackupStores }) {
   const t = useT()
   const tally = counts(stores)
@@ -50,8 +57,16 @@ export function BackupPanel() {
   const t = useT()
   const fileInput = useRef<HTMLInputElement>(null)
 
-  /** What the database holds now. Null until it has answered. */
+  /** What the account holds now. Null until it has answered. */
   const [here, setHere] = useState<BackupStores | null>(null)
+  /**
+   * Set when the account could not be read.
+   *
+   * Kept apart from "it holds nothing", because the two must not render the
+   * same: offering to download a backup of an account nobody could read is
+   * offering to write an empty file over somebody's only copy.
+   */
+  const [unread, setUnread] = useState(false)
   /** A file that has been read and is waiting to be accepted or dropped. */
   const [picked, setPicked] = useState<{ backup: Backup; name: string } | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -67,7 +82,8 @@ export function BackupPanel() {
       .catch((reason: unknown) => {
         if (cancelled) return
         setHere(emptyStores())
-        setError(reason instanceof Error ? reason.message : String(reason))
+        setUnread(true)
+        setError(explainGrindError(reason))
       })
     return () => {
       cancelled = true
@@ -80,6 +96,7 @@ export function BackupPanel() {
     try {
       const stores = await readEverything()
       setHere(stores)
+      setUnread(false)
       const backup = buildBackup(stores)
       const name = backupFilename(backup.takenAt)
       const url = URL.createObjectURL(
@@ -92,7 +109,7 @@ export function BackupPanel() {
       URL.revokeObjectURL(url)
       setNote(t('{n} rows written to {name}.', { n: totalRows(stores), name }))
     } catch (reason: unknown) {
-      setError(reason instanceof Error ? reason.message : String(reason))
+      setError(explainGrindError(reason))
     }
   }
 
@@ -121,25 +138,25 @@ export function BackupPanel() {
         kept === wanted
           ? t('Restored {n} rows from {name}.', { n: kept, name: picked.name })
           : t(
-              'Restored {n} of {wanted} rows — this browser did not keep the rest. Check whether it is set to clear site data on exit.',
+              'Restored {n} of {wanted} rows — your account refused the rest rather than storing them. Reload to see what is actually there.',
               { n: kept, wanted },
             ),
       )
     } catch (reason: unknown) {
-      setError(reason instanceof Error ? reason.message : String(reason))
+      setError(explainGrindError(reason))
     } finally {
       setBusy(false)
     }
   }
 
-  const empty = here !== null && totalRows(here) === 0
+  const empty = here !== null && !unread && totalRows(here) === 0
 
   return (
     <section className="mt-4 rounded-lg border border-slate-800 bg-slate-950/50 p-4">
       <h2 className="text-sm font-semibold text-slate-200">{t('Backup')}</h2>
       <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-slate-500">
         {t(
-          'Everything here lives in one browser on this machine, and goes with it. This writes the lot — results, schedule, saved tournaments and bankrolls — to a single file you can keep somewhere else, and reads one back.',
+          'Everything here is kept against your account. This writes the lot — results, schedule, saved tournaments and bankrolls — to a single file you can keep somewhere of your own, and reads one back.',
         )}
       </p>
 
@@ -156,7 +173,7 @@ export function BackupPanel() {
         <button
           type="button"
           onClick={() => void download()}
-          disabled={here === null || empty}
+          disabled={here === null || empty || unread}
           className="rounded-lg border border-slate-600 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {t('Download backup')}
@@ -183,7 +200,7 @@ export function BackupPanel() {
 
       {empty && (
         <p className="mt-2 text-[11px] text-slate-600">
-          {t('Nothing to back up yet — the database is empty.')}
+          {t('Nothing to back up yet — there is nothing in your account.')}
         </p>
       )}
 
@@ -202,7 +219,7 @@ export function BackupPanel() {
           </div>
           <p className="mt-2 text-[11px] leading-relaxed text-amber-300/90">
             {t(
-              'Restoring replaces all four stores with these. What is in here now is gone, so download a backup of it first if you have not.',
+              'Restoring replaces all four stores in your account with these. What is in there now is gone, so download a backup of it first if you have not.',
             )}{' '}
             {t(
               'Close any Schedule or Tracker tab you have open before you do: one still holding the old data writes it back the next time you change anything there.',

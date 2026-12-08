@@ -25,15 +25,12 @@
 
 import { BackToMenu } from './BackToMenu'
 import { Footer } from './Footer'
-import {
-  FEATURE_CIRCUIT_ENABLED,
-  FEATURE_GRIND_ENABLED,
-} from '../lib/featureFlags'
+import { FEATURE_CIRCUIT_ENABLED } from '../lib/featureFlags'
 import { authIsConfigured } from '../lib/supabase'
 import { useT } from '../lib/i18n'
 
 const CONTACT_EMAIL = 'snapper.gto@gmail.com'
-const UPDATED = '4 December 2026'
+const UPDATED = '8 December 2026'
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -63,6 +60,10 @@ export function PrivacyPage() {
   const boards = accounts
   // The Circuit, likewise: the page, and an account for it to belong to.
   const circuit = accounts && FEATURE_CIRCUIT_ENABLED
+  // Grind ships on every build too, and it is the one part of the site that
+  // cannot be used without signing in — so on a build with nowhere to sign
+  // in to there is nothing of it to describe.
+  const grind = accounts
 
   return (
     <div className="min-h-screen px-4 py-6">
@@ -79,7 +80,7 @@ export function PrivacyPage() {
             <p className="mt-2 text-sm leading-relaxed text-slate-300">
               {boards
                 ? t(
-                    'There is no analytics, no advertising and no tracking of any kind. The calculators and drills ask you for nothing, and what they remember, your own browser remembers, on your own device. The one exception is a leaderboard: if you sign in and join one, the results and screenshots you enter are stored on a server so the other players can see them.',
+                    'There is no analytics, no advertising and no tracking of any kind. The calculators and drills ask you for nothing, and what they remember, your own browser remembers, on your own device. Two things are stored on a server, and both need you to sign in first: a leaderboard you join, which the other players can see, and Grind — your tournament schedule and your results log, which nobody but you can see.',
                   )
                 : accounts
                 ? t(
@@ -130,7 +131,7 @@ export function PrivacyPage() {
             <Section title={t('Signing in')}>
               <p>
                 {t(
-                  'Signing in is optional and every tool works without it. If you never use it, nothing in this section happens to you.',
+                  'Signing in is optional everywhere but Grind, which cannot work without it — the whole point of it is keeping a list somewhere other than one browser. Every calculator and drill works signed out. If you never sign in, nothing in this section happens to you.',
                 )}
               </p>
               <p>
@@ -144,13 +145,9 @@ export function PrivacyPage() {
                 )}
               </p>
               <p>
-                {boards
-                  ? t(
-                      'The account is used for one thing: the leaderboards described below. No ranges, charts, numbers or drill progress are stored on a server — all of that still lives only in your own browser, whether you are signed in or not.',
-                    )
-                  : t(
-                      'An account does nothing else yet. No ranges, charts, numbers or drill progress are stored on a server — all of that still lives only in your own browser, whether you are signed in or not.',
-                    )}
+                {t(
+                  'What the account is used for is described below, section by section: the leaderboards, your EV balance, and Grind — the schedule and results log. Nothing else is stored on a server. No ranges, charts, numbers or drill progress leave your own browser, whether you are signed in or not.',
+                )}
               </p>
               <p>
                 {t('To delete an account and everything attached to it, write to')} <Mail />
@@ -170,22 +167,22 @@ export function PrivacyPage() {
               <li>{t('Whether you have entered the password for a locked tool.')}</li>
               {accounts && <li>{t('Your sign-in session, if you have signed in.')}</li>}
               <li>
-                {/* Grind is named only on a build that has it, for the same
-                    reason the sign-in passages are conditional: the page
-                    describes the site in front of the reader. */}
-                {FEATURE_GRIND_ENABLED
-                  ? t(
-                      'Your work in the tools — ranges you have painted, numbers you have entered, charts and decks you have saved, your progress through a drill, and the tournament schedule and results you keep in Grind.',
-                    )
-                  : t(
-                      'Your work in the tools — ranges you have painted, numbers you have entered, charts and decks you have saved, and your progress through a drill.',
-                    )}
+                {t(
+                  'Your work in the tools — ranges you have painted, numbers you have entered, charts and decks you have saved, and your progress through a drill.',
+                )}
               </li>
+              {grind && (
+                <li>
+                  {t(
+                    'A copy of your Grind lists, so that your schedule and results are still readable when your account cannot be reached. The stored copy is in the account; this is only a copy of it.',
+                  )}
+                </li>
+              )}
             </ul>
             <p>
               {boards
                 ? t(
-                    'You can delete all of it at any time by clearing site data for snapper.poker in your browser settings. The only things kept anywhere else are the account itself, if you made one, and what you have put into leaderboards.',
+                    'You can delete all of it at any time by clearing site data for snapper.poker in your browser settings. The only things kept anywhere else are the account itself, if you made one, what you have put into leaderboards, and the Grind lists described below.',
                   )
                 : accounts
                 ? t(
@@ -279,6 +276,31 @@ export function PrivacyPage() {
               <p>
                 {t(
                   'A round you finish before signing in is kept in this browser until you do, and then sent. Clearing the site data drops anything still waiting.',
+                )}
+              </p>
+            </Section>
+          )}
+
+          {grind && (
+            <Section title={t('Grind: your schedule and results')}>
+              <p>
+                {t(
+                  'Grind is the Schedule, the Bankroll Tracker and Stats. It is the only part of this site that stores your own work on a server, and the only part that cannot be used without signing in — because the thing it is for is keeping a list that outlives the browser you typed it into.',
+                )}
+              </p>
+              <p>
+                {t(
+                  'What is stored is exactly what you put in: the tournaments on your schedule, the results you log — date, name, room, buy-in, fee, cash, bounties, finishing position and your own notes — the tournaments you have saved for picking again, and the starting bankroll you have set for each room. Nothing is added to it and nothing is worked out from it anywhere but in your own browser.',
+                )}
+              </p>
+              <p>
+                {t(
+                  'It is readable by your account and by nobody else. That is enforced by the database itself rather than by the page: a request carrying this site’s public key can read only rows belonging to whoever is signed in. Nothing in Grind is public, shared, aggregated or shown to another player, and there is nothing on the site that lists it.',
+                )}
+              </p>
+              <p>
+                {t(
+                  'If you had been keeping results in this browser before Grind asked for an account, they are moved up into it the first time you sign in, once. The front door at grind.html will write the lot out to a file you keep yourself, and read one back; deleting your account deletes all of it.',
                 )}
               </p>
             </Section>

@@ -21,7 +21,7 @@ export const ro: Dictionary = {
   // translated in full rather than left to fall through to English.
   'Privacy Policy': 'Politica de confidențialitate',
   'Last updated: {date}': 'Ultima actualizare: {date}',
-  '4 December 2026': '4 decembrie 2026',
+  '8 December 2026': '8 decembrie 2026',
   'The short version': 'Pe scurt',
   'There are no accounts, no analytics, no advertising and no tracking of any kind. The site asks you for nothing and stores nothing about you. What the tools remember, your own browser remembers, on your own device.':
     'Nu există conturi, analytics, reclame sau urmărire de niciun fel. Site-ul nu îți cere nimic și nu stochează nimic despre tine. Ce rețin uneltele, reține browserul tău, pe dispozitivul tău.',
@@ -42,8 +42,8 @@ export const ro: Dictionary = {
     'Dacă ai introdus parola pentru o unealtă blocată.',
   'Your work in the tools — ranges you have painted, numbers you have entered, charts and decks you have saved, and your progress through a drill.':
     'Munca ta în unelte — range-urile pe care le-ai pictat, cifrele pe care le-ai introdus, chart-urile și pachetele salvate și progresul prin exerciții.',
-  'Your work in the tools — ranges you have painted, numbers you have entered, charts and decks you have saved, your progress through a drill, and the tournament schedule and results you keep in Grind.':
-    'Munca ta în unelte — range-urile pe care le-ai pictat, cifrele pe care le-ai introdus, chart-urile și pachetele salvate, progresul prin exerciții, și programul de turnee și rezultatele pe care le ții în Grind.',
+  'A copy of your Grind lists, so that your schedule and results are still readable when your account cannot be reached. The stored copy is in the account; this is only a copy of it.':
+    'O copie a listelor tale din Grind, ca să poți citi programul și rezultatele și când contul nu poate fi accesat. Copia care se păstrează e cea din cont; asta e doar o copie a ei.',
   'You can delete all of it at any time by clearing site data for snapper.poker in your browser settings. Nothing is kept elsewhere, so there is nothing for anyone to delete on your behalf.':
     'Poți șterge tot, oricând, golind datele site-ului pentru snapper.poker din setările browserului. Nu se păstrează nimic în altă parte, deci nu are cine să șteargă ceva în locul tău.',
   'Files you import': 'Fișierele pe care le imporți',
@@ -74,14 +74,14 @@ export const ro: Dictionary = {
   'There are no third-party fonts, no content delivery networks, no embedded videos and no social buttons. Apart from the sign-in described below, everything the page loads comes from this domain.':
     'Nu există fonturi externe, rețele de distribuție, clipuri încorporate sau butoane de social media. În afară de conectarea descrisă mai jos, tot ce încarcă pagina vine de pe acest domeniu.',
   'Signing in': 'Conectarea',
-  'Signing in is optional and every tool works without it. If you never use it, nothing in this section happens to you.':
-    'Conectarea e opțională și toate uneltele merg fără ea. Dacă nu o folosești niciodată, nimic din secțiunea asta nu ți se întâmplă.',
+  'Signing in is optional everywhere but Grind, which cannot work without it — the whole point of it is keeping a list somewhere other than one browser. Every calculator and drill works signed out. If you never sign in, nothing in this section happens to you.':
+    'Conectarea e opțională oriunde în afară de Grind, care nu poate funcționa fără ea — tot rostul lui e să ții o listă în altă parte decât într-un singur browser. Toate calculatoarele și drill-urile merg deconectat. Dacă nu te conectezi niciodată, nimic din secțiunea asta nu ți se întâmplă.',
   'If you do sign in, Google asks you to approve it and then tells the site three things: your name, your email address and your profile picture. The site never sees your Google password and can read nothing else in your Google account.':
     'Dacă te conectezi, Google îți cere să aprobi și apoi spune site-ului trei lucruri: numele tău, adresa ta de email și poza de profil. Site-ul nu îți vede niciodată parola de Google și nu poate citi nimic altceva din contul tău Google.',
   'The account itself is held by Supabase, which runs the sign-in and stores that record on this site’s behalf. Your profile picture is loaded from Google when it is shown, so Google sees that request.':
     'Contul în sine e ținut de Supabase, care se ocupă de conectare și păstrează înregistrarea în numele acestui site. Poza ta de profil se încarcă de la Google atunci când e afișată, deci Google vede cererea aceea.',
-  'An account does nothing else yet. No ranges, charts, numbers or drill progress are stored on a server — all of that still lives only in your own browser, whether you are signed in or not.':
-    'Un cont nu face deocamdată nimic altceva. Niciun range, chart, număr sau progres la exerciții nu se păstrează pe un server — toate rămân doar în browserul tău, fie că ești conectat, fie că nu.',
+  'What the account is used for is described below, section by section: the leaderboards, your EV balance, and Grind — the schedule and results log. Nothing else is stored on a server. No ranges, charts, numbers or drill progress leave your own browser, whether you are signed in or not.':
+    'La ce se folosește contul scrie mai jos, secțiune cu secțiune: clasamentele, balanța de EV și Grind — programul și jurnalul de rezultate. Nimic altceva nu se stochează pe un server. Niciun range, chart, cifră sau progres din drill-uri nu pleacă din browserul tău, conectat sau nu.',
   'To delete an account and everything attached to it, write to':
     'Ca să ștergi un cont și tot ce ține de el, scrie la',
   '. Signing out on its own just ends the session on that device.':
@@ -108,8 +108,8 @@ export const ro: Dictionary = {
   'Sign in with your Google account': 'Conectează-te cu contul tău Google',
   'There is nothing to fill in and no password to pick. Google tells the site your name, your email address and your profile picture, and that is the whole account.':
     'Nu ai nimic de completat și nicio parolă de ales. Google spune site-ului numele tău, adresa ta de email și poza de profil, și ăsta e tot contul.',
-  'Signing in is optional. Every tool on this site works exactly the same whether you do or not, and your work stays in your own browser either way.':
-    'Conectarea e opțională. Toate uneltele de pe site merg exact la fel, fie că te conectezi, fie că nu, iar munca ta rămâne în browserul tău în ambele cazuri.',
+  'One part of the site needs it: Grind, which keeps your tournament schedule and your results log in your account rather than in one browser. Everything else works exactly the same whether you sign in or not, and its work stays in your own browser either way.':
+    'O parte a site-ului are nevoie de el: Grind, care ține programul tău de turnee și jurnalul de rezultate în contul tău, nu într-un singur browser. Tot restul merge exact la fel, fie că te conectezi, fie că nu, iar munca de acolo rămâne în browserul tău în ambele cazuri.',
   'What the site does with this is in the': 'Ce face site-ul cu asta scrie în',
   'privacy policy': 'politica de confidențialitate',
   'Signed in with Google': 'Conectat cu Google',
@@ -1456,7 +1456,6 @@ export const ro: Dictionary = {
     "SB {n} · stack-urile își păstrează adâncimea",
   "Stk": "Stk",
   "Knockout pays": "Eliminarea plătește",
-  "What the knockout pays you": "Cât îți plătește eliminarea",
   "in big blinds": "în big blinds",
   "in chips": "în chips",
   "Chips in": "Chips băgați",
@@ -1584,10 +1583,8 @@ export const ro: Dictionary = {
     "Transformă bounty-urile în chips",
   "Chips at buy-in":
     "Chips la buy-in",
-  "You — {position}":
-    "Tu — {position}",
-  "This seat is mine":
-    "Locul ăsta e al meu",
+  "paint the grid":
+    "pictează grila",
   // The range dialog that opens when a seat is given an action on the felt.
   "What are they doing it with? Pick a preset or paint the grid.":
     "Cu ce fac asta? Alege un preset sau pictează grila.",
@@ -1874,8 +1871,8 @@ export const ro: Dictionary = {
     'Construiește un range, exersează-l și află ce curge.',
   'A points race for your own group, run from a shared link.':
     'O cursă de puncte pentru grupul tău, pornită de la un link trimis mai departe.',
-  'The three tools that keep what you put in them — in this browser, on this device.':
-    'Cele trei unelte care rețin ce pui în ele — în browserul ăsta, pe dispozitivul ăsta.',
+  'The three tools that keep what you put in them — in your account, on every device.':
+    'Cele trei unelte care rețin ce pui în ele — în contul tău, pe orice dispozitiv.',
   'Tools for tournament poker: work out the spot, drill the ranges, and keep track of what the grind is actually doing.':
     'Unelte pentru poker de turnee: calculează situația, exersează range-urile și ține socoteala la ce face de fapt grindul.',
   'No account needed': 'Fără cont',
@@ -2147,10 +2144,10 @@ export const ro: Dictionary = {
 
   // Grind: the schedule, the tracker and the stats, and their front door.
   // The name stays in English. It is what Romanian players call it too.
-  "Your tournament schedule, your results, and what they add up to — kept in this browser, on this device.":
-    "Programul tău de turnee, rezultatele tale și cât fac ele la un loc — ținute în browserul ăsta, pe dispozitivul ăsta.",
-  "Your tournament schedule, your results, and what they add up to.":
-    "Programul tău de turnee, rezultatele tale și cât fac ele la un loc.",
+  "Your tournament schedule, your results, and what they add up to — kept in your account, so they are the same on every device you open them on.":
+    "Programul tău de turnee, rezultatele tale și cât fac ele la un loc — ținute în contul tău, deci aceleași pe orice dispozitiv de pe care le deschizi.",
+  "Your tournament schedule, your results, and what they add up to — kept in your account.":
+    "Programul tău de turnee, rezultatele tale și cât fac ele la un loc — ținute în contul tău.",
   "Tonight\u2019s card: what you are playing, what you have passed on, and an alarm before late registration shuts.":
     "Cardul de diseară: ce joci, ce ai lăsat să treacă și o alarmă înainte să se închidă late reg-ul.",
   "Every result you have logged, and what it adds up to \u2014 profit, ROI, ITM, and the worst stretch you have sat through.":
@@ -2167,16 +2164,26 @@ export const ro: Dictionary = {
     "ca să vezi cum arată paginile cu șase luni în spate.",
   "Where this is kept":
     "Unde se păstrează",
-  "Everything you put in here is stored by your own browser, on this device. It is not uploaded anywhere, and it does not follow you to another phone or computer.":
-    "Tot ce pui aici e păstrat de browserul tău, pe dispozitivul ăsta. Nu se încarcă nicăieri și nu te urmează pe alt telefon sau calculator.",
-  "That also means clearing this site’s data in your browser deletes it, with nobody to ask for it back. The backup below is the only copy that is not in this browser, so take one now and then.":
-    "Asta înseamnă și că, dacă ștergi datele site-ului din browser, se șterg și ele, și nu ai cui să le ceri înapoi. Backup-ul de mai jos e singura copie care nu stă în browserul ăsta, așa că fă câte unul din când în când.",
+  "Everything you put in here is stored against your account, {email}, and is readable by nobody else. Clearing your browser’s data no longer takes it with it, and it is the same list on your phone as on this screen.":
+    "Tot ce pui aici se păstrează pe contul tău, {email}, și nu poate fi citit de nimeni altcineva. Ștergerea datelor din browser nu le mai ia cu ea, iar pe telefon e aceeași listă ca pe ecranul ăsta.",
+  "Grind is the only part of this site that stores anything away from your own machine. Every other tool still works out its answer in the browser and forgets it, signed in or not.":
+    "Grind e singura parte a site-ului care păstrează ceva în afara mașinii tale. Toate celelalte unelte își calculează răspunsul în browser și îl uită, conectat sau nu.",
+  "A backup is still worth taking. It is the one copy that is neither in this browser nor on somebody else’s computer, and it is also how you would move a results log somewhere this site is not.":
+    "Un backup merită în continuare făcut. E singura copie care nu stă nici în browserul ăsta, nici pe calculatorul altcuiva, și e și modul în care ai muta un jurnal de rezultate acolo unde site-ul ăsta nu există.",
+  "Sign in to use these":
+    "Conectează-te ca să le folosești",
+  "These are the only tools on the site that keep anything, and what they keep — a schedule you mark up, a results log built over a year — is worth more than the browser it was typed into. So it goes in your account instead: the same list on your phone as on this screen, and still there after you clear your cache.":
+    "Sunt singurele unelte de pe site care rețin ceva, iar ce rețin — un program pe care îl bifezi, un jurnal de rezultate construit într-un an — valorează mai mult decât browserul în care a fost scris. Așa că stă în contul tău: aceeași listă pe telefon ca pe ecranul ăsta, și tot acolo după ce golești cache-ul.",
+  "If you have been keeping results in this browser already, they are moved up the first time you sign in. Nothing else on the site asks for an account.":
+    "Dacă ții deja rezultate în browserul ăsta, sunt urcate la prima conectare. Nimic altceva pe site nu cere un cont.",
+  "These three keep what you put into them in your account, and this build of the site has no accounts set up — so there is nowhere to keep it.":
+    "Cele trei rețin ce pui în ele în contul tău, iar versiunea asta a site-ului nu are conturi configurate — deci nu există unde să se păstreze.",
 
   // Backup and restore
   "Backup":
     "Backup",
-  "Everything here lives in one browser on this machine, and goes with it. This writes the lot \u2014 results, schedule, saved tournaments and bankrolls \u2014 to a single file you can keep somewhere else, and reads one back.":
-    "Tot ce e aici stă într-un singur browser de pe mașina asta și dispare odată cu el. Asta scrie tot \u2014 rezultate, program, turnee salvate și bankroll-uri \u2014 într-un singur fișier pe care îl poți ține în altă parte, și citește unul înapoi.",
+  "Everything here is kept against your account. This writes the lot \u2014 results, schedule, saved tournaments and bankrolls \u2014 to a single file you can keep somewhere of your own, and reads one back.":
+    "Tot ce e aici se păstrează pe contul tău. Asta scrie tot \u2014 rezultate, program, turnee salvate și bankroll-uri \u2014 într-un singur fișier pe care îl poți ține la tine, și citește unul înapoi.",
   "In here now":
     "Acum înăuntru",
   "Results":
@@ -2189,14 +2196,14 @@ export const ro: Dictionary = {
     "Descarcă backup",
   "Restore from a file":
     "Restaurează dintr-un fișier",
-  "Nothing to back up yet \u2014 the database is empty.":
-    "Încă nu e nimic de salvat \u2014 baza de date e goală.",
+  "Nothing to back up yet \u2014 there is nothing in your account.":
+    "Încă nu e nimic de salvat \u2014 nu e nimic în contul tău.",
   "{n} rows written to {name}.":
     "Rânduri scrise în {name}: {n}.",
   "{name}, taken {date}":
     "{name}, luat pe {date}",
-  "Restoring replaces all four stores with these. What is in here now is gone, so download a backup of it first if you have not.":
-    "Restaurarea înlocuiește toate cele patru depozite cu astea. Ce e acum înăuntru dispare, așa că descarcă întâi un backup dacă nu ai unul.",
+  "Restoring replaces all four stores in your account with these. What is in there now is gone, so download a backup of it first if you have not.":
+    "Restaurarea înlocuiește toate cele patru depozite din contul tău cu astea. Ce e acum acolo dispare, așa că descarcă întâi un backup dacă nu ai unul.",
   "Close any Schedule or Tracker tab you have open before you do: one still holding the old data writes it back the next time you change anything there.":
     "Închide orice tab de Program sau de Tracker ai deschis înainte s-o faci: unul care încă ține datele vechi le scrie înapoi la prima modificare făcută acolo.",
   "Replace everything":
@@ -2205,8 +2212,8 @@ export const ro: Dictionary = {
     "Se restaurează\u2026",
   "Restored {n} rows from {name}.":
     "Restaurat din {name}. Rânduri: {n}.",
-  "Restored {n} of {wanted} rows \u2014 this browser did not keep the rest. Check whether it is set to clear site data on exit.":
-    "Rânduri restaurate: {n} din {wanted} \u2014 browserul ăsta nu le-a păstrat pe toate. Verifică dacă e setat să șteargă datele site-ului la ieșire.",
+  "Restored {n} of {wanted} rows \u2014 your account refused the rest rather than storing them. Reload to see what is actually there.":
+    "Rânduri restaurate: {n} din {wanted} \u2014 contul tău le-a refuzat pe restul în loc să le stocheze. Reîncarcă pagina ca să vezi ce e de fapt acolo.",
   "That file could not be read.":
     "Fișierul nu a putut fi citit.",
   "That file is not readable as JSON.":
@@ -2639,14 +2646,12 @@ export const ro: Dictionary = {
   'Open the leaderboards': 'Deschide clasamentele',
   'Everything else is unchanged. Your ranges, charts, saved numbers and drill progress are still kept by your own browser and do not travel with the account.':
     'Restul e neschimbat. Range-urile, chart-urile, cifrele salvate și progresul din drill-uri sunt ținute tot de browserul tău și nu călătoresc cu contul.',
-  'There is no analytics, no advertising and no tracking of any kind. The calculators and drills ask you for nothing, and what they remember, your own browser remembers, on your own device. The one exception is a leaderboard: if you sign in and join one, the results and screenshots you enter are stored on a server so the other players can see them.':
-    'Nu există analytics, reclame sau urmărire de niciun fel. Calculatoarele și drill-urile nu îți cer nimic, iar ce rețin ele, reține browserul tău, pe dispozitivul tău. Singura excepție e un clasament: dacă te conectezi și intri într-unul, rezultatele și screenshot-urile pe care le introduci se stochează pe un server, ca să le vadă ceilalți jucători.',
+  'There is no analytics, no advertising and no tracking of any kind. The calculators and drills ask you for nothing, and what they remember, your own browser remembers, on your own device. Two things are stored on a server, and both need you to sign in first: a leaderboard you join, which the other players can see, and Grind — your tournament schedule and your results log, which nobody but you can see.':
+    'Nu există analytics, reclame sau urmărire de niciun fel. Calculatoarele și drill-urile nu îți cer nimic, iar ce rețin ele, reține browserul tău, pe dispozitivul tău. Două lucruri se stochează pe un server și amândouă îți cer să te conectezi întâi: un clasament în care intri, pe care îl văd și ceilalți jucători, și Grind — programul tău de turnee și jurnalul de rezultate, pe care nu îl vede nimeni în afară de tine.',
   'There are no third-party fonts, no content delivery networks, no embedded videos and no social buttons. Apart from the sign-in and the leaderboards described below, everything the page loads comes from this domain.':
     'Nu există fonturi de la terți, rețele de livrare de conținut, videoclipuri încorporate sau butoane sociale. În afară de conectarea și de clasamentele descrise mai jos, tot ce încarcă pagina vine de pe acest domeniu.',
-  'The account is used for one thing: the leaderboards described below. No ranges, charts, numbers or drill progress are stored on a server — all of that still lives only in your own browser, whether you are signed in or not.':
-    'Contul e folosit pentru un singur lucru: clasamentele descrise mai jos. Niciun range, chart, cifră sau progres din drill-uri nu se stochează pe un server — toate astea trăiesc în continuare doar în browserul tău, conectat sau nu.',
-  'You can delete all of it at any time by clearing site data for snapper.poker in your browser settings. The only things kept anywhere else are the account itself, if you made one, and what you have put into leaderboards.':
-    'Poți șterge tot, oricând, golind datele site-ului pentru snapper.poker din setările browserului. Singurele lucruri păstrate în altă parte sunt contul în sine, dacă ți-ai făcut unul, și ce ai pus în clasamente.',
+  'You can delete all of it at any time by clearing site data for snapper.poker in your browser settings. The only things kept anywhere else are the account itself, if you made one, what you have put into leaderboards, and the Grind lists described below.':
+    'Poți șterge tot, oricând, golind datele site-ului pentru snapper.poker din setările browserului. Singurele lucruri păstrate în altă parte sunt contul în sine, dacă ți-ai făcut unul, ce ai pus în clasamente și listele din Grind descrise mai jos.',
   'Some tools take a file — a tracker export in the Leak Finder, a chart or quiz deck elsewhere. These are read by your browser and processed on your own machine, and are not uploaded. The only files the site ever uploads are a screenshot you attach to a leaderboard result and a profile picture you choose.':
     'Unele unelte primesc un fișier — un export de tracker în Leak Finder, un chart sau un deck de quiz în altă parte. Acestea sunt citite de browserul tău și procesate pe calculatorul tău, și nu sunt încărcate nicăieri. Singurele fișiere pe care site-ul le încarcă vreodată sunt un screenshot pe care îl atașezi la un rezultat dintr-un clasament și o poză de profil aleasă de tine.',
   'Leaderboards': 'Clasamente',
@@ -2810,4 +2815,62 @@ export const ro: Dictionary = {
     'Încă nu ai strâns destul ca să te muți acolo.',
   'That town wants to see you playing better than this first. Go and drill.':
     'Orașul ăla vrea să te vadă jucând mai bine înainte. Du-te și exersează.',
+
+  // ------------------------------------------- the door in front of Grind --
+  // The one gate on the site that asks for an account rather than a
+  // password, so it explains itself rather than just refusing.
+  'This screen keeps what you put into it in your account, and this build of the site has no accounts set up — so there is nowhere to keep it. Nothing is wrong with your browser.':
+    'Ecranul ăsta ține ce pui în el în contul tău, iar versiunea asta a site-ului nu are conturi configurate — deci nu există unde să se păstreze. Browserul tău nu are nimic.',
+  'One moment…': 'O clipă…',
+  'So this one asks you to sign in. What you log is kept in your account instead of in this browser, which means it is still there on your phone, and still there after you clear your cache or replace the laptop.':
+    'Așa că ăsta îți cere să te conectezi. Ce notezi se ține în contul tău, nu în browserul ăsta, adică îl ai și pe telefon, și după ce golești cache-ul sau schimbi laptopul.',
+  'If you have been keeping results in this browser already, they are moved up the first time you sign in. Nothing else on the site asks for an account, and nothing else stores anything on a server.':
+    'Dacă ții deja rezultate în browserul ăsta, sunt urcate la prima conectare. Nimic altceva pe site nu cere un cont și nimic altceva nu stochează ceva pe un server.',
+  'This is the one number on the site that has to be measured rather than remembered: your real ROI, off every tournament you have actually played. That is a log built over a year, and a log is worth more than the browser it was typed into.':
+    'E singura cifră de pe site care trebuie măsurată, nu ținută minte: ROI-ul tău real, din toate turneele jucate efectiv. Asta e un jurnal construit într-un an, iar un jurnal valorează mai mult decât browserul în care a fost scris.',
+  'This reads your results log sideways — by stake, by room, by month — so it is only ever as good as the log behind it, and the log lives in your account.':
+    'Asta citește jurnalul tău de rezultate din lateral — pe stake, pe cameră, pe lună — deci e exact atât de bun cât e jurnalul din spate, iar jurnalul stă în contul tău.',
+  'Tonight’s card is something you mark up over an evening and come back to tomorrow, and busting out of a tournament here writes the result straight into your log.':
+    'Cardul de diseară e ceva ce bifezi pe parcursul serii și la care te întorci mâine, iar când ieși dintr-un turneu de aici rezultatul intră direct în jurnal.',
+  'Your schedule, your results and what they add up to. These are the only tools on the site that keep anything, which makes where they keep it the whole question.':
+    'Programul tău, rezultatele tale și cât fac ele la un loc. Sunt singurele unelte de pe site care rețin ceva, așa că unde rețin e toată întrebarea.',
+  'This fills your results log with six months of invented tournaments so the Grind screens have something to draw. It writes into the same log the real results go in.':
+    'Asta umple jurnalul tău de rezultate cu șase luni de turnee inventate, ca ecranele din Grind să aibă ce desena. Scrie în același jurnal în care intră rezultatele reale.',
+
+  // ----------------------------------- what the account did with the list --
+  '{n} saved in your account': 'Salvate în contul tău: {n}',
+  '{n} in your account': 'În contul tău: {n}',
+  '{n} moved up out of this browser into your account':
+    'Mutate din browserul ăsta în contul tău: {n}',
+  'Showing the copy this browser kept. Nothing will save until your account can be reached again.':
+    'Se afișează copia păstrată de browserul ăsta. Nimic nu se salvează până când contul poate fi accesat din nou.',
+  'Saved {sent} results but your account reports {stored}. Something was refused rather than stored — reload to see what is actually there before adding more.':
+    'S-au salvat {sent} rezultate, dar contul raportează {stored}. Ceva a fost refuzat, nu stocat — reîncarcă pagina ca să vezi ce e de fapt acolo înainte să mai adaugi.',
+  'Your account could not be reached, so these are read off the copy this browser kept. Anything logged elsewhere since is missing from them.':
+    'Contul nu a putut fi accesat, așa că astea sunt citite din copia păstrată de browserul ăsta. Ce ai notat în altă parte de atunci lipsește din ele.',
+  'You are not signed in any more. Sign in again and your work is still there.':
+    'Nu mai ești conectat. Conectează-te din nou și munca ta e tot acolo.',
+  'That list is as long as it goes. Delete something to add something.':
+    'Lista e atât de lungă cât se poate. Șterge ceva ca să adaugi ceva.',
+  'Something in that list is not a record this can store.':
+    'Ceva din lista aia nu e o înregistrare care se poate stoca.',
+  'That file is not a backup this can read.':
+    'Fișierul ăla nu e un backup care se poate citi.',
+  'Grind has not been switched on for this site yet.':
+    'Grind nu a fost încă activat pentru acest site.',
+  'Grind needs an account, and this build has none set up.':
+    'Grind are nevoie de un cont, iar versiunea asta nu are niciunul configurat.',
+  'Could not reach your account. Check your connection.':
+    'Contul nu a putut fi accesat. Verifică-ți conexiunea.',
+
+  // ----------------------------------------- Grind, on the privacy policy --
+  'Grind: your schedule and results': 'Grind: programul și rezultatele tale',
+  'Grind is the Schedule, the Bankroll Tracker and Stats. It is the only part of this site that stores your own work on a server, and the only part that cannot be used without signing in — because the thing it is for is keeping a list that outlives the browser you typed it into.':
+    'Grind înseamnă Programul, Bankroll Tracker-ul și Statisticile. E singura parte a site-ului care stochează munca ta pe un server și singura care nu se poate folosi fără conectare — pentru că exact la asta e: să ții o listă care trăiește mai mult decât browserul în care ai scris-o.',
+  'What is stored is exactly what you put in: the tournaments on your schedule, the results you log — date, name, room, buy-in, fee, cash, bounties, finishing position and your own notes — the tournaments you have saved for picking again, and the starting bankroll you have set for each room. Nothing is added to it and nothing is worked out from it anywhere but in your own browser.':
+    'Se stochează exact ce pui tu: turneele din programul tău, rezultatele notate — data, numele, camera, buy-in-ul, taxa, premiul, bounty-urile, locul și notițele tale — turneele salvate ca să le alegi din nou și bankroll-ul de start pus pentru fiecare cameră. Nu se adaugă nimic la ele și nu se calculează nimic din ele în altă parte decât în browserul tău.',
+  'It is readable by your account and by nobody else. That is enforced by the database itself rather than by the page: a request carrying this site’s public key can read only rows belonging to whoever is signed in. Nothing in Grind is public, shared, aggregated or shown to another player, and there is nothing on the site that lists it.':
+    'Poate fi citit de contul tău și de nimeni altcineva. Asta o impune baza de date, nu pagina: o cerere care vine cu cheia publică a site-ului poate citi doar rândurile celui care e conectat. Nimic din Grind nu e public, partajat, agregat sau arătat altui jucător, și nu există nimic pe site care să îl listeze.',
+  'If you had been keeping results in this browser before Grind asked for an account, they are moved up into it the first time you sign in, once. The front door at grind.html will write the lot out to a file you keep yourself, and read one back; deleting your account deletes all of it.':
+    'Dacă țineai rezultate în browserul ăsta înainte ca Grind să ceară un cont, sunt mutate în el la prima conectare, o singură dată. Pagina de la grind.html scrie tot într-un fișier pe care îl ții tu, și citește unul înapoi; dacă îți ștergi contul, se șterge tot.',
 }

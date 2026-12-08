@@ -1,5 +1,5 @@
 /**
- * The browser's own database, for the things worth not losing.
+ * The browser's own database.
  *
  * localStorage was always the wrong shape for a results log. It holds about
  * five megabytes of string, rewrites the whole array on every change, and is
@@ -7,9 +7,15 @@
  * few hundred tournaments disappear in one click. IndexedDB is bigger, keyed,
  * and survives more.
  *
- * Still local only. There is no server behind this and nothing leaves the
- * machine; it is the same promise the rest of the tools make, kept somewhere
- * sturdier.
+ * It survives more and it does not survive enough, which is what eventually
+ * moved Grind's four lists into an account: "bigger and keyed" is still one
+ * browser on one device, and a year of evenings is not a thing to keep in a
+ * place that a new laptop ends. So this is no longer where those lists live.
+ * It is where the copy of them lives — read once on the way up into an
+ * account, and written afterwards only with what the account has confirmed,
+ * so that a dropped connection shows somebody their results rather than an
+ * error. `grindLocal.ts` is the only thing that uses it, and the note at the
+ * top of that file is the one worth reading.
  *
  * Deliberately dumb: open, read all, write all, delete. Every decision worth
  * testing lives in the modules above this one, because a thin wrapper around

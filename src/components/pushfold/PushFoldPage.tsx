@@ -35,11 +35,9 @@ import {
   type IcmCallChart,
   type IcmShoveChart,
 } from '../../lib/icmPushFold'
-import { FEATURE_REVIEW_PUBLISHED, REVIEW_VARIABLE } from '../../lib/featureFlags'
 import { useT, type TranslateFn } from '../../lib/i18n'
 import { BackToMenu } from '../BackToMenu'
 import { Footer } from '../Footer'
-import { LocalOnlyBanner } from '../LocalOnlyBanner'
 import { RangeDialog } from '../equity/RangeDialog'
 import { DecisionGrid, DecisionLegend, type DecisionCell } from './DecisionGrid'
 import { DRILL_SIZE } from '../../lib/pushFoldDrill'
@@ -530,8 +528,6 @@ export function PushFoldPage() {
           )}
         </p>
 
-        <LocalOnlyBanner published={FEATURE_REVIEW_PUBLISHED} variable={REVIEW_VARIABLE} />
-
         <div className="mb-4 flex flex-wrap items-center gap-3">
           <div className="inline-flex rounded-lg border border-slate-800 bg-slate-900/60 p-1">
             {(['chart', 'drill'] as View[]).map((option) => (
@@ -552,9 +548,10 @@ export function PushFoldPage() {
           <p className="text-[11px] text-slate-500">
             {view === 'chart'
               ? t('Every hand, worked out, with the answer on screen.')
-              : t('{total} spots, one at a time, with the answer withheld until you have given yours.', {
-                  total: DRILL_SIZE,
-                })}
+              : t(
+                  'Rounds of {total} spots, one at a time, with the answer withheld until you have given yours.',
+                  { total: DRILL_SIZE },
+                )}
           </p>
         </div>
 

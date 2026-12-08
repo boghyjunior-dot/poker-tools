@@ -1,14 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { BackToMenu } from '../BackToMenu'
-import { LocalOnlyBanner } from '../LocalOnlyBanner'
-import { FEATURE_GRIND_PUBLISHED, GRIND_VARIABLE } from '../../lib/featureFlags'
 import {
   loadBankrollsFromDb,
   loadEntriesFromDb,
   saveBankrollsToDb,
   saveEntriesToDb,
 } from '../../lib/trackerStore'
-import type { LoadSource } from '../../lib/persisted'
+import { canSave, SAVE_DELAY_MS, type LoadSource } from '../../lib/persisted'
+import { explainGrindError } from '../../lib/grindErrors'
 import { SiteSelect, SiteTag } from '../SiteTag'
 import { siteOptions, UNKNOWN_SITE } from '../../lib/sites'
 import { loadLibraryFromDb, saveLibraryToDb } from '../../lib/libraryStore'
@@ -179,20 +178,26 @@ export function TrackerPage() {
       .then((plan) => {
         if (cancelled) return
         setEntries(plan.records)
-        setReady(true)
+        // Not simply true. A page showing the copy this browser kept, because
+        // the account could not be reached, must not save from it — that
+        // would replace a list nobody could read with a guess at it.
+        setReady(canSave(plan.source))
         setStorage({ kind: plan.source, count: plan.records.length })
+        if (plan.reason !== null && plan.reason !== undefined) setDbError(plan.reason)
         if (plan.writeBack) void saveEntriesToDb(plan.records)
         // Needs the log, so it waits for it rather than racing it.
         return loadLibraryFromDb(plan.records).then((saved) => {
           if (cancelled) return
           setLibrary(saved.records)
-          setLibraryReady(true)
+          setLibraryReady(canSave(saved.source))
         })
       })
       .catch((error: unknown) => {
         if (cancelled) return
-        setReady(true)
-        setDbError(error instanceof Error ? error.message : String(error))
+        // Deliberately not `setReady(true)`. A load that threw tells us
+        // nothing about what is in the account, and the one thing that must
+        // not happen next is this page saving the empty list it started with.
+        setDbError(explainGrindError(error))
       })
     return () => {
       cancelled = true
@@ -206,22 +211,18 @@ export function TrackerPage() {
     saveEntriesToDb(entries)
       .then((stored) => {
         setDbError(null)
-        // The count the database gives back, not the one we hoped for: a
-        // browser that accepts writes and keeps nothing says so right here.
+        // The count the account gives back, not the one we hoped for: a store
+        // that accepts a write and keeps nothing says so right here.
         setStorage({ kind: 'saved', count: stored })
         setMismatch(stored === entries.length ? null : { sent: entries.length, stored })
       })
-      .catch((error: unknown) =>
-        setDbError(error instanceof Error ? error.message : String(error)),
-      )
+      .catch((error: unknown) => setDbError(explainGrindError(error)))
   }, [entries, ready])
 
   // Not before the load, for the same reason as the log above.
   useEffect(() => {
     if (!libraryReady) return
-    saveLibraryToDb(library).catch((error: unknown) =>
-      setDbError(error instanceof Error ? error.message : String(error)),
-    )
+    saveLibraryToDb(library).catch((error: unknown) => setDbError(explainGrindError(error)))
   }, [library, libraryReady])
 
   // The bankrolls, read once, same order as the log: read, then allow saving.
@@ -234,13 +235,13 @@ export function TrackerPage() {
           Object.fromEntries(plan.records.map((roll) => [roll.id, String(roll.amount)])),
         )
         setMovedStart(plan.source === 'migrated')
-        setRollsReady(true)
+        setRollsReady(canSave(plan.source))
         if (plan.writeBack) void saveBankrollsToDb(plan.records)
       })
       .catch((error: unknown) => {
         if (cancelled) return
-        setRollsReady(true)
-        setDbError(error instanceof Error ? error.message : String(error))
+        // Same reasoning as the log above: no save after a load that failed.
+        setDbError(explainGrindError(error))
       })
     return () => {
       cancelled = true
@@ -255,11 +256,16 @@ export function TrackerPage() {
     return out
   }, [startText])
 
+  // Debounced, unlike the log: these are typed into rather than chosen, and
+  // every keystroke used to be a free local write. See `SAVE_DELAY_MS`.
   useEffect(() => {
     if (!rollsReady) return
-    saveBankrollsToDb(rolls).catch((error: unknown) =>
-      setDbError(error instanceof Error ? error.message : String(error)),
-    )
+    const timer = setTimeout(() => {
+      saveBankrollsToDb(rolls).catch((error: unknown) => setDbError(explainGrindError(error)))
+    }, SAVE_DELAY_MS)
+    return () => {
+      clearTimeout(timer)
+    }
   }, [rolls, rollsReady])
 
   const startingBankroll = startingTotal(rolls)
@@ -366,7 +372,6 @@ export function TrackerPage() {
     <div className="min-h-screen px-4 py-6">
       <div className="mx-auto w-full max-w-5xl">
         <BackToMenu href="./grind.html" label="Grind" className="mb-3" />
-        <LocalOnlyBanner published={FEATURE_GRIND_PUBLISHED} variable={GRIND_VARIABLE} className="mb-4" />
         <h1 className="text-3xl font-bold text-white">{t('Bankroll Tracker')}</h1>
         <p className="mb-6 max-w-2xl text-sm text-slate-400">
           {t(
@@ -631,7 +636,7 @@ export function TrackerPage() {
             {mismatch && (
               <p className="mt-3 rounded-md border border-rose-900 bg-rose-950/40 px-3 py-2 text-xs text-rose-300">
                 {t(
-                  'Saved {sent} results but the database reports {stored}. This browser is not keeping them — check whether it is set to clear site data on exit, or whether this is a private window.',
+                  'Saved {sent} results but your account reports {stored}. Something was refused rather than stored — reload to see what is actually there before adding more.',
                   mismatch,
                 )}
               </p>
@@ -639,14 +644,18 @@ export function TrackerPage() {
             {storage && !dbError && !mismatch && (
               <p className="mt-3 text-[11px] text-slate-600">
                 {storage.kind === 'saved'
-                  ? t('{n} saved in the database', { n: storage.count })
-                  : storage.kind === 'database'
-                    ? t('{n} loaded from the database', { n: storage.count })
+                  ? t('{n} saved in your account', { n: storage.count })
+                  : storage.kind === 'account'
+                    ? t('{n} in your account', { n: storage.count })
                     : storage.kind === 'migrated'
-                      ? t('{n} moved across from this browser\u2019s older storage', {
+                      ? t('{n} moved up out of this browser into your account', {
                           n: storage.count,
                         })
-                      : t('Nothing stored yet.')}
+                      : storage.kind === 'offline'
+                        ? t(
+                            'Showing the copy this browser kept. Nothing will save until your account can be reached again.',
+                          )
+                        : t('Nothing stored yet.')}
               </p>
             )}
             <button

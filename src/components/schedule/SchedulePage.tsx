@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BackToMenu } from '../BackToMenu'
-import { LocalOnlyBanner } from '../LocalOnlyBanner'
-import { FEATURE_GRIND_PUBLISHED, GRIND_VARIABLE } from '../../lib/featureFlags'
 import { SiteSelect, SiteTag } from '../SiteTag'
 import { siteOptions } from '../../lib/sites'
 import { alarmTestReport, canPlayAlarm, startAlarm } from '../../lib/alarmSound'
 import { entryFromTournament } from '../../lib/scheduleToTracker'
 import { appendEntryToDb } from '../../lib/trackerStore'
+import { canSave, SAVE_DELAY_MS } from '../../lib/persisted'
+import { explainGrindError } from '../../lib/grindErrors'
 import { Footer } from '../Footer'
 import { formatMoney } from '../../lib/formatNumber'
 import { useT } from '../../lib/i18n'
@@ -392,39 +392,49 @@ export function SchedulePage() {
     }
   }, [])
 
-  // One read, on mount: the database, or localStorage moved across from an
-  // older build, or the built-in cards on a first run.
+  // One read, on mount: the account, or whatever this browser still holds
+  // from an older build, or the built-in cards on a first run.
   useEffect(() => {
     let cancelled = false
     loadScheduleFromDb()
       .then((plan) => {
         if (cancelled) return
         setTournaments(plan.records)
-        setReady(true)
+        // Not simply true: a page showing the copy this browser kept, because
+        // the account could not be reached, must not then save from it.
+        setReady(canSave(plan.source))
+        if (plan.reason !== null && plan.reason !== undefined) setDbError(plan.reason)
         if (plan.writeBack) void saveScheduleToDb(plan.records)
       })
       .catch((error: unknown) => {
-        // The page still works for this session; it just will not survive the
-        // tab, and saying so beats letting you find out tomorrow.
+        // The page still works for this session; it just will not be kept,
+        // and saying so beats letting you find out tomorrow. Deliberately
+        // without opening the save path — see the note in the Tracker.
         if (cancelled) return
-        setReady(true)
-        setDbError(error instanceof Error ? error.message : String(error))
+        setDbError(explainGrindError(error))
       })
     return () => {
       cancelled = true
     }
   }, [])
 
-  // Every change goes straight to the database, but not before the load has
-  // returned: the first save would otherwise be the empty array above,
-  // written over whatever was really there.
+  // Every change goes to the account, but not before the load has returned:
+  // the first save would otherwise be the empty array above, written over
+  // whatever was really there.
+  //
+  // Debounced, because a row on this page is edited by typing into it — a
+  // name, a buy-in, a start time — and each of those keystrokes used to be a
+  // free local write. See `SAVE_DELAY_MS`.
   useEffect(() => {
     if (!ready) return
-    saveScheduleToDb(tournaments)
-      .then(() => setDbError(null))
-      .catch((error: unknown) =>
-        setDbError(error instanceof Error ? error.message : String(error)),
-      )
+    const timer = setTimeout(() => {
+      saveScheduleToDb(tournaments)
+        .then(() => setDbError(null))
+        .catch((error: unknown) => setDbError(explainGrindError(error)))
+    }, SAVE_DELAY_MS)
+    return () => {
+      clearTimeout(timer)
+    }
   }, [tournaments, ready])
 
   const views = useMemo(
@@ -621,7 +631,6 @@ export function SchedulePage() {
     <div className="min-h-screen px-4 py-6">
       <div className="mx-auto w-full max-w-5xl">
         <BackToMenu href="./grind.html" label="Grind" className="mb-3" />
-        <LocalOnlyBanner published={FEATURE_GRIND_PUBLISHED} variable={GRIND_VARIABLE} className="mb-4" />
         <h1 className="text-3xl font-bold text-white">{t('Schedule')}</h1>
         <p className="mb-6 max-w-2xl text-sm text-slate-400">
           {t(

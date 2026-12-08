@@ -1,8 +1,6 @@
 import {
   FEATURE_CIRCUIT_ENABLED,
   FEATURE_CIRCUIT_PUBLISHED,
-  FEATURE_GRIND_ENABLED,
-  FEATURE_GRIND_PUBLISHED,
   FEATURE_KNOWLEDGE_ENABLED,
   FEATURE_KNOWLEDGE_PUBLISHED,
   FEATURE_PRACTICE_ENABLED,
@@ -395,11 +393,10 @@ const TOOL_SECTIONS: Section[] = [
         href: 'pushfold.html',
         icon: <PushFoldIcon />,
         title: 'Push or Fold',
-        ...local(FEATURE_REVIEW_ENABLED, FEATURE_REVIEW_PUBLISHED),
         description:
           'The EV of shoving every hand, in chips, against the ranges behind you — and the solved ranges heads-up.',
         accent: 'border-emerald-800/60 hover:border-emerald-600/80',
-        status: 'in-review',
+        status: 'done',
       },
       {
         href: 'bankroll.html',
@@ -476,15 +473,16 @@ const TOOL_SECTIONS: Section[] = [
     // door of their own at grind.html, which is where the backup lives; the
     // cards here go straight to the screens, because a schedule you open
     // every evening should not be two clicks away.
+    //
+    // The only three on this page that ask you to sign in, because they are
+    // the only three with anything to keep for you.
     name: 'Grind',
-    enabled: FEATURE_GRIND_ENABLED,
-    blurb: 'Your tournament schedule, your results, and what they add up to.',
+    blurb: 'Your tournament schedule, your results, and what they add up to — kept in your account.',
     tools: [
       {
         href: 'schedule.html',
         icon: <ScheduleIcon />,
         title: 'Schedule',
-        ...local(FEATURE_GRIND_ENABLED, FEATURE_GRIND_PUBLISHED),
         description:
           'Tonight’s card: what you are playing, what you have passed on, and an alarm before late registration shuts.',
         accent: 'border-green-800/60 hover:border-green-600/80',
@@ -494,7 +492,6 @@ const TOOL_SECTIONS: Section[] = [
         href: 'tracker.html',
         icon: <TrackerIcon />,
         title: 'Bankroll Tracker',
-        ...local(FEATURE_GRIND_ENABLED, FEATURE_GRIND_PUBLISHED),
         description:
           'Every result you have logged, and what it adds up to — profit, ROI, ITM, and the worst stretch you have sat through.',
         accent: 'border-green-800/60 hover:border-green-600/80',
@@ -504,7 +501,6 @@ const TOOL_SECTIONS: Section[] = [
         href: 'stats.html',
         icon: <StatsIcon />,
         title: 'Stats',
-        ...local(FEATURE_GRIND_ENABLED, FEATURE_GRIND_PUBLISHED),
         description:
           'The same results read sideways: which stakes you are beating, which rooms earn their hours, and how this month compares.',
         accent: 'border-green-800/60 hover:border-green-600/80',

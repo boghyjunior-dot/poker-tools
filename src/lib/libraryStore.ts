@@ -1,5 +1,5 @@
 /**
- * The tournaments you play, in the database.
+ * The tournaments you play, in the account.
  *
  * Same shape as the other two stores, with one difference: it has a seed.
  * Nobody should have to type in thirty tournaments they have already logged
@@ -12,7 +12,9 @@
  * back, which is the library learning rather than the library ignoring you.
  */
 
-import { readAll, writeAll, indexedDbAvailable } from './localDb'
+import { replaceInCloud } from './cloudDb'
+import { readFromAccount } from './grindAccount'
+import { claimLocalCopyIfAny, keepLocalCopy, readLocalCopy } from './grindLocal'
 import { planLoad, type LoadPlan } from './persisted'
 import {
   libraryFromEntries,
@@ -51,26 +53,28 @@ function markSeeded(): void {
 export async function loadLibraryFromDb(
   entries: readonly Entry[],
 ): Promise<LoadPlan<SavedTournament>> {
-  const fromDatabase = indexedDbAvailable()
-    ? parseStoredLibrary(await readAll<SavedTournament>('library').catch(() => []))
-    : []
+  const inBrowser = await readLocalCopy<SavedTournament>('library', parseStoredLibrary)
+  claimLocalCopyIfAny(inBrowser.length)
+
+  const account = await readFromAccount<SavedTournament>('library', parseStoredLibrary)
 
   const plan = planLoad<SavedTournament>({
-    fromDatabase,
-    // Nothing to migrate: this list has never lived in localStorage.
-    fromLegacy: [],
+    fromAccount: account.records,
+    // This list has never lived in localStorage, so the browser's only copy
+    // is the IndexedDB one above.
+    fromBrowser: inBrowser,
+    offline: inBrowser,
     seed: () => libraryFromEntries(entries),
     seeded: seeded(),
   })
 
   if (plan.source === 'seeded') markSeeded()
-  return plan
+  return { ...plan, reason: account.reason }
 }
 
-/** Replace the stored library, and report what the database kept. */
+/** Replace the stored library, and report what the account kept. */
 export async function saveLibraryToDb(library: readonly SavedTournament[]): Promise<number> {
-  if (!indexedDbAvailable()) throw new Error('This browser has no database to save to.')
-  await writeAll('library', library)
-  const stored = await readAll<SavedTournament>('library')
-  return stored.length
+  const stored = await replaceInCloud('library', library)
+  keepLocalCopy('library', library)
+  return stored
 }

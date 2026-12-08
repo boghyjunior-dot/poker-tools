@@ -7,10 +7,12 @@
  * hang a context off — each page mounts its own React tree, and a plain
  * module is the only thing all of them can share.
  *
- * Signing in is the only thing accounts do today. There is no data sync yet,
- * so nothing here reads or writes a table, and the honest description of an
- * account right now is "the site knows your name on more than one device".
- * That is worth saying plainly in the interface rather than implying more.
+ * Signing in used to be the only thing accounts did. It is not any more:
+ * Grind — the schedule, the results log and the stats read off it — asks for
+ * an account and keeps what you put in it in `grind_records`, because those
+ * four lists are the only things on this site that cannot be worked out
+ * again. Everything else is still worked out in the browser and still forgets
+ * itself, signed in or not, and the privacy page says which is which.
  */
 
 import { useSyncExternalStore } from 'react'
@@ -166,6 +168,21 @@ function snapshot(): AuthState {
 /** The signed-in user, or who is being asked about. */
 export function useAuth(): AuthState {
   return useSyncExternalStore(subscribe, snapshot, () => INITIAL)
+}
+
+/**
+ * Who is signed in, for code that is not a component.
+ *
+ * The stores need this and cannot use the hook. Reading the module value
+ * directly is safe for them because they only ever run behind
+ * `SignInRequired`, which does not render the page until the answer is
+ * settled — so by the time a store asks, there is somebody to name.
+ *
+ * Null means nobody, which every caller has to handle anyway: a tab left
+ * open while the session expires is exactly that.
+ */
+export function signedInUserId(): string | null {
+  return state.status === 'signed-in' ? state.user?.id ?? null : null
 }
 
 function messageFor(error: unknown): string {

@@ -13,17 +13,14 @@
  *
  * Four categories, because they answer four different questions: what do I
  * practise, what do I work out, what am I competing in, and what am I keeping
- * a record of. Everything else the suite has — the roadmap, the preflop
+ * a record of. The last of those is the only one that asks for an account,
+ * because it is the only one that keeps anything. Everything else the suite has — the roadmap, the preflop
  * charts, the quiz, mystery bounty, push or fold, the Circuit — stays one
  * press away in the full toolbox at `home.html`, which the bar links to as
  * well. The categories are the shortcuts, not the inventory.
  */
 
-import {
-  FEATURE_GRIND_ENABLED,
-  FEATURE_GRIND_PUBLISHED,
-  FEATURE_PRACTICE_ENABLED,
-} from './featureFlags'
+import { FEATURE_PRACTICE_ENABLED } from './featureFlags'
 
 /** Which drawing to put next to an item. See `MenuIcon`. */
 export type IconName =
@@ -68,18 +65,6 @@ export interface MenuCategory {
   /** What the whole category is for, on the launch page. */
   blurb: string
   items: MenuItem[]
-}
-
-/**
- * A page held back by a flag, as the menu sees it.
- *
- * Two flags rather than one, and they are not the same question. `enabled`
- * asks whether the page exists in this build at all; `localOnly` is the
- * badge, and is the exact inverse of published — it says the thing you are
- * looking at is one the live site has not got.
- */
-function held(enabled: boolean, published: boolean) {
-  return { enabled, localOnly: !published }
 }
 
 /** A page that always ships. */
@@ -169,28 +154,28 @@ export const MENU: MenuCategory[] = [
   {
     id: 'grind',
     name: 'Grind',
-    blurb: 'The three tools that keep what you put in them — in this browser, on this device.',
+    blurb: 'The three tools that keep what you put in them — in your account, on every device.',
     items: [
       {
         href: './schedule.html',
         title: 'Schedule',
         blurb: 'Tonight’s card, with an alarm before late registration shuts.',
         icon: 'schedule',
-        ...held(FEATURE_GRIND_ENABLED, FEATURE_GRIND_PUBLISHED),
+        ...SHIPPED,
       },
       {
         href: './tracker.html',
         title: 'Bankroll Tracker',
         blurb: 'Every result you have logged: profit, ROI, ITM, worst stretch.',
         icon: 'tracker',
-        ...held(FEATURE_GRIND_ENABLED, FEATURE_GRIND_PUBLISHED),
+        ...SHIPPED,
       },
       {
         href: './stats.html',
         title: 'Stats',
         blurb: 'The same results read sideways, by stake, room and month.',
         icon: 'stats',
-        ...held(FEATURE_GRIND_ENABLED, FEATURE_GRIND_PUBLISHED),
+        ...SHIPPED,
       },
     ],
   },

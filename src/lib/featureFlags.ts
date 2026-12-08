@@ -56,9 +56,9 @@ export const FEATURE_ROADMAP_PUBLISHED = isPublished(import.meta.env, ROADMAP_VA
 export const REVIEW_VARIABLE = 'VITE_PUBLISH_IN_REVIEW'
 
 /**
- * Mystery Bounty and Push or Fold are still being checked, so they run
- * locally and stay off the live site until the review is finished. The Equity
- * Calculator used to sit behind this flag too, and shipped once its review
+ * Mystery Bounty is still being checked, so it runs locally and stays off the
+ * live site until that review is finished. The Equity Calculator and Push or
+ * Fold both sat behind this flag too, and each shipped once its own review
  * closed.
  */
 export const FEATURE_REVIEW_ENABLED = isEnabled(import.meta.env, REVIEW_VARIABLE)
@@ -118,22 +118,25 @@ export const FEATURE_KNOWLEDGE_ENABLED = isEnabled(import.meta.env, KNOWLEDGE_VA
 /** True once the knowledge tools are set to ship. */
 export const FEATURE_KNOWLEDGE_PUBLISHED = isPublished(import.meta.env, KNOWLEDGE_VARIABLE)
 
-export const GRIND_VARIABLE = 'VITE_PUBLISH_GRIND'
-
-/**
- * Grind — Schedule, the Bankroll Tracker and Stats — runs locally until it is
- * deliberately let out.
+/*
+ * Grind — the front door, Schedule, the Bankroll Tracker and Stats — had a
+ * flag here, VITE_PUBLISH_GRIND, and no longer does.
  *
- * These are the only tools that keep what is put into them, which makes
- * shipping them a different kind of decision from shipping a calculator:
- * once somebody has a year of results in a page, that page cannot quietly
- * change shape or go away. So the four pages share one variable and stay
- * off the live site until that is a promise worth making.
+ * It was held back because these are the only tools that keep what is put
+ * into them, which makes shipping them a different kind of decision from
+ * shipping a calculator: once somebody has a year of results in a page, that
+ * page cannot quietly change shape or go away. And the only place those
+ * results went was one browser's IndexedDB — one device deep, gone with a
+ * cleared cache. Inviting anybody to build a year of evenings into that was
+ * the promise not worth making.
+ *
+ * What changed is not the confidence, it is the storage. The four pages ask
+ * for an account and keep their lists in it; see
+ * supabase/migrations/0006_grind.sql. So they ship like any other page, and
+ * what they still need — a Supabase project with that SQL run against it —
+ * they say for themselves when it is missing, the same way the leaderboard
+ * does.
  */
-export const FEATURE_GRIND_ENABLED = isEnabled(import.meta.env, GRIND_VARIABLE)
-
-/** True once Grind is set to ship. */
-export const FEATURE_GRIND_PUBLISHED = isPublished(import.meta.env, GRIND_VARIABLE)
 
 export const CIRCUIT_VARIABLE = 'VITE_PUBLISH_CIRCUIT'
 

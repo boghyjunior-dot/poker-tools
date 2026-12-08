@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { BackToMenu } from '../BackToMenu'
-import { LocalOnlyBanner } from '../LocalOnlyBanner'
-import { FEATURE_GRIND_PUBLISHED, GRIND_VARIABLE } from '../../lib/featureFlags'
 import { Footer } from '../Footer'
 import { SiteTag } from '../SiteTag'
 import { formatCompact, formatMoney } from '../../lib/formatNumber'
 import { useT } from '../../lib/i18n'
 import { loadEntriesFromDb } from '../../lib/trackerStore'
+import { explainGrindError } from '../../lib/grindErrors'
 import type { Entry } from '../../lib/tracker'
 import {
   byBuyIn,
@@ -166,6 +165,16 @@ export function StatsPage() {
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
   const [error, setError] = useState<string | null>(null)
   /**
+   * Set when the account could not be read and these are the copy this
+   * browser kept.
+   *
+   * Still worth drawing: a month of charts off a copy taken this morning is
+   * far more use than an error where the charts should be. It is not worth
+   * drawing silently, though — somebody reading an ROI needs to know it might
+   * be missing last night.
+   */
+  const [stale, setStale] = useState(false)
+  /**
    * Money or buy-ins on the curve.
    *
    * Money is what landed in the account and buy-ins is whether you played
@@ -180,12 +189,22 @@ export function StatsPage() {
       .then((plan) => {
         if (cancelled) return
         setEntries(plan.records)
+        setStale(plan.source === 'offline')
+        // Nothing read and nothing kept locally either: that is a failure
+        // rather than an empty log, and saying "nothing logged yet" to
+        // somebody with four hundred tournaments would be the worse lie.
+        if (plan.source === 'offline' && plan.records.length === 0) {
+          setState('failed')
+          setError(plan.reason ?? null)
+          return
+        }
+        if (plan.reason !== null && plan.reason !== undefined) setError(plan.reason)
         setState('ready')
       })
       .catch((cause: unknown) => {
         if (cancelled) return
         setState('failed')
-        setError(cause instanceof Error ? cause.message : String(cause))
+        setError(explainGrindError(cause))
       })
     return () => {
       cancelled = true
@@ -211,7 +230,6 @@ export function StatsPage() {
     <div className="min-h-screen px-4 py-6">
       <div className="mx-auto w-full max-w-5xl">
         <BackToMenu href="./grind.html" label="Grind" className="mb-3" />
-        <LocalOnlyBanner published={FEATURE_GRIND_PUBLISHED} variable={GRIND_VARIABLE} className="mb-4" />
         <h1 className="text-3xl font-bold text-white">{t('Stats')}</h1>
         <p className="mb-6 max-w-2xl text-sm text-slate-400">
           {t(
@@ -222,6 +240,16 @@ export function StatsPage() {
         {state === 'failed' && (
           <Panel className="border-rose-900 bg-rose-950/30">
             <p className="text-sm text-rose-300">{t('Could not read the results: {reason}', { reason: error ?? '' })}</p>
+          </Panel>
+        )}
+
+        {stale && state === 'ready' && (
+          <Panel className="mb-4 border-amber-900/60 bg-amber-950/30">
+            <p className="text-sm text-amber-300">
+              {t(
+                'Your account could not be reached, so these are read off the copy this browser kept. Anything logged elsewhere since is missing from them.',
+              )}
+            </p>
           </Panel>
         )}
 

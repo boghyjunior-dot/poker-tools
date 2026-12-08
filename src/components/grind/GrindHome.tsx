@@ -1,7 +1,10 @@
+import { useState } from 'react'
 import { useT } from '../../lib/i18n'
+import { signInWithGoogle, useAuth } from '../../lib/auth'
+import { authIsConfigured } from '../../lib/supabase'
+import { rememberReturn, thisPage } from '../../lib/returnTo'
+import { GoogleButton } from '../auth/GoogleButton'
 import { BackToMenu } from '../BackToMenu'
-import { LocalOnlyBanner } from '../LocalOnlyBanner'
-import { FEATURE_GRIND_PUBLISHED, GRIND_VARIABLE } from '../../lib/featureFlags'
 import { Footer } from '../Footer'
 import { BackupPanel } from '../session/BackupPanel'
 
@@ -16,15 +19,17 @@ import { BackupPanel } from '../session/BackupPanel'
  *
  * This used to be a separate app called Snap Cash, run locally on its own
  * port and never deployed, on the reasoning that a database should not live
- * on a static site. That reasoning did not hold: the database is IndexedDB,
- * which is the visitor's own browser wherever the page was served from, and
- * the published tools had been keeping work in browser storage all along. It
- * was renamed on the way in because every field in it is a tournament's —
- * buy-in, bounties, ITM, finishing position — and "cash" means the other game.
+ * on a static site. That reasoning did not hold: the published tools had been
+ * keeping work in browser storage all along. It was renamed on the way in
+ * because every field in it is a tournament's — buy-in, bounties, ITM,
+ * finishing position — and "cash" means the other game.
  *
- * What did not change is where the data is: in one browser, on one device,
- * uploaded nowhere. The page says so in plain words, because somebody is
- * going to put a year of results in here.
+ * What did change, and what shipping these pages was waiting on, is where the
+ * data goes. IndexedDB is one browser on one device, and a year of results
+ * that a cleared cache can take is not something to invite anybody to build.
+ * So Grind asks for an account and keeps the four lists in it — and the
+ * backup panel below is still here, because the one copy that is not on
+ * somebody else's computer is worth having too.
  */
 
 interface Tool {
@@ -86,19 +91,76 @@ const TOOLS: Tool[] = [
   },
 ]
 
+/**
+ * The way in, for somebody who is not signed in yet.
+ *
+ * On this page rather than in front of it, because the cards above it are the
+ * answer to "what is Grind" and that question is worth answering before the
+ * one about an account. The three screens themselves are behind
+ * `SignInRequired`, which says the same thing again at the door.
+ */
+function SignIn() {
+  const t = useT()
+  const [busy, setBusy] = useState(false)
+
+  if (!authIsConfigured()) {
+    return (
+      <section className="mt-8 rounded-lg border border-slate-800 bg-slate-950/50 p-4">
+        <h2 className="text-sm font-semibold text-slate-200">{t('Where this is kept')}</h2>
+        <p className="mt-1 text-[13px] leading-relaxed text-slate-500">
+          {t(
+            'These three keep what you put into them in your account, and this build of the site has no accounts set up — so there is nowhere to keep it.',
+          )}
+        </p>
+      </section>
+    )
+  }
+
+  return (
+    <section className="mt-8 rounded-lg border border-slate-800 bg-slate-950/50 p-5">
+      <h2 className="text-sm font-semibold text-slate-200">{t('Sign in to use these')}</h2>
+      <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-slate-500">
+        {t(
+          'These are the only tools on the site that keep anything, and what they keep — a schedule you mark up, a results log built over a year — is worth more than the browser it was typed into. So it goes in your account instead: the same list on your phone as on this screen, and still there after you clear your cache.',
+        )}
+      </p>
+      <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-slate-500">
+        {t(
+          'If you have been keeping results in this browser already, they are moved up the first time you sign in. Nothing else on the site asks for an account.',
+        )}
+      </p>
+      <div className="mt-4">
+        <GoogleButton
+          busy={busy}
+          onClick={() => {
+            setBusy(true)
+            rememberReturn(thisPage())
+            void signInWithGoogle().finally(() => {
+              setBusy(false)
+            })
+          }}
+        />
+      </div>
+    </section>
+  )
+}
+
 export function GrindHome() {
   const t = useT()
+  // Read rather than asserted: this page is in front of the door, not behind
+  // it, so a signed-out visitor is the normal case here.
+  const { status, user } = useAuth()
+  const signedIn = status === 'signed-in'
 
   return (
     <div className="min-h-screen px-4 py-6">
       <div className="mx-auto w-full max-w-3xl">
         <BackToMenu href="./home.html" className="mb-3" />
-        <LocalOnlyBanner published={FEATURE_GRIND_PUBLISHED} variable={GRIND_VARIABLE} className="mb-4" />
         <header className="mb-8">
           <h1 className="text-4xl font-bold text-white">{t('Grind')}</h1>
           <p className="mt-2 max-w-xl text-sm text-slate-400">
             {t(
-              'Your tournament schedule, your results, and what they add up to — kept in this browser, on this device.',
+              'Your tournament schedule, your results, and what they add up to — kept in your account, so they are the same on every device you open them on.',
             )}
           </p>
         </header>
@@ -136,21 +198,36 @@ export function GrindHome() {
           </p>
         )}
 
-        <section className="mt-8 rounded-lg border border-slate-800 bg-slate-950/50 p-4">
-          <h2 className="text-sm font-semibold text-slate-200">{t('Where this is kept')}</h2>
-          <p className="mt-1 text-[13px] leading-relaxed text-slate-500">
-            {t(
-              'Everything you put in here is stored by your own browser, on this device. It is not uploaded anywhere, and it does not follow you to another phone or computer.',
-            )}
-          </p>
-          <p className="mt-2 text-[13px] leading-relaxed text-slate-500">
-            {t(
-              'That also means clearing this site’s data in your browser deletes it, with nobody to ask for it back. The backup below is the only copy that is not in this browser, so take one now and then.',
-            )}
-          </p>
-        </section>
+        {/* Both of these need an account to say anything true, and the backup
+            panel needs one to read at all, so a visitor gets the way in
+            instead. */}
+        {signedIn ? (
+          <>
+            <section className="mt-8 rounded-lg border border-slate-800 bg-slate-950/50 p-4">
+              <h2 className="text-sm font-semibold text-slate-200">{t('Where this is kept')}</h2>
+              <p className="mt-1 text-[13px] leading-relaxed text-slate-500">
+                {t(
+                  'Everything you put in here is stored against your account, {email}, and is readable by nobody else. Clearing your browser’s data no longer takes it with it, and it is the same list on your phone as on this screen.',
+                  { email: user?.email ?? '' },
+                )}
+              </p>
+              <p className="mt-2 text-[13px] leading-relaxed text-slate-500">
+                {t(
+                  'Grind is the only part of this site that stores anything away from your own machine. Every other tool still works out its answer in the browser and forgets it, signed in or not.',
+                )}
+              </p>
+              <p className="mt-2 text-[13px] leading-relaxed text-slate-500">
+                {t(
+                  'A backup is still worth taking. It is the one copy that is neither in this browser nor on somebody else’s computer, and it is also how you would move a results log somewhere this site is not.',
+                )}
+              </p>
+            </section>
 
-        <BackupPanel />
+            <BackupPanel />
+          </>
+        ) : (
+          <SignIn />
+        )}
 
         <Footer />
       </div>
