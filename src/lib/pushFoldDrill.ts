@@ -13,13 +13,21 @@
  * opponents as the chart — so a hand the drill marks wrong is a hand the
  * chart folds, and the two can never come to disagree.
  *
- * What this module does own is which hundred spots you are asked. A hundred
- * hands drawn uniformly is a hundred easy folds: at ten big blinds most of
- * the matrix is not close to the line, and being told that 72o folds ninety
- * times teaches nothing. So the draw is stratified over the stack depths and
- * table sizes the tool supports, and within each spot it leans hard on the
- * hands sitting nearest the break-even point — which are exactly the hands
- * people get wrong.
+ * What this module does own is which spots you are asked. A hand drawn
+ * uniformly is an easy fold: at ten big blinds most of the matrix is not
+ * close to the line, and being told that 72o folds ninety times teaches
+ * nothing. So the draw is stratified over the stack depths and table sizes
+ * the tool supports, and within each spot it leans hard on the hands sitting
+ * nearest the break-even point — which are exactly the hands people get
+ * wrong.
+ *
+ * A round is ten of them rather than a hundred. Nothing was taken out: every
+ * depth, table size, seat and ante shape is still in the pool and still
+ * drawn from. What changed is how much you are asked to sit through before
+ * the score comes back, because a hundred-hand run is a twenty-minute
+ * commitment that mostly gets abandoned half way, and a score you never see
+ * teaches nothing at all. Ten is a coffee's worth, and the pool is big
+ * enough that two rounds are never the same questions.
  */
 
 import { pick, type Weighted } from './seededRandom'
@@ -36,8 +44,8 @@ import {
 } from './pushFold'
 import { callingRangeFor, cellIndexOf } from './pushFoldRanges'
 
-/** A hundred hands, which is what the page offers and what a run is. */
-export const DRILL_SIZE = 100
+/** A round: ten hands, which is what the page offers and what a run is. */
+export const DRILL_SIZE = 10
 
 /**
  * The depths a run covers.
@@ -53,11 +61,11 @@ export const DRILL_STACKS: readonly number[] = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13
 /**
  * The table sizes a run covers, biggest first.
  *
- * The order matters, because a hundred hands does not divide evenly into the
- * depths times the sizes and the ones at the front of the list get the
- * leftover. The big tables want it: eight-handed has seven seats to cover and
- * heads-up has one, so dealing them the same number of hands asks about
- * under the gun once a run and about the small blind thirty times.
+ * The order matters, because a round does not always divide evenly between
+ * them and the ones at the front of the list get the leftover. The big
+ * tables want it: eight-handed has seven seats to cover and heads-up has
+ * one, so dealing them the same number of hands asks about under the gun
+ * once in a blue moon and about the small blind constantly.
  */
 export const DRILL_TABLES: readonly number[] = [8, 6, 4, 3, 2]
 
@@ -261,58 +269,92 @@ export function chooseCell(
   return { hand: cell.label, band: takeEdge ? 'edge' : 'clear' }
 }
 
+/** A copy, shuffled. Fisher-Yates, off the run's own random. */
+function shuffled<T>(items: readonly T[], random: () => number): T[] {
+  const out = [...items]
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1))
+    const held = out[i]
+    out[i] = out[j]
+    out[j] = held
+  }
+  return out
+}
+
 /**
- * Deal a run.
+ * How many of a round each table size gets, biggest first taking the
+ * remainder.
  *
- * The stack depths, the table sizes and the seats are walked rather than
- * rolled, so a run cannot come out all heads-up, all twelve big blinds or all
- * small blind: every depth on the list appears, every table size with it, and
- * every seat that table deals. Rolling the seat instead buried the early
- * positions — the small blind is a seat at every table size and under the gun
- * is a seat at one, so uniform draws asked about UTG roughly once in a
- * hundred. The walk starts at a random seat, so two runs are not the same
- * hundred spots.
+ * Ten over five sizes is two each, which is the case that matters. The
+ * remainder goes to the front of the list because {@link DRILL_TABLES} is
+ * ordered biggest first and the big tables have the most seats to cover.
+ */
+export function tableShare(size: number, tables: readonly number[] = DRILL_TABLES): number[] {
+  const wanted = Math.max(0, Math.floor(size))
+  const base = Math.floor(wanted / tables.length)
+  const extra = wanted % tables.length
+  return tables.map((_, index) => base + (index < extra ? 1 : 0))
+}
+
+/**
+ * Deal a round.
  *
- * Only that offset, the ante and the hand are drawn, and the finished list is
- * shuffled so the depths do not climb in a ladder you can learn.
+ * Every table size appears in every round, and the depths inside each are
+ * drawn without replacement, so a round cannot come out all heads-up, all
+ * twelve big blinds or all small blind. That is the part worth protecting:
+ * ten hands is few enough that an unlucky uniform draw really could ask the
+ * same question ten times, and a round of ten identical spots is the version
+ * of this that would teach nothing.
+ *
+ * What a round cannot do is cover everything — there are thirteen depths and
+ * only ten questions, which is the trade a short round makes. Nothing is
+ * taken out of the pool to achieve it: the depths left out of this round are
+ * the ones most likely to come up in the next, because each round reshuffles
+ * from the full list rather than continuing where the last one stopped.
+ *
+ * The seat walks rather than rolls, from a random offset. Rolling it buried
+ * the early positions — the small blind is a seat at every table size and
+ * under the gun is a seat at one, so uniform draws asked about UTG roughly
+ * once in a hundred.
  */
 export function dealDrill(size: number = DRILL_SIZE, random: () => number = Math.random): DrillHand[] {
   const wanted = Math.max(0, Math.floor(size))
   const hands: DrillHand[] = []
   const seatOffset = Math.floor(random() * POSITIONS.length)
+  const share = tableShare(wanted)
 
-  for (let i = 0; hands.length < wanted && i < wanted * 4; i++) {
-    const heroStack = DRILL_STACKS[i % DRILL_STACKS.length]
-    const players = DRILL_TABLES[Math.floor(i / DRILL_STACKS.length) % DRILL_TABLES.length]
+  for (let index = 0; index < DRILL_TABLES.length; index++) {
+    const players = DRILL_TABLES[index]
     const seats = shovingSeats(players)
-    const heroPosition = seats[(i + seatOffset) % seats.length]
-    const { ante, anteMode } = pick(random, DRILL_ANTES)
+    let depths = shuffled(DRILL_STACKS, random)
+    let taken = 0
 
-    const spot: DrillSpot = { players, heroPosition, heroStack, ante, anteMode }
-    const table = tableSpot(spot)
-    const chosen = chooseCell(shoveChart(table, callRangesFor(table)).cells, random)
-    // A spot where every hand sits inside the table's own margin has no
-    // question in it. Dropping it and moving on costs one slot of a hundred.
-    if (chosen) {
+    // Twice round the depth list before giving up on a table size. A spot
+    // where every hand sits inside the equity table's own margin has no
+    // question in it, and at four big blinds heads-up there are a few.
+    for (let attempt = 0; taken < share[index] && attempt < DRILL_STACKS.length * 2; attempt++) {
+      if (depths.length === 0) depths = shuffled(DRILL_STACKS, random)
+      const heroStack = depths.pop() as number
+      const heroPosition = seats[(hands.length + seatOffset) % seats.length]
+      const { ante, anteMode } = pick(random, DRILL_ANTES)
+
+      const spot: DrillSpot = { players, heroPosition, heroStack, ante, anteMode }
+      const table = tableSpot(spot)
+      const chosen = chooseCell(shoveChart(table, callRangesFor(table)).cells, random)
+      if (!chosen) continue
+
       hands.push({
         spot,
         hand: chosen.hand,
         band: chosen.band,
         suits: dealSuits(chosen.hand, random),
       })
+      taken += 1
     }
   }
 
-  // Fisher-Yates, so the walk through the depths is not the order they are
-  // asked in.
-  for (let i = hands.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1))
-    const held = hands[i]
-    hands[i] = hands[j]
-    hands[j] = held
-  }
-
-  return hands
+  // So the table sizes are not asked in the order they were dealt.
+  return shuffled(hands, random)
 }
 
 /** A fresh run, dealt and unanswered. */

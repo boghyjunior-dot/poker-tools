@@ -154,7 +154,7 @@ function Summary({
           onClick={onRestart}
           className="mt-4 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-500"
         >
-          {t('Start again')}
+          {t('Another {count} hands', { count: summary.total })}
         </button>
       </section>
 
@@ -217,7 +217,7 @@ function Summary({
 }
 
 /**
- * A hundred spots, one at a time.
+ * A round of spots, one at a time.
  *
  * Everything that decides anything is in `pushFoldDrill.ts`: the draw, the
  * marking and the run itself. This holds which question is on screen and
@@ -225,7 +225,7 @@ function Summary({
  * needs that is not the drill.
  *
  * The run is written to the browser after every answer, so closing the page
- * sixty hands in does not throw sixty hands away. What is not kept is the
+ * six hands in does not throw six hands away. What is not kept is the
  * verdict on screen — come back and you are asked the next question, not
  * shown the last answer again.
  */
@@ -416,7 +416,7 @@ export function PushFoldDrill() {
 
       <p className="text-[11px] leading-relaxed text-slate-500">
         {t(
-          'Every answer comes from the same engine the chart runs, against the same ranges, so a hand marked wrong here is a hand the chart folds. A run of {total} is drawn across the stack depths and table sizes the tool covers, leaning on the hands nearest the line — and it is kept as you go, so you can come back to it.',
+          'Every answer comes from the same engine the chart runs, against the same ranges, so a hand marked wrong here is a hand the chart folds. A round is {total} hands drawn from every stack depth and table size the tool covers, leaning on the hands nearest the line — and it is kept as you go, so you can come back to it.',
           { total: DRILL_SIZE },
         )}
       </p>

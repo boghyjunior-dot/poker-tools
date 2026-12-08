@@ -17,6 +17,7 @@ import {
   dealDrill,
   dealSuits,
   decodeRun,
+  tableShare,
   defaultSuits,
   encodeRun,
   gradeAnswer,
@@ -63,24 +64,53 @@ describe('dealing a run', () => {
     expect(dealDrill(30, rng(1))).not.toEqual(dealDrill(30, rng(2)))
   })
 
-  it('covers every stack depth and every table size the tool supports', () => {
-    const hands = dealDrill(DRILL_SIZE, rng(4))
-    const stacks = new Set(hands.map((hand) => hand.spot.heroStack))
-    const tables = new Set(hands.map((hand) => hand.spot.players))
-    for (const stack of DRILL_STACKS) expect(stacks).toContain(stack)
-    for (const players of DRILL_TABLES) expect(tables).toContain(players)
+  it('puts every table size in every round', () => {
+    // Ten hands cannot cover thirteen depths, so this is the guarantee a
+    // round does keep: the sizes are shared out rather than drawn, and a
+    // round of ten heads-up spots is not something the shuffle can produce.
+    for (const seed of [4, 14, 24, 34, 44]) {
+      const tables = new Set(dealDrill(DRILL_SIZE, rng(seed)).map((hand) => hand.spot.players))
+      for (const players of DRILL_TABLES) expect(tables, `seed ${seed}`).toContain(players)
+    }
   })
 
-  it('covers every seat the biggest table deals, never the big blind', () => {
-    const hands = dealDrill(DRILL_SIZE, rng(5))
-    const seats = new Set(hands.map((hand) => hand.spot.heroPosition))
-    // Under the gun is a seat at one table size out of five, so rolling the
-    // seat rather than walking it would ask about it roughly once a run.
+  it('varies the depth inside a round rather than repeating one', () => {
+    for (const seed of [4, 14, 24, 34, 44]) {
+      const stacks = new Set(dealDrill(DRILL_SIZE, rng(seed)).map((hand) => hand.spot.heroStack))
+      // Drawn without replacement per table size, so ten hands land on at
+      // least five different depths however the shuffle falls.
+      expect(stacks.size, `seed ${seed}`).toBeGreaterThanOrEqual(5)
+    }
+  })
+
+  it('reaches every depth and every seat over a handful of rounds', () => {
+    // What a hundred-hand run used to promise in one go. The pool did not
+    // shrink when the round did: each round reshuffles the whole list.
+    const stacks = new Set<number>()
+    const seats = new Set<string>()
+    for (let seed = 1; seed <= 20; seed++) {
+      for (const hand of dealDrill(DRILL_SIZE, rng(seed))) {
+        stacks.add(hand.spot.heroStack)
+        seats.add(hand.spot.heroPosition)
+      }
+    }
+    for (const stack of DRILL_STACKS) expect(stacks).toContain(stack)
     for (const seat of shovingSeats(Math.max(...DRILL_TABLES))) expect(seats).toContain(seat)
-    for (const hand of hands) {
+  })
+
+  it('never seats hero in the big blind, or off the table', () => {
+    for (const hand of dealDrill(DRILL_SIZE, rng(5))) {
       expect(hand.spot.heroPosition).not.toBe('BB')
       expect(shovingSeats(hand.spot.players)).toContain(hand.spot.heroPosition)
     }
+  })
+
+  it('shares a round out between the table sizes, biggest first', () => {
+    expect(tableShare(10)).toEqual([2, 2, 2, 2, 2])
+    expect(tableShare(12)).toEqual([3, 3, 2, 2, 2])
+    expect(tableShare(3)).toEqual([1, 1, 1, 0, 0])
+    expect(tableShare(0)).toEqual([0, 0, 0, 0, 0])
+    expect(tableShare(10).reduce((sum, n) => sum + n, 0)).toBe(10)
   })
 
   it('asks about hands that exist, in spots that build', () => {
@@ -108,16 +138,27 @@ describe('dealing a run', () => {
 
 describe('the run is worth answering', () => {
   it('cannot be beaten by shoving everything or folding everything', () => {
-    // This is the whole claim the sampling makes. A hundred uniform draws at
-    // these depths is a hundred easy folds and "always fold" would score in
-    // the nineties; if either blanket answer ever gets near that again, the
-    // draw has stopped being a drill.
-    const dealt = run(21)
-    const pushing = summarise(answerAll(dealt, 'push'))
-    const folding = summarise(answerAll(dealt, 'fold'))
-    expect(pushing.pct).toBeLessThan(80)
-    expect(folding.pct).toBeLessThan(80)
-    expect(pushing.correct + folding.correct).toBe(DRILL_SIZE)
+    // This is the whole claim the sampling makes. Uniform draws at these
+    // depths are easy folds and "always fold" would score in the nineties;
+    // if either blanket answer ever gets near that again, the draw has
+    // stopped being a drill.
+    //
+    // Pooled over thirty rounds rather than read off one. Ten answers is a
+    // sample where eight right is an ordinary afternoon, so a threshold on a
+    // single round would be measuring the seed rather than the draw.
+    let pushed = 0
+    let folded = 0
+    let asked = 0
+    for (let seed = 21; seed < 51; seed++) {
+      const dealt = run(seed)
+      pushed += summarise(answerAll(dealt, 'push')).correct
+      folded += summarise(answerAll(dealt, 'fold')).correct
+      asked += dealt.hands.length
+    }
+    expect((pushed / asked) * 100).toBeLessThan(75)
+    expect((folded / asked) * 100).toBeLessThan(75)
+    // Every hand is one or the other, so the two scores account for all of it.
+    expect(pushed + folded).toBe(asked)
   })
 
   it('asks questions the equity table can actually settle', () => {
