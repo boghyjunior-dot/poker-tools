@@ -162,7 +162,23 @@ describe('equity against a range', () => {
         { type: 'hand', name: 'Hero', cards: [card(A, 's'), card(K, 'h')] },
         { type: 'range', name: 'Villain', cellStates: states('top-20') },
       ],
-      { iterations: 40_000 },
+      // Seeded, like the grids above, and a far bigger sample than the
+      // rest of this file uses.
+      //
+      // Unseeded at 40,000 this drew afresh every run: measured over eight
+      // runs the gap ranged from 0.01 to 0.49 against a bound of 0.5, so
+      // the suite failed roughly one run in twenty and took a deploy with
+      // it when it did. Seeding alone does not fix that — it only freezes
+      // the dice, and seed 1 at 40,000 happens to land 0.63 out, which
+      // would have been red every single time instead.
+      //
+      // The gap stops shrinking at about 0.17: 500,000 gives 0.27, a
+      // million 0.18, two million 0.17. That floor is not this simulation
+      // at all, it is the grids above — a combo-weighted mean of per-cell
+      // estimates at 30,000 draws each, which no amount of sampling on
+      // this side can sharpen. A million is where this side stops being
+      // what limits the comparison, and it costs under a second.
+      { iterations: 1_000_000, seed: 1 },
     )
     const averaged = equityVsRange(akoGrid, states('top-20'))
     expect(averaged.equityPct).toBeCloseTo(direct.players[0].equity, 0)

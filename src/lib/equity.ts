@@ -1,4 +1,5 @@
 import { evaluate } from './handEvaluator'
+import { mulberry32 } from './mttVariance'
 import { expandRangeToCombos, holeCardsToCombo, type HoleCombo, type RangeCellStates } from './equityRange'
 import {
   bountyAmountToChips,
@@ -66,6 +67,19 @@ export interface EquityOptions {
   callAmount?: number
   /** Parallel to players: stack per seat; bountyAmount only used for non-hero opponents. */
   stacks?: StackBountyInput[]
+  /**
+   * Draw from a seeded generator instead of Math.random, for a run that
+   * repeats exactly.
+   *
+   * Left out, as the page leaves it out, every run samples differently and
+   * two runs of the same spot land a fraction of a point apart. That is
+   * honest for a Monte Carlo estimate and unusable for a test asserting
+   * agreement to within half a point: at 40,000 draws the bound is about
+   * two standard errors away, which is a suite that goes red roughly one
+   * run in twenty, on nothing at all. `heroVsCells` has taken a seed for
+   * the same reason since it was written.
+   */
+  seed?: number
 }
 
 const DEFAULT_ITERATIONS = 10_000
@@ -135,6 +149,9 @@ export function calculateEquity(players: EquityPlayer[], options: EquityOptions 
   if (players.length < 2) throw new Error('Need at least 2 players')
 
   const iterations = options.iterations ?? DEFAULT_ITERATIONS
+  // Math.random itself when no seed is given, so the page samples as it
+  // always has and the hot loop calls what it called before.
+  const random = options.seed === undefined ? Math.random : mulberry32(options.seed)
   const buyIn = options.buyIn
   const startingStack = options.startingStack
   const stackInfo = options.stacks
@@ -185,7 +202,7 @@ export function calculateEquity(players: EquityPlayer[], options: EquityOptions 
       }
       let combo: HoleCombo | null = null
       for (let draw = 0; draw < MAX_DRAWS; draw++) {
-        const candidate = pool[Math.floor(Math.random() * pool.length)]
+        const candidate = pool[Math.floor(random() * pool.length)]
         if (used[candidate[0]] === 0 && used[candidate[1]] === 0) {
           combo = candidate
           break
@@ -203,8 +220,8 @@ export function calculateEquity(players: EquityPlayer[], options: EquityOptions 
     if (!valid) continue
 
     for (let i = 0; i < 5; i++) {
-      let card = Math.floor(Math.random() * 52)
-      while (used[card] === 1) card = Math.floor(Math.random() * 52)
+      let card = Math.floor(random() * 52)
+      while (used[card] === 1) card = Math.floor(random() * 52)
       used[card] = 1
       board[i] = card
     }

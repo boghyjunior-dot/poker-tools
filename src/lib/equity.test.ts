@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { cardToIndex } from './cards'
 import { evaluate } from './handEvaluator'
-import { ACCURACY_LEVELS, accuracyLevel, calculateEquity, callVerdict, formatMarginOfError, marginOfErrorForEquity, worstCaseMarginOfError } from './equity'
+import { ACCURACY_LEVELS, accuracyLevel, calculateEquity, callVerdict, formatMarginOfError, marginOfErrorForEquity, worstCaseMarginOfError, type EquityPlayer } from './equity'
 import { cardFromRankSuit } from '../components/PlayingCard'
 import type { RankIndex } from '../types/poker'
 
@@ -216,5 +216,42 @@ describe('accuracy levels', () => {
   it('falls back to the middle when asked for a level it does not have', () => {
     expect(accuracyLevel('nonsense').id).toBe('normal')
     expect(accuracyLevel('max').id).toBe('max')
+  })
+})
+
+describe('the seed', () => {
+  // AKo against a pair of queens: a plain matchup, enough deals to move the
+  // number around, few enough to run four times without being noticed.
+  const players: EquityPlayer[] = [
+    { type: 'hand', name: 'Hero', cards: [cardFromRankSuit(0, 's'), cardFromRankSuit(1, 'h')] },
+    { type: 'hand', name: 'Villain', cards: [cardFromRankSuit(2, 'd'), cardFromRankSuit(2, 'c')] },
+  ]
+  const run = (options: { iterations: number; seed?: number }) =>
+    calculateEquity(players, options).players[0].equity
+
+  it('makes a run repeat exactly', () => {
+    expect(run({ iterations: 5_000, seed: 7 })).toBe(run({ iterations: 5_000, seed: 7 }))
+  })
+
+  it('is actually the seed, not a constant pretending to be one', () => {
+    // Both of these are fixed, so this comparison is as deterministic as
+    // the one above — it just proves the number is reached by sampling.
+    expect(run({ iterations: 5_000, seed: 7 })).not.toBe(run({ iterations: 5_000, seed: 8 }))
+  })
+
+  it('leaves the page sampling freshly when nobody asks for one', () => {
+    // The default has to stay Math.random: an equity shown to a player is
+    // an estimate, and quietly freezing it would make the margin of error
+    // beside it a lie about a number that can no longer move.
+    const spy = vi.spyOn(Math, 'random')
+    try {
+      run({ iterations: 500 })
+      expect(spy).toHaveBeenCalled()
+      spy.mockClear()
+      run({ iterations: 500, seed: 1 })
+      expect(spy).not.toHaveBeenCalled()
+    } finally {
+      spy.mockRestore()
+    }
   })
 })
