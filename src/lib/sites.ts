@@ -12,7 +12,14 @@
  * incomplete, which it certainly is.
  */
 
-export const SITES = ['GGPoker', 'iPoker', 'Coin Poker', 'PokerStars', '888 Poker'] as const
+export const SITES = [
+  'GGPoker',
+  'iPoker',
+  'Coin Poker',
+  'PokerStars',
+  '888 Poker',
+  'Nexa',
+] as const
 export type KnownSite = (typeof SITES)[number]
 
 /**
@@ -61,6 +68,9 @@ const STYLES: Record<string, SiteStyle> = {
   pokerstars: { className: 'border-blue-400 bg-blue-600 text-blue-50' },
   // Not asked for, so it takes the house green rather than inventing a brand.
   '888poker': { className: 'border-indigo-400 bg-indigo-600 text-indigo-950' },
+  // Purple, asked for by name. Far enough from the indigo above to be told
+  // apart at tag size, which is the only size these are ever read at.
+  nexa: { className: 'border-purple-400 bg-purple-600 text-purple-50' },
 }
 
 /** Grey, for a room the list has never heard of. */

@@ -16,7 +16,7 @@ export function SiteTag({ site, className = '' }: { site: string; className?: st
 /**
  * Pick a room.
  *
- * A dropdown rather than free text, because five rooms covers almost every
+ * A dropdown rather than free text, because a short list of rooms covers almost every
  * row and typing the same word nightly is how "GGpoker" and "GG Poker" end
  * up as two sites in the filter. Anything already on the row stays in the
  * list, so an imported site is never silently replaced by the first option.

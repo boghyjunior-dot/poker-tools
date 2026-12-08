@@ -126,6 +126,7 @@ describe('which rooms get a box', () => {
       'Coin Poker',
       'PokerStars',
       '888 Poker',
+      'Nexa',
     ])
   })
 

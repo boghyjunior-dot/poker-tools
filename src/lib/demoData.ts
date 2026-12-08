@@ -33,13 +33,14 @@ export function isDemo(entry: { id: string }): boolean {
 }
 
 
-/** Rooms in the proportions of somebody with a main room and four others. */
+/** Rooms in the proportions of somebody with a main room and the rest. */
 const ROOM_WEIGHTS: { value: string; weight: number }[] = [
   { value: SITES[0], weight: 50 },
   { value: SITES[1], weight: 13 },
   { value: SITES[2], weight: 9 },
   { value: SITES[3], weight: 20 },
   { value: SITES[4], weight: 8 },
+  { value: SITES[5], weight: 6 },
 ]
 
 /** A real buy-in ladder: lots of small ones, a few that matter. */
@@ -61,6 +62,7 @@ const NAMES: Record<string, string[]> = {
   'Coin Poker': ['Daily Crypto KO', 'Weekend Special', 'Midnight Turbo'],
   PokerStars: ['Bounty Builder', 'The Hot', 'Sunday Storm', 'Big Antes', 'Mini Main'],
   '888 Poker': ['Mega Deep', 'Whale Bounty', 'Crocodile'],
+  Nexa: ['Nexa Nightly', 'Rapid Bounty', 'Weekend Rush'],
 }
 
 function dayBefore(today: string, back: number): string {

@@ -180,7 +180,7 @@ export function DemoPage() {
 
             <p className="mt-3 text-[11px] leading-relaxed text-slate-600">
               {t(
-                'Neither button touches your own results. Removing the demo leaves the starting bankrolls where they are — they are five boxes in the Tracker, and clearing one you meant to keep would be the worse mistake.',
+                'Neither button touches your own results. Removing the demo leaves the starting bankrolls where they are — they are six boxes in the Tracker, and clearing one you meant to keep would be the worse mistake.',
               )}
             </p>
 
@@ -200,7 +200,7 @@ export function DemoPage() {
             <h2 className="text-sm font-semibold text-white">{t('What it invents')}</h2>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-slate-400">
               <li>{t('140 tournaments over the last six months, weighted towards weekends.')}</li>
-              <li>{t('All five rooms, with one of them played far more than the others.')}</li>
+              <li>{t('All six rooms, with one of them played far more than the others.')}</li>
               <li>
                 {t('Buy-ins on a real ladder from $1.50 to $215, mostly at the bottom of it.')}
               </li>

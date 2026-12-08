@@ -2,8 +2,15 @@ import { describe, expect, it } from 'vitest'
 import { isKnownSite, SITES, siteOptions, siteStyle } from './sites'
 
 describe('the rooms the dropdown offers', () => {
-  it('is the five asked for', () => {
-    expect([...SITES]).toEqual(['GGPoker', 'iPoker', 'Coin Poker', 'PokerStars', '888 Poker'])
+  it('is the six asked for, in the order they were asked for', () => {
+    expect([...SITES]).toEqual([
+      'GGPoker',
+      'iPoker',
+      'Coin Poker',
+      'PokerStars',
+      '888 Poker',
+      'Nexa',
+    ])
   })
 
   it('gives each of them its own colour', () => {
@@ -16,6 +23,7 @@ describe('the rooms the dropdown offers', () => {
     expect(siteStyle('iPoker').className).toContain('yellow')
     expect(siteStyle('Coin Poker').className).toContain('red')
     expect(siteStyle('PokerStars').className).toContain('blue')
+    expect(siteStyle('Nexa').className).toContain('purple')
   })
 })
 
