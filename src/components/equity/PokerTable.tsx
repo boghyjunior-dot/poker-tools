@@ -195,16 +195,116 @@ function SeatInput({
   )
 }
 
+/**
+ * One of the two arrows that walk hero round the table.
+ *
+ * Outside the seat rather than in it, and sized to be hit rather than
+ * found. A seat card is seventy-four pixels of six stacked readings, and an
+ * arrow squeezed in among them is both hard to press and easy to press by
+ * accident — the card underneath selects on one click and hands the seat
+ * over on two, so a near miss does something else entirely. Out here it has
+ * nothing to collide with.
+ */
+/**
+ * One of the two numbers that set the shape of the spot, written on the felt.
+ *
+ * Small on purpose. These belong next to the pot because the pot is what
+ * they are read against — a 2,300 pot means nothing without the blind — but
+ * they are settings rather than readings, and a field the size of the pot
+ * would say they were the thing to look at.
+ */
+function FeltNum({
+  label,
+  value,
+  onChange,
+  onCommit,
+  title,
+}: {
+  label: string
+  value: number
+  onChange: (value: number) => void
+  onCommit?: () => void
+  title?: string
+}) {
+  const field = useNumberField(value, onChange)
+  return (
+    <label className="block" title={title}>
+      <span className="block w-14 text-[8px] uppercase leading-tight tracking-wider text-slate-400">
+        {label}
+      </span>
+      <input
+        type="number"
+        {...field}
+        onBlur={() => {
+          field.onBlur()
+          onCommit?.()
+        }}
+        className="w-14 rounded border border-slate-700 bg-slate-950/80 px-1 py-0.5 text-[11px] tabular-nums text-slate-200 focus:border-indigo-500 focus:outline-none"
+      />
+    </label>
+  )
+}
+
+function MoveSeat({
+  label,
+  back,
+  onPress,
+}: {
+  label: string
+  /** True for the left-hand arrow, which points back along the row. */
+  back: boolean
+  onPress: () => void
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={onPress}
+      className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full border border-slate-700 bg-slate-900/90 text-slate-300 shadow-lg transition-colors hover:border-indigo-500 hover:bg-slate-800 hover:text-indigo-200 focus-visible:border-indigo-500 focus-visible:text-indigo-200 sm:h-11 sm:w-11"
+    >
+      {/*
+        Drawn rather than typed. A text chevron is centred by its advance
+        width and sat on a baseline, and neither of those is where the ink
+        is: ‹ carries uneven side bearings and rides high in the line box,
+        so it lands visibly off-centre in a circle and the amount it is off
+        by changes with the font. This path is symmetric about the middle of
+        its own box in both directions, so centring the box centres the mark.
+      */}
+      <svg
+        aria-hidden
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={3}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="h-5 w-5 sm:h-6 sm:w-6"
+      >
+        <path d={back ? 'M15.5 5 L8.5 12 L15.5 19' : 'M8.5 5 L15.5 12 L8.5 19'} />
+      </svg>
+    </button>
+  )
+}
+
 export function PokerTable({
   seats,
   selected,
   onSelect,
   onPatch,
   onMakeHero,
+  onMoveHero,
   onQuickAction,
   potBeforeCall,
   heroCallAmount,
   bigBlind,
+  onBigBlind,
+  onBigBlindCommit,
+  buyIn,
+  onBuyIn,
+  startingStack,
+  onStartingStack,
+  smallBlind,
   view,
   bounties = true,
 }: {
@@ -213,11 +313,22 @@ export function PokerTable({
   onSelect: (index: number) => void
   onPatch: (index: number, change: Partial<Seat>) => void
   onMakeHero: (index: number) => void
+  /** Walk hero one seat round the table, taking their stack with them. */
+  onMoveHero: (step: number) => void
   /** Set a seat's action and carry the eye to where its range gets chosen. */
   onQuickAction: (index: number, action: 'fold' | 'call' | 'raise' | 'shove') => void
   potBeforeCall: number
   heroCallAmount: number
   bigBlind: number
+  onBigBlind: (value: number) => void
+  /** Settles the blind once, after the typing: it rescales every stack. */
+  onBigBlindCommit: () => void
+  buyIn: number
+  onBuyIn: (value: number) => void
+  startingStack: number
+  onStartingStack: (value: number) => void
+  /** Shown as a hint, since it is derived rather than typed. */
+  smallBlind: number
   view: AmountView
   /** False in a tournament without them: no heads to collect, so no field. */
   bounties?: boolean
@@ -261,7 +372,42 @@ export function PokerTable({
         className="absolute inset-[14%] rounded-[50%] border-2 border-emerald-950 bg-emerald-900/25 shadow-inner"
       />
 
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
+      {/*
+        The buy-in, the blind and the starting stack, on the felt to the
+        left of the pot — far enough in that they clear the chips the seat
+        over there pushes out in front of it, which is a number to read.
+        Absolutely placed rather than put in the pot's own column, because a
+        sibling there would push the pot off centre — and the pot is the one
+        thing on this table that has to sit in the middle of it.
+      */}
+      <div className="absolute left-[35%] top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 space-y-1">
+        {/* Only prices bounties, so it has nothing to do without them. */}
+        {bounties && (
+          <FeltNum
+            label={t('Buy-in')}
+            value={buyIn}
+            onChange={onBuyIn}
+            title={t('Buy-in: what a bounty is priced against')}
+          />
+        )}
+        <FeltNum
+          label={t('BB')}
+          value={bigBlind}
+          onChange={onBigBlind}
+          onCommit={onBigBlindCommit}
+          title={t('Big blind. SB {n} · stacks keep their depth', { n: String(smallBlind) })}
+        />
+        {bounties && (
+          <FeltNum
+            label={t('Starting stack')}
+            value={startingStack}
+            onChange={onStartingStack}
+            title={t('Starting stack: chips at buy-in')}
+          />
+        )}
+      </div>
+
+      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
         <p className="text-[9px] uppercase tracking-wider text-slate-400">{t('Pot')}</p>
         <p className="text-lg font-bold tabular-nums text-white sm:text-xl">
           {amount(potBeforeCall)}
@@ -379,6 +525,10 @@ export function PokerTable({
         // concerned, but saying "Fold" would claim a decision that has not
         // been made. The dash is the difference you watch close up when
         // naming a seat's action settles everyone in front of it.
+        const heroSeatLine = seat.isHero && (
+          <span className="block text-[9px] leading-tight text-slate-400">{seat.position}</span>
+        )
+
         const actionChip = !seat.isHero && (
           <span
             title={seat.acted ? undefined : t('No action yet — counts as a fold')}
@@ -433,11 +583,7 @@ export function PokerTable({
               className="group absolute w-[74px] -translate-x-1/2 -translate-y-1/2 space-y-0.5 rounded-lg border border-indigo-500 bg-slate-800 px-1.5 py-1 text-center ring-2 ring-indigo-500/40 hover:z-10 focus-within:z-10 sm:w-[86px]"
             >
               {positionLabel}
-              {seat.isHero && (
-                <span className="block text-[9px] leading-tight text-slate-400">
-                  {seat.position}
-                </span>
-              )}
+              {heroSeatLine}
               {seat.isHero && <HandGlyphs hand={seat.hand} />}
               {inFront}
               <SeatInput
@@ -491,9 +637,7 @@ export function PokerTable({
             }`}
           >
             {positionLabel}
-            {seat.isHero && (
-              <span className="block text-[9px] leading-tight text-slate-400">{seat.position}</span>
-            )}
+            {heroSeatLine}
             {seat.isHero && <HandGlyphs hand={seat.hand} />}
             <span
               className={`block text-[10px] font-semibold tabular-nums leading-tight sm:text-[11px] ${
@@ -515,6 +659,43 @@ export function PokerTable({
           </div>
         )
       })}
+
+      {/*
+        The arrows that walk hero round the table, drawn last so they sit
+        over the felt and over any seat that lifts itself on hover.
+
+        Laid out as a row centred on hero's own seat, with a spacer the
+        width of a card between them: the card is 74 pixels and 86 on a wide
+        screen, and hanging each arrow off its own offset would mean keeping
+        two numbers in step with a class somewhere else. A spacer that is
+        the card's width cannot drift from it.
+
+        The next seat to act is drawn to hero's left, so the left arrow
+        steps forward through the order and the right one steps back toward
+        the button.
+      */}
+      {heroIndex >= 0 &&
+        (() => {
+          const { x, y } = ringPosition(heroIndex, seats.length, heroIndex, 40, 39)
+          return (
+            <div
+              style={{ left: `${x}%`, top: `${y}%` }}
+              className="pointer-events-none absolute z-20 flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5"
+            >
+              <MoveSeat
+                label={t('Move to the seat on the left')}
+                back
+                onPress={() => onMoveHero(1)}
+              />
+              <span aria-hidden className="w-[74px] sm:w-[86px]" />
+              <MoveSeat
+                label={t('Move to the seat on the right')}
+                back={false}
+                onPress={() => onMoveHero(-1)}
+              />
+            </div>
+          )
+        })()}
     </div>
   )
 }

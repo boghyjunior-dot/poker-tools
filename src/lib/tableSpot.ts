@@ -217,6 +217,61 @@ export function clearActions(seats: Seat[]): Seat[] {
 }
 
 /**
+ * Move hero one seat round the table, chips and all.
+ *
+ * Two different things could be meant by "change my position", and they are
+ * not the same spot. Handing hero the next seat and leaving the money where
+ * it sits gives hero that seat's stack, which is somebody else's tournament:
+ * the whole point of asking the question from the button instead of the big
+ * blind is usually to ask it with the stack you actually have. So the player
+ * moves rather than the badge. Hero carries their stack, their bounty, their
+ * cards and whatever range they were given; the seat they land on carries
+ * its own player's things back the other way. Nobody's chips are created or
+ * lost, and every seat not involved is untouched.
+ *
+ * What does not travel is the action. An action belongs to a seat and not to
+ * the player in it — preflop runs round the table once, so a shove from the
+ * cutoff is not a shove from the big blind, and the big blind cannot have
+ * open-raised into a pot the cutoff has not reached yet. Both seats involved
+ * therefore come out unspoken for, which is what handing a seat over already
+ * does elsewhere on this table. Everyone else keeps what they did.
+ *
+ * `step` is seats in acting order: +1 is the next seat to act, -1 the one
+ * before. It wraps, because a table is a ring.
+ */
+export function moveHero(seats: readonly Seat[], step: number): Seat[] {
+  const from = seats.findIndex((seat) => seat.isHero)
+  // No hero, one seat, or standing still: nothing to move.
+  if (from === -1 || seats.length < 2) return [...seats]
+  const shift = Math.trunc(step) % seats.length
+  if (shift === 0) return [...seats]
+
+  const to = (from + shift + seats.length) % seats.length
+  const hero = seats[from]
+  const sitting = seats[to]
+
+  // The seat keeps its position and loses its action; the player is what
+  // changes hands.
+  const settle = (seat: Seat, player: Seat, isHero: boolean): Seat => ({
+    ...seat,
+    stack: player.stack,
+    bountyAmount: player.bountyAmount,
+    hand: player.hand ?? null,
+    range: player.range,
+    isHero,
+    action: 'fold' as const,
+    committed: null,
+    acted: false,
+  })
+
+  return seats.map((seat, index) => {
+    if (index === to) return settle(seat, hero, true)
+    if (index === from) return settle(seat, sitting, false)
+    return seat
+  })
+}
+
+/**
  * Settle every seat that acts before this one.
  *
  * Preflop runs round the table once, so naming a seat's action says something

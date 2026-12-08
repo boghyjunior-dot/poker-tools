@@ -49,12 +49,34 @@ export function RangeDialog({
     if (!seat && dialog.open) dialog.close()
   }, [seat])
 
+  /**
+   * Escape closes the dialog itself, without asking the page first, and
+   * neither event it fires bubbles. Listening on the element is what keeps
+   * the page's idea of what is open in step with the dialog's: miss this and
+   * the page goes on believing a dialog nobody can see is still up, which
+   * quietly makes it unopenable — asking for the same seat again sets the
+   * state to what it already is, so nothing re-renders and nothing shows.
+   *
+   * Both events, because a dismissed dialog does not reliably report the
+   * same one: here Escape fires cancel and then closes without a close at
+   * all. Either way the page is told once, and telling it twice would cost
+   * nothing — it is being set to the state it is already heading for.
+   */
+  useEffect(() => {
+    const dialog = ref.current
+    if (!dialog) return
+    const closed = () => onClose()
+    dialog.addEventListener('close', closed)
+    dialog.addEventListener('cancel', closed)
+    return () => {
+      dialog.removeEventListener('close', closed)
+      dialog.removeEventListener('cancel', closed)
+    }
+  }, [onClose])
+
   return (
     <dialog
       ref={ref}
-      // Escape and the Done button both end up here, so the page's idea of
-      // what is open can never drift from the dialog's.
-      onClose={onClose}
       onClick={(event) => {
         // The backdrop is the dialog element itself; anything inside is a
         // child, so this closes on a click outside the card and nowhere else.

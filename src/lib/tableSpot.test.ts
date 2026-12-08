@@ -6,6 +6,7 @@ import {
   defaultBounty,
   deriveSpot,
   formatAmount,
+  moveHero,
   newSeat,
   rescaleToBlind,
   seatsForTable,
@@ -14,6 +15,7 @@ import {
   type Blinds,
   type Seat,
 } from './tableSpot'
+import type { BoardCard } from '../types/poker'
 
 // A 1,000 big blind: 500 small, 100 of ante from each of the eight seats.
 const BLINDS: Blinds = { bigBlind: 1000, antePct: 0.1 }
@@ -841,5 +843,107 @@ describe('stacks keep their depth when the level moves', () => {
     // What a half-typed blind looks like: scaling here would wipe the table.
     expect(rescaleToBlind(10_000, 1000, 0)).toBe(10_000)
     expect(rescaleToBlind(10_000, 0, 2000)).toBe(10_000)
+  })
+})
+
+describe('moving hero round the table', () => {
+  const lineup = (): Seat[] => {
+    const seats = seatsForTable(6).map((position, index) => ({
+      ...newSeat(position, 10_000 + index * 1_000, index + 1),
+      action: 'fold' as const,
+    }))
+    // Hero in the big blind, which is where the page starts you.
+    seats[seats.length - 1] = { ...seats[seats.length - 1], isHero: true, stack: 25_000 }
+    return seats
+  }
+
+  const heroOf = (seats: Seat[]) => seats.find((seat) => seat.isHero)!
+
+  it('puts hero in the next seat, and only one of them is hero', () => {
+    const moved = moveHero(lineup(), 1)
+    expect(heroOf(moved).position).toBe('LJ')
+    expect(moved.filter((seat) => seat.isHero)).toHaveLength(1)
+  })
+
+  it('goes the other way too', () => {
+    expect(heroOf(moveHero(lineup(), -1)).position).toBe('SB')
+  })
+
+  it('wraps, because a table is a ring', () => {
+    const seats = lineup()
+    // BB is the last seat; one more step is back to the front of the order.
+    expect(heroOf(moveHero(seats, 1)).position).toBe('LJ')
+    expect(heroOf(moveHero(moveHero(seats, -1), 1)).position).toBe('BB')
+  })
+
+  it('takes hero’s stack with them, which is the whole point', () => {
+    const moved = moveHero(lineup(), 1)
+    expect(heroOf(moved).stack).toBe(25_000)
+  })
+
+  it('gives the seat hero left to the player who was there, with their chips', () => {
+    const before = lineup()
+    const displaced = before[0]
+    const moved = moveHero(before, 1)
+    const bb = moved[moved.length - 1]
+    expect(bb.isHero).toBe(false)
+    expect(bb.stack).toBe(displaced.stack)
+    expect(bb.bountyAmount).toBe(displaced.bountyAmount)
+  })
+
+  it('leaves every other seat exactly as it was', () => {
+    const before = lineup()
+    const moved = moveHero(before, 1)
+    // Only the two seats that swapped players may differ.
+    for (let i = 1; i < before.length - 1; i++) expect(moved[i]).toEqual(before[i])
+  })
+
+  it('creates and loses no chips', () => {
+    const total = (seats: Seat[]) => seats.reduce((sum, seat) => sum + seat.stack, 0)
+    const before = lineup()
+    expect(total(moveHero(before, 1))).toBe(total(before))
+    expect(total(moveHero(before, -2))).toBe(total(before))
+  })
+
+  it('carries hero’s cards along', () => {
+    const before = lineup()
+    const hand: [BoardCard, BoardCard] = [
+      { rank: 0, suit: 's' },
+      { rank: 12, suit: 'h' },
+    ]
+    before[before.length - 1] = { ...before[before.length - 1], hand }
+    expect(heroOf(moveHero(before, 2)).hand).toEqual(hand)
+  })
+
+  it('leaves both seats unspoken for, since an action belongs to a seat', () => {
+    const before = lineup()
+    before[0] = { ...before[0], action: 'raise', acted: true, committed: 2_500 }
+    const moved = moveHero(before, 1)
+    // The raise was a raise from the lojack. Hero is in that seat now, and
+    // the player who made it is in the big blind, which never raised first.
+    expect(moved[0].acted).toBe(false)
+    expect(moved[0].committed).toBeNull()
+    expect(moved[moved.length - 1].acted).toBe(false)
+  })
+
+  it('does nothing when there is nobody to move', () => {
+    const noHero = seatsForTable(6).map((position) => newSeat(position, 10_000))
+    expect(moveHero(noHero, 1)).toEqual(noHero)
+    expect(moveHero(lineup(), 0)).toEqual(lineup())
+  })
+
+  it('brings hero back to their own seat after a lap, chips intact', () => {
+    const before = lineup()
+    let moved = before
+    for (let i = 0; i < before.length; i++) moved = moveHero(moved, 1)
+    expect(heroOf(moved).position).toBe('BB')
+    expect(heroOf(moved).stack).toBe(25_000)
+    // The villains do not come back with them: each step hands the seat
+    // hero is leaving to the player hero displaced, so walking all the way
+    // round shuffles them along by one. Everybody still has their own
+    // chips, which is what was promised — not their own chair.
+    expect([...moved.map((seat) => seat.stack)].sort()).toEqual(
+      [...before.map((seat) => seat.stack)].sort(),
+    )
   })
 })

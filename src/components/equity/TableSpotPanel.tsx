@@ -1,5 +1,4 @@
 import { useMemo, useRef, useState } from 'react'
-import { EquityMatrix } from './EquityMatrix'
 import { HoleCardPicker } from './HoleCardPicker'
 import { PokerTable } from './PokerTable'
 import { CallingRangeSection } from './CallingRangeSection'
@@ -19,7 +18,6 @@ import { handEquities, type HandEquityGrid } from '../../lib/callingRange'
 import { heroVsCells, type VillainCellGrid } from '../../lib/requiredRange'
 import { countRangeCombosFromStates, holeCardsToCombo, type RangeCellStates } from '../../lib/equityRange'
 import { formatMoney } from '../../lib/formatNumber'
-import { useNumberField } from '../../lib/numberField'
 import { useT } from '../../lib/i18n'
 import { cellKey, type BoardCard, type RankIndex } from '../../types/poker'
 import {
@@ -28,6 +26,7 @@ import {
   clearActions,
   defaultBounty,
   deriveSpot,
+  moveHero,
   formatAmount,
   newSeat,
   rescaleToBlind,
@@ -47,15 +46,6 @@ const VERDICT_TONE = {
   fold: 'text-red-400',
   tooClose: 'text-amber-400',
 } as const
-
-/** Ordered the way a solver lists them: fold, then passive, then aggressive. */
-const ACTIONS: SeatAction[] = ['fold', 'call', 'raise', 'shove']
-const ACTION_LABEL: Record<SeatAction, string> = {
-  fold: 'Fold',
-  call: 'Call',
-  raise: 'Raise',
-  shove: 'Shove',
-}
 
 
 const DEFAULT_BLINDS: Blinds = { bigBlind: 1000, antePct: 0.1 }
@@ -78,52 +68,6 @@ function startingSeats(size: TableSize, buyIn: number): Seat[] {
   )
   seats[seats.length - 1].isHero = true
   return seats
-}
-
-function Num({
-  label,
-  value,
-  onChange,
-  onCommit,
-  hint,
-  scale = 1,
-  className = '',
-}: {
-  label: string
-  value: number
-  onChange: (value: number) => void
-  /**
-   * Called when the field is finished with, rather than on every keystroke.
-   *
-   * Typing "2000" passes through 0, 2, 20 and 200 on the way, so anything
-   * that reacts to a value by rewriting other values has to wait for the end
-   * of the number or it will apply itself four times.
-   */
-  onCommit?: () => void
-  hint?: string
-  /** Chips per typed unit: the big blind when typing in big blinds. */
-  scale?: number
-  className?: string
-}) {
-  const t = useT()
-  const field = useNumberField(value, onChange, scale)
-  return (
-    <label className={`block ${className}`}>
-      <span className="mb-1 block text-[10px] uppercase tracking-wider text-slate-500">
-        {t(label)}
-      </span>
-      <input
-        type="number"
-        {...field}
-        onBlur={() => {
-          field.onBlur()
-          onCommit?.()
-        }}
-        className="w-full rounded-md border border-slate-700 bg-slate-950/60 px-2 py-1.5 text-sm tabular-nums text-slate-200 focus:border-indigo-600 focus:outline-none"
-      />
-      {hint && <span className="mt-0.5 block text-[10px] text-slate-600">{t(hint)}</span>}
-    </label>
-  )
 }
 
 function Stat({ label, value, tone = 'text-white', hint }: { label: string; value: string; tone?: string; hint?: string }) {
@@ -293,6 +237,26 @@ export function TableSpotPanel({
           : item,
       ),
     )
+
+  /**
+   * Walk hero round the table without rebuilding it.
+   *
+   * `makeHero` hands a seat over and leaves the money where it sits, which
+   * is right when you are pointing at the seat you want. It is wrong for
+   * stepping: asking the same spot from the button means the same stacks in
+   * a different order, and a step that also swapped hero's twenty-five
+   * thousand for somebody's ten would be asking a different question every
+   * time. {@link moveHero} moves the players instead of the badge.
+   *
+   * The selection follows hero, so the card that is open is still theirs.
+   */
+  const walkHero = (step: number) =>
+    setSeats((prev) => {
+      const next = moveHero(prev, step)
+      const landed = next.findIndex((item) => item.isHero)
+      if (landed >= 0) setSelected(landed)
+      return next
+    })
 
   /**
    * The all-in shortcut on a seat is only half an instruction — a shove
@@ -578,10 +542,6 @@ export function TableSpotPanel({
   // A hand is what hero's own equity needs, not what the spot needs.
   const ready = spot.problems.length === 0
   const amount = (chips: number) => formatAmount(chips, blinds.bigBlind, view)
-  // Chip fields are typed in whatever unit they are read in. The big blind
-  // itself is exempt: it is the unit, so it can only be stated in chips.
-  const chipScale = view === 'bb' && blinds.bigBlind > 0 ? blinds.bigBlind : 1
-  const chipUnit = view === 'bb' ? t('in big blinds') : t('in chips')
 
   return (
     <div className="flex flex-col gap-4">
@@ -648,10 +608,18 @@ export function TableSpotPanel({
           onSelect={setSelected}
           onPatch={patch}
           onMakeHero={makeHero}
+          onMoveHero={walkHero}
           onQuickAction={quickAction}
           potBeforeCall={spot.potBeforeCall}
           heroCallAmount={spot.heroCallAmount}
           bigBlind={blinds.bigBlind}
+          onBigBlind={(value) => setBlinds({ ...blinds, bigBlind: value })}
+          onBigBlindCommit={commitBigBlind}
+          buyIn={buyIn}
+          onBuyIn={changeBuyIn}
+          startingStack={startingStack}
+          onStartingStack={onStartingStack}
+          smallBlind={smallBlindOf(blinds.bigBlind)}
           view={view}
           bounties={bounties}
         />
@@ -694,9 +662,19 @@ export function TableSpotPanel({
                 {t('{position} range', { position: seat.position })}
               </span>
               {presetPicker()}
-              <span className="text-[10px] text-slate-500">
+              {/* The grid lives in the dialog the felt opens when a seat is
+                  given an action. This is the way back into it afterwards,
+                  so a range can be adjusted without pressing the action a
+                  second time to reopen it. */}
+              <button
+                type="button"
+                onClick={() => setRangeFor(selected)}
+                className="self-start text-[10px] text-indigo-400 underline-offset-2 hover:underline"
+              >
                 {t('{n} combos', { n: countRangeCombosFromStates(seat.range) })}
-              </span>
+                {' · '}
+                {t('paint the grid')}
+              </button>
             </div>
           )}
           <label className="flex flex-col gap-1 pb-1">
@@ -807,16 +785,10 @@ export function TableSpotPanel({
           </p>
         )}
 
+        {/* The blind and the buy-in stack are on the table itself, beside
+            the pot: they shape the spot rather than describing it, and
+            reading the pot while scrolled past the felt is no use. */}
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Num
-            label="Big blind"
-            value={blinds.bigBlind}
-            onChange={(v) => setBlinds({ ...blinds, bigBlind: v })}
-            onCommit={commitBigBlind}
-            hint={t('SB {n} · stacks keep their depth', {
-              n: formatMoney(smallBlindOf(blinds.bigBlind)),
-            })}
-          />
           <label className="block">
             <span className="mb-1 block text-[10px] uppercase tracking-wider text-slate-500">
               {t('Ante')}
@@ -840,104 +812,6 @@ export function TableSpotPanel({
           </label>
         </div>
 
-        {/* Both fields exist only to price a bounty in chips, so without
-            bounties there is nothing for them to do. */}
-        {bounties && (
-          <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <Num
-              label="Buy-in"
-              value={buyIn}
-              onChange={changeBuyIn}
-              hint="Prices bounties in chips"
-            />
-            <Num
-              label="Starting stack"
-              value={startingStack}
-              onChange={onStartingStack}
-              hint="Chips at buy-in"
-            />
-          </div>
-        )}
-      </section>
-
-      <section className="rounded-lg border border-slate-800 bg-slate-900/60 p-4">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-white">
-            {seat.isHero ? t('You — {position}', { position: seat.position }) : seat.position}
-          </h2>
-          {!seat.isHero && (
-            <button
-              type="button"
-              onClick={() => makeHero(selected)}
-              className="rounded-md border border-slate-600 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700"
-            >
-              {t('This seat is mine')}
-            </button>
-          )}
-        </div>
-
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Num
-            label="Stack"
-            value={seat.stack}
-            onChange={(v) => patch(selected, { stack: v })}
-            scale={chipScale}
-            hint={chipUnit}
-          />
-          {bounties && !seat.isHero && (
-            <Num label="Bounty" value={seat.bountyAmount} onChange={(v) => patch(selected, { bountyAmount: v })} hint="What the knockout pays you" />
-          )}
-          {/* Hero gets this as well: opening and then facing a 3-bet is the
-              reason a seat can hold chips beyond its blind. */}
-          <Num
-            label="Chips in"
-            value={spot.seats[selected]?.inFront ?? 0}
-            onChange={(v) => patch(selected, { committed: v })}
-            scale={chipScale}
-            hint={chipUnit}
-          />
-        </div>
-
-        {!seat.isHero && (
-          <div className="mt-3">
-            <span className="mb-1 block text-[10px] uppercase tracking-wider text-slate-500">
-              {t('Action')}
-            </span>
-            <div className="flex flex-wrap gap-1">
-              {ACTIONS.map((action) => (
-                <button
-                  key={action}
-                  type="button"
-                  onClick={() => setAction(selected, action)}
-                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                    seat.acted && seat.action === action
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
-                  }`}
-                >
-                  {t(ACTION_LABEL[action])}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {!seat.isHero && seat.action !== 'fold' && (
-          <div className="mt-3">
-            <div className="mb-2 flex flex-wrap items-center gap-2">
-              {presetPicker()}
-              <span className="text-xs text-slate-500">
-                {t('{n} combos', { n: countRangeCombosFromStates(seat.range) })}
-              </span>
-              {runButton('ml-auto px-3 py-1 text-xs')}
-            </div>
-            <EquityMatrix
-              cellStates={seat.range}
-              onSetWeight={setCellWeight}
-              onClear={() => patch(selected, { range: {} })}
-            />
-          </div>
-        )}
       </section>
 
       {!result && grid && (

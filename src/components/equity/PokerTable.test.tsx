@@ -32,6 +32,14 @@ function render(selected = -1) {
       onSelect={() => {}}
       onPatch={() => {}}
       onMakeHero={() => {}}
+      onMoveHero={() => {}}
+      onBigBlind={() => {}}
+      onBigBlindCommit={() => {}}
+      buyIn={100}
+      onBuyIn={() => {}}
+      startingStack={25_000}
+      onStartingStack={() => {}}
+      smallBlind={BLINDS.bigBlind / 2}
       onQuickAction={() => {}}
       potBeforeCall={spot.potBeforeCall}
       heroCallAmount={0}
@@ -74,5 +82,98 @@ describe('the quick actions on a seat', () => {
     const html = render(0)
     expect(html).toContain('group-hover:block')
     expect((html.match(/group-hover:block/g) ?? []).length).toBe(8)
+  })
+})
+
+describe('the arrows that walk hero round the table', () => {
+  it('are there, and say which way they go', () => {
+    const html = render()
+    expect(html).toContain('Move to the seat on the left')
+    expect(html).toContain('Move to the seat on the right')
+  })
+
+  it('are one pair, not a pair per seat', () => {
+    // One pair, on the one seat whose position is the player's to change.
+    // Counted on the label rather than the text, since the button carries
+    // the same words as a tooltip.
+    const html = render()
+    expect((html.match(/aria-label="Move to the seat on the left"/g) ?? []).length).toBe(1)
+  })
+
+  it('stay put when hero’s seat is the one being edited', () => {
+    // The seat hero sits in opens for editing like any other, and the
+    // arrows have to survive the swap or they vanish exactly when somebody
+    // is looking at the seat.
+    const heroSeat = 7
+    expect(render(heroSeat)).toContain('Move to the seat on the left')
+  })
+
+  it('are buttons, so a keyboard reaches them', () => {
+    expect(render()).toContain('aria-label="Move to the seat on the left"')
+  })
+})
+
+describe('where the arrows sit', () => {
+  it('is outside the seat card, on their own layer', () => {
+    // Inside a seventy-four pixel card they were both hard to hit and easy
+    // to hit by accident, and the card underneath hands the seat over on a
+    // double click. Drawn after every seat, so they are over the felt.
+    const html = render()
+    expect(html.indexOf('Move to the seat on the left')).toBeGreaterThan(
+      html.lastIndexOf('class="group absolute'),
+    )
+  })
+
+  it('leaves hero’s card still saying which seat it is', () => {
+    // The arrows moved out; the position they change did not.
+    expect(render()).toContain('>BB</span>')
+  })
+
+  it('is one pair for the table, wherever hero happens to be', () => {
+    for (const selected of [-1, 0, 7]) {
+      const html = render(selected)
+      expect((html.match(/aria-label="Move to the seat on the right"/g) ?? []).length).toBe(1)
+    }
+  })
+})
+
+describe('the three numbers on the felt', () => {
+  it('puts the buy-in on top, where the reading starts', () => {
+    const html = render()
+    expect(html).toContain('>Buy-in</span>')
+    // Buy-in, then blind, then the stack the blind is read against.
+    expect(html.indexOf('>Buy-in</span>')).toBeLessThan(html.indexOf('>BB</span>'))
+    expect(html.indexOf('>BB</span>')).toBeLessThan(html.indexOf('>Starting stack</span>'))
+  })
+
+  it('offers the big blind beside the pot', () => {
+    const html = render()
+    expect(html).toContain('>BB</span>')
+    expect(html).toContain(`value="${BLINDS.bigBlind}"`)
+  })
+
+  it('spells out the starting stack, so it is not read as the seat stack', () => {
+    const html = render()
+    expect(html).toContain('>Starting stack</span>')
+    expect(html).not.toContain('>Stack</span>')
+  })
+
+  it('sits in from the rail, clear of the chips the seat beside it pushes out', () => {
+    // A third of the way across, not a quarter: at a quarter the column
+    // landed on top of what UTG+1 had bet, which is a number to be read.
+    expect(render()).toContain('absolute left-[35%] top-1/2')
+  })
+
+  it('says what the small blind is without making a field of it', () => {
+    // Derived, so it is a hint on the one field that sets it.
+    expect(render()).toContain('SB 500')
+  })
+
+  it('leaves the pot in the middle of the table', () => {
+    // The fields are placed rather than stacked beside it: a sibling in the
+    // pot's own column would push the pot off centre, and the pot is the
+    // one thing here that has to be in the middle.
+    const html = render()
+    expect(html).toContain('absolute inset-0 flex flex-col items-center justify-center')
   })
 })
