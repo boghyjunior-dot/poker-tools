@@ -2961,4 +2961,6 @@ export const ro: Dictionary = {
     "Pune un buy-in sau o sumă încasată, ca să existe un rezultat de înregistrat.",
   "Nothing stored yet.": "Nimic salvat încă.",
   "Bounty, cannot tell": "Bounty, nu se poate ști",
+  // ------------------------- a race set up before its month has started --
+  "to come": "urmează",
 }

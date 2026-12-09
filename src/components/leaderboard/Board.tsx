@@ -55,6 +55,7 @@ import {
   monthlyQualifiers,
   openingMonth,
   openingYear,
+  isUpcoming,
   monthsToOffer,
   yearsToOffer,
   stakeFactor,
@@ -180,8 +181,13 @@ export function Board({ results, roster, cards, today, entryActions }: BoardProp
   // The results can change under the page: a month whose only result was
   // just removed is no longer on offer, and a period that is not in the
   // list cannot be the one on screen.
-  const month = months.includes(pickedMonth) ? pickedMonth : months[0]
-  const year = years.includes(pickedYear) ? pickedYear : years[0]
+  //
+  // Falls back to the month it would have opened on rather than to the head
+  // of the list, which is not the same thing now that the list carries next
+  // year: `months[0]` would drop somebody onto an empty December that they
+  // never asked for.
+  const month = months.includes(pickedMonth) ? pickedMonth : openingMonth(results, today)
+  const year = years.includes(pickedYear) ? pickedYear : openingYear(results, today)
   /** Whose window is open, if any. */
   const [open, setOpen] = useState<string | null>(null)
   const pick = (player: string) => setOpen(player)
@@ -351,7 +357,11 @@ export function Board({ results, roster, cards, today, entryActions }: BoardProp
             >
               {(byMonth ? months : years).map((option) => (
                 <option key={option} value={option}>
+                  {/* A period that has not started says so, because its table
+                      is empty and an unlabelled empty table reads as a fault
+                      rather than as a race nobody has played yet. */}
                   {byMonth ? monthLabel(option, t) : option}
+                  {isUpcoming(option, today) ? ` · ${t('to come')}` : ''}
                 </option>
               ))}
             </select>

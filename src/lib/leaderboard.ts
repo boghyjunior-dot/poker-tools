@@ -660,22 +660,95 @@ export function monthsIn(results: readonly ChallengeResult[]): string[] {
 export const CHALLENGE_NAME = 'MTT Leaderboard'
 
 /**
- * The months to offer, newest first: every month somebody has played in,
- * and the one it is now.
+ * How far ahead a race can be set up: to the end of next calendar year.
+ *
+ * A whole year rather than a rolling few months, because the thing being
+ * planned is a calendar season. Somebody arranging next year's race in
+ * December wants all twelve of its months, and a rolling window would hand
+ * them nine and an explanation.
+ */
+export const PLAN_AHEAD_YEARS = 1
+
+/** A month as a count of months, so the arithmetic can cross a year end. */
+function monthIndex(yearMonth: string): number {
+  return Number(yearMonth.slice(0, 4)) * 12 + (Number(yearMonth.slice(5, 7)) - 1)
+}
+
+function monthFromIndex(index: number): string {
+  const year = Math.floor(index / 12)
+  const month = index - year * 12 + 1
+  return `${year}-${String(month).padStart(2, '0')}`
+}
+
+/**
+ * The months after this one that a race can be set up for, soonest first.
+ *
+ * `today` is a YYYY-MM-DD day, passed in so the function needs no clock.
+ */
+export function monthsAhead(today: string): string[] {
+  const from = monthIndex(today.slice(0, 7)) + 1
+  // December of the last year being planned for.
+  const until = (Number(today.slice(0, 4)) + PLAN_AHEAD_YEARS) * 12 + 11
+  const out: string[] = []
+  for (let index = from; index <= until; index += 1) out.push(monthFromIndex(index))
+  return out
+}
+
+/** The years after this one that a race can be set up for, soonest first. */
+export function yearsAhead(today: string): string[] {
+  const now = Number(today.slice(0, 4))
+  const out: string[] = []
+  for (let year = now + 1; year <= now + PLAN_AHEAD_YEARS; year += 1) out.push(String(year))
+  return out
+}
+
+/**
+ * Whether a period has not begun yet.
+ *
+ * Compares at the period's own resolution, so it takes a YYYY-MM or a YYYY
+ * and asks the right question of each.
+ */
+export function isUpcoming(period: string, today: string): boolean {
+  return period > today.slice(0, period.length)
+}
+
+/**
+ * The months to offer: the ones already run, newest first, then the ones
+ * still to come, soonest first.
  *
  * This month is always among them, because a leaderboard that only shows a
  * month once it has a result in it gives a new one nothing to open on — and
- * an empty table for the month in progress is the truth about it.
+ * an empty table for the month in progress is the truth about it. The same
+ * goes for a month that has not started: a race somebody is arranging for
+ * next spring has to be openable before anybody can play in it.
+ *
+ * Two groups rather than one sorted list, and this is the whole reason the
+ * function does not just sort: newest-first across the lot would bury the
+ * month in progress under a year of empty ones, and the month in progress is
+ * what nearly everybody came for.
  *
  * `today` is a YYYY-MM-DD day, passed in so the function needs no clock.
  */
 export function monthsToOffer(results: readonly ChallengeResult[], today: string): string[] {
-  return [...new Set([today.slice(0, 7), ...monthsIn(results)])].sort((a, b) => b.localeCompare(a))
+  const now = today.slice(0, 7)
+  const played = [...new Set([now, ...monthsIn(results)])]
+  return [
+    ...played.filter((month) => !isUpcoming(month, today)).sort((a, b) => b.localeCompare(a)),
+    // A result dated in the future already puts its month in `played`, so
+    // the two groups are merged rather than concatenated blindly.
+    ...[...new Set([...played.filter((month) => isUpcoming(month, today)), ...monthsAhead(today)])]
+      .sort((a, b) => a.localeCompare(b)),
+  ]
 }
 
-/** The years to offer, newest first: every year played in, and this one. */
+/** The years to offer: those played in, newest first, then those to come. */
 export function yearsToOffer(results: readonly ChallengeResult[], today: string): string[] {
-  return [...new Set([today.slice(0, 4), ...yearsIn(results)])].sort((a, b) => b.localeCompare(a))
+  const played = [...new Set([today.slice(0, 4), ...yearsIn(results)])]
+  return [
+    ...played.filter((year) => !isUpcoming(year, today)).sort((a, b) => b.localeCompare(a)),
+    ...[...new Set([...played.filter((year) => isUpcoming(year, today)), ...yearsAhead(today)])]
+      .sort((a, b) => a.localeCompare(b)),
+  ]
 }
 
 /**

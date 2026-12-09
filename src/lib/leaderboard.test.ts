@@ -27,6 +27,7 @@ import {
   placeNeeded,
   openingMonth,
   openingYear,
+  isUpcoming,
   monthsToOffer,
   yearsToOffer,
   score,
@@ -480,27 +481,43 @@ describe('the periods on offer', () => {
     result({ date: '2026-11-02' }),
   ]
 
+  /** The part of the list that has actually happened, which leads it. */
+  const soFar = (offered: string[], today: string) =>
+    offered.filter((period) => !isUpcoming(period, today))
+
   it('offers this month before anybody has played, so a new leaderboard opens on something', () => {
-    expect(monthsToOffer([], '2026-12-04')).toEqual(['2026-12'])
-    expect(yearsToOffer([], '2026-12-04')).toEqual(['2026'])
+    expect(soFar(monthsToOffer([], '2026-12-04'), '2026-12-04')).toEqual(['2026-12'])
+    expect(soFar(yearsToOffer([], '2026-12-04'), '2026-12-04')).toEqual(['2026'])
   })
 
   it('offers every month played in, and this one, newest first', () => {
-    expect(monthsToOffer(log, '2027-04-10')).toEqual(['2027-04', '2027-03', '2026-11'])
+    expect(soFar(monthsToOffer(log, '2027-04-10'), '2027-04-10')).toEqual([
+      '2027-04',
+      '2027-03',
+      '2026-11',
+    ])
   })
 
   it('does not list this month twice when it has results in it', () => {
-    expect(monthsToOffer(log, '2027-03-30')).toEqual(['2027-03', '2026-11'])
+    const offered = monthsToOffer(log, '2027-03-30')
+    expect(soFar(offered, '2027-03-30')).toEqual(['2027-03', '2026-11'])
+    expect(offered.filter((month) => month === '2027-03')).toHaveLength(1)
   })
 
-  it('offers no month nobody played in, other than the one in progress', () => {
+  it('offers no past month nobody played in', () => {
     // Twelve empty months of a season nobody declared would be twelve tables
-    // of noughts.
+    // of noughts. Months still to come are a different matter — those are
+    // the ones somebody is setting a race up for.
     expect(monthsToOffer(log, '2027-04-10')).not.toContain('2027-01')
+    expect(monthsToOffer(log, '2027-04-10')).not.toContain('2027-02')
   })
 
   it('lists the years newest first, with this one among them', () => {
-    expect(yearsToOffer(log, '2028-01-02')).toEqual(['2028', '2027', '2026'])
+    expect(soFar(yearsToOffer(log, '2028-01-02'), '2028-01-02')).toEqual([
+      '2028',
+      '2027',
+      '2026',
+    ])
   })
 
   it('opens on the newest month anybody has played', () => {
@@ -918,3 +935,88 @@ describe('what it would take tonight', () => {
   })
 })
 
+
+describe('setting a race up before it starts', () => {
+  const log: ChallengeResult[] = [
+    result({ date: '2026-11-02' }),
+    result({ date: '2026-12-01' }),
+  ]
+
+  it('offers every month of next year in December, which is when a season gets arranged', () => {
+    const offered = monthsToOffer(log, '2026-12-09')
+    for (let month = 1; month <= 12; month += 1) {
+      expect(offered).toContain(`2027-${String(month).padStart(2, '0')}`)
+    }
+  })
+
+  it('offers next year itself', () => {
+    expect(yearsToOffer(log, '2026-12-09')).toContain('2027')
+  })
+
+  it('keeps the month in progress at the top, not buried under a year of empties', () => {
+    // The reason the list is two groups rather than one sort: newest-first
+    // across the lot would put December 2027 first and this month 13th.
+    expect(monthsToOffer(log, '2026-12-09')[0]).toBe('2026-12')
+    expect(yearsToOffer(log, '2026-12-09')[0]).toBe('2026')
+  })
+
+  it('runs the months still to come in the order they will arrive', () => {
+    const offered = monthsToOffer([], '2026-12-09')
+    const ahead = offered.filter((month) => isUpcoming(month, '2026-12-09'))
+    expect(ahead[0]).toBe('2027-01')
+    expect(ahead.at(-1)).toBe('2027-12')
+    expect([...ahead].sort((a, b) => a.localeCompare(b))).toEqual(ahead)
+  })
+
+  it('stops at the end of next year rather than running on forever', () => {
+    const offered = monthsToOffer([], '2026-12-09')
+    expect(offered).not.toContain('2028-01')
+    expect(yearsToOffer([], '2026-12-09')).not.toContain('2028')
+  })
+
+  it('still reaches the end of next year from the middle of this one', () => {
+    const offered = monthsToOffer([], '2026-06-15')
+    expect(offered).toContain('2026-07')
+    expect(offered).toContain('2027-12')
+    expect(offered).not.toContain('2028-01')
+    // June is where it stands, so May is gone and July is ahead.
+    expect(offered).not.toContain('2026-05')
+  })
+
+  it('does not list a month twice when somebody has already played in the future', () => {
+    // A result dated ahead of today puts its month in both groups unless the
+    // two are merged, and a duplicated <option> is a React key collision.
+    const ahead: ChallengeResult[] = [result({ date: '2027-05-04' })]
+    const offered = monthsToOffer(ahead, '2026-12-09')
+    expect(offered.filter((month) => month === '2027-05')).toHaveLength(1)
+    expect(new Set(offered).size).toBe(offered.length)
+
+    const years = yearsToOffer(ahead, '2026-12-09')
+    expect(years.filter((year) => year === '2027')).toHaveLength(1)
+    expect(new Set(years).size).toBe(years.length)
+  })
+
+  it('knows which periods have not started, at either resolution', () => {
+    expect(isUpcoming('2027-01', '2026-12-09')).toBe(true)
+    expect(isUpcoming('2026-12', '2026-12-09')).toBe(false)
+    expect(isUpcoming('2026-11', '2026-12-09')).toBe(false)
+    expect(isUpcoming('2027', '2026-12-09')).toBe(true)
+    expect(isUpcoming('2026', '2026-12-09')).toBe(false)
+  })
+
+  it('does not open on a month that has not started', () => {
+    // The whole list now reaches into next year; what opens must not.
+    expect(openingMonth(log, '2026-12-09')).toBe('2026-12')
+    expect(openingYear(log, '2026-12-09')).toBe('2026')
+    expect(isUpcoming(openingMonth([], '2026-12-09'), '2026-12-09')).toBe(false)
+  })
+
+  it('crosses the year end without inventing a thirteenth month', () => {
+    const offered = monthsToOffer([], '2026-11-30')
+    expect(offered).toContain('2026-12')
+    expect(offered).toContain('2027-01')
+    expect(offered).not.toContain('2026-13')
+    expect(offered).not.toContain('2027-00')
+    for (const month of offered) expect(month).toMatch(/^\d{4}-(0[1-9]|1[0-2])$/)
+  })
+})
