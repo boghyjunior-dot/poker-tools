@@ -49,6 +49,7 @@ describe('the counts a restore reports', () => {
       schedule: 9,
       library: 30,
       bankrolls: 5,
+      ranges: 0,
     })
   })
 
@@ -58,6 +59,7 @@ describe('the counts a restore reports', () => {
       schedule: 0,
       library: 0,
       bankrolls: 0,
+      ranges: 0,
     })
   })
 
@@ -67,6 +69,7 @@ describe('the counts a restore reports', () => {
       schedule: 0,
       library: 0,
       bankrolls: 1,
+      ranges: 0,
     })
   })
 

@@ -7,6 +7,7 @@ import {
   type RankIndex,
   type SuitId,
 } from '../types/poker'
+import { keyForLabel, readRange } from '../lib/rangeFormat'
 import {
   getCombosInRange,
   getEligibleCellComboKeys,
@@ -61,6 +62,7 @@ export type AppAction =
   | { type: 'SELECT_CELL'; row: RankIndex; col: RankIndex } | { type: 'CLEAR_SELECTED_CELL' }
   | { type: 'CLEAR_RANGE' }
   | { type: 'LOAD_PREDEFINED_RANGE'; rangeId: string }
+  | { type: 'LOAD_RANGE_TEXT'; text: string }
   | { type: 'SET_DRAGGING'; isDragging: boolean }
   | { type: 'LOAD_STATE'; state: Partial<AppState> }
 
@@ -488,6 +490,31 @@ export function rangeReducer(state: AppState, action: AppAction): AppState {
         rangeCombos: {},
         selectedCell: null,
       }
+    // A range in the shared text form, from the builder or pasted in.
+    //
+    // Weights are flattened to in-or-out, which is a real loss and the right
+    // one: this tool reasons about which combos defend, and there is no
+    // meaning here for a hand that defends 50% of the time. A hand in the
+    // range at any frequency is in the range.
+    case 'LOAD_RANGE_TEXT': {
+      const { weights } = readRange(action.text)
+      if (weights.size === 0) return state
+      const cellStates: Record<string, CellState> = {}
+      for (const label of weights.keys()) {
+        const key = keyForLabel(label)
+        if (key) cellStates[key] = 'in'
+      }
+      return {
+        ...state,
+        cellStates,
+        foldedCombos: {},
+        calledCombos: {},
+        rangeCombos: {},
+        board: [],
+        selectedCell: null,
+      }
+    }
+
     case 'LOAD_PREDEFINED_RANGE': {
       const range = getPredefinedRange(action.rangeId)
       if (!range) return state

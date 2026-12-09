@@ -117,6 +117,7 @@ export function keepLocalCopies(batch: {
   schedule: readonly { id: string }[]
   library: readonly { id: string }[]
   bankrolls: readonly { id: string }[]
+  ranges: readonly { id: string }[]
 }): void {
   const user = signedInUserId()
   if (user !== null) claimLocalCopy(user)

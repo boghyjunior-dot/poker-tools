@@ -67,6 +67,15 @@ function TrackerIcon() {
   )
 }
 
+function RangesIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" className="h-6 w-6">
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <path d="M3 9h18M3 15h18M9 3v18M15 3v18" />
+    </svg>
+  )
+}
+
 const TOOLS: Tool[] = [
   {
     href: './schedule.html',
@@ -88,6 +97,13 @@ const TOOLS: Tool[] = [
     description:
       'The same results read sideways: which stakes you are beating, which rooms earn their hours, and how this month compares.',
     icon: <StatsIcon />,
+  },
+  {
+    href: './ranges.html',
+    title: 'Ranges',
+    description:
+      'Your own hand ranges, painted or typed, saved under a name and offered in every tool on the site that asks for one.',
+    icon: <RangesIcon />,
   },
 ]
 

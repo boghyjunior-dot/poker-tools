@@ -1,12 +1,16 @@
 import { PREDEFINED_RANGES, getPredefinedRangeCategories } from '../lib/predefinedRanges'
 import { useRange } from '../state/RangeContext'
+import { SavedRangePicker } from './SavedRangePicker'
 
 export function PredefinedRangePicker() {
   const { dispatch } = useRange()
   const categories = getPredefinedRangeCategories()
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-3">
+      <SavedRangePicker
+        onPick={(text) => dispatch({ type: 'LOAD_RANGE_TEXT', text })}
+      />
       <span className="text-sm text-slate-400 mr-1">Preset:</span>
       <select
         defaultValue=""

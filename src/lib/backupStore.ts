@@ -17,6 +17,7 @@ import { counts, type BackupStores, type StoreKey } from './backup'
 import { parseStored as parseEntries, type Entry } from './tracker'
 import { parseStored as parseTournaments, type Tournament } from './schedule'
 import { parseBankrolls, type SiteBankroll } from './siteBankrolls'
+import { parseStoredRanges, type SavedRange } from './savedRanges'
 import { parseStoredLibrary, type SavedTournament } from './tournamentLibrary'
 
 /**
@@ -34,17 +35,19 @@ import { parseStoredLibrary, type SavedTournament } from './tournamentLibrary'
  * prevent.
  */
 export async function readEverything(): Promise<BackupStores> {
-  const [entries, schedule, library, bankrolls] = await Promise.all([
+  const [entries, schedule, library, bankrolls, ranges] = await Promise.all([
     readAllFromCloud<Entry>('entries'),
     readAllFromCloud<Tournament>('schedule'),
     readAllFromCloud<SavedTournament>('library'),
     readAllFromCloud<SiteBankroll>('bankrolls'),
+    readAllFromCloud<SavedRange>('ranges'),
   ])
   return {
     entries: parseEntries(entries),
     schedule: parseTournaments(schedule),
     library: parseStoredLibrary(library),
     bankrolls: parseBankrolls(bankrolls),
+    ranges: parseStoredRanges(ranges),
   }
 }
 
@@ -65,6 +68,7 @@ export async function restoreEverything(
     schedule: stores.schedule,
     library: stores.library,
     bankrolls: stores.bankrolls,
+    ranges: stores.ranges,
   })
 
   const kept = await readEverything()

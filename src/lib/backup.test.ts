@@ -65,7 +65,7 @@ describe('building a backup', () => {
   })
 
   it('counts each store separately', () => {
-    expect(counts(full())).toEqual({ entries: 2, schedule: 1, library: 1, bankrolls: 1 })
+    expect(counts(full())).toEqual({ entries: 2, schedule: 1, library: 1, bankrolls: 1, ranges: 0 })
   })
 
   it('adds the stores up for the one number on the button', () => {
@@ -227,6 +227,7 @@ describe('reading a damaged backup', () => {
       schedule: 0,
       library: 0,
       bankrolls: 0,
+      ranges: 0,
     })
   })
 

@@ -1,4 +1,5 @@
 import { RANKS, cellKey, type CellState, type Rank, type RankIndex } from '../types/poker'
+import { parseRangeString } from './rangeParser'
 import { ALL_CELLS } from './matrix'
 
 export interface PredefinedRange {
@@ -27,6 +28,12 @@ const ALL_SUITED = [
   '32s',
 ] as const
 
+function rankIndex(rank: string): RankIndex {
+  const idx = RANKS.indexOf(rank as Rank)
+  if (idx < 0) throw new Error(`Invalid rank: ${rank}`)
+  return idx as RankIndex
+}
+
 /** BB offsuit horizontal bar + all stronger offsuit (no interior triangle gaps). */
 function bbOffsuitBarTokens(barRank: Rank): string[] {
   const barIdx = rankIndex(barRank)
@@ -42,67 +49,23 @@ const BB_OFFSUIT_7X = bbOffsuitBarTokens('7')
 const BB_OFFSUIT_6X = bbOffsuitBarTokens('6')
 const BB_OFFSUIT_5X = bbOffsuitBarTokens('5')
 
-function rankIndex(rank: string): RankIndex {
-  const idx = RANKS.indexOf(rank as Rank)
-  if (idx < 0) throw new Error(`Invalid rank: ${rank}`)
-  return idx as RankIndex
-}
-
-/** Expand one token like `TT+`, `AJs+`, `AKs`, or `KQo`. */
+/**
+ * Expand one token like `TT+`, `AJs+`, `AKs`, `A5s-A2s` or `Ax`.
+ *
+ * Delegates to `rangeParser`, which is the only hand notation in the app.
+ * This used to be a second, smaller implementation of the same idea, and the
+ * two did not agree: it knew nothing of runs, wildcards or a bare `AJ`
+ * meaning both halves, so the same string meant different ranges depending on
+ * which screen you typed it into. A notation that means two things is not a
+ * notation, and these ranges are now written in the shared one.
+ */
 export function expandHandToken(token: string): string[] {
-  const trimmed = token.trim()
-  if (!trimmed) return []
-
-  const pairPlus = trimmed.match(/^([AKQJT98765432])\1\+$/)
-  if (pairPlus) {
-    const start = rankIndex(pairPlus[1])
-    const hands: string[] = []
-    for (let r = start; r >= 0; r--) {
-      hands.push(`${RANKS[r]}${RANKS[r]}`)
-    }
-    return hands
-  }
-
-  const suitedPlus = trimmed.match(/^([AKQJT98765432])([AKQJT98765432])s\+$/)
-  if (suitedPlus) {
-    const high = rankIndex(suitedPlus[1])
-    const low = rankIndex(suitedPlus[2])
-    if (high >= low) return []
-    const hands: string[] = []
-    for (let l = low; l > high; l--) {
-      hands.push(`${RANKS[high]}${RANKS[l]}s`)
-    }
-    return hands
-  }
-
-  const offsuitPlus = trimmed.match(/^([AKQJT98765432])([AKQJT98765432])o\+$/)
-  if (offsuitPlus) {
-    const high = rankIndex(offsuitPlus[1])
-    const low = rankIndex(offsuitPlus[2])
-    if (high >= low) return []
-    const hands: string[] = []
-    for (let l = low; l > high; l--) {
-      hands.push(`${RANKS[high]}${RANKS[l]}o`)
-    }
-    return hands
-  }
-
-  const pairExact = trimmed.match(/^([AKQJT98765432])\1$/)
-  if (pairExact) {
-    return [`${pairExact[1]}${pairExact[1]}`]
-  }
-
-  const exactWithSuffix = trimmed.match(/^([AKQJT98765432])([AKQJT98765432])([so])$/)
-  if (exactWithSuffix) {
-    const high = rankIndex(exactWithSuffix[1])
-    const low = rankIndex(exactWithSuffix[2])
-    if (high >= low) return []
-    return [`${RANKS[high]}${RANKS[low]}${exactWithSuffix[3]}`]
-  }
-
-  if (LABEL_TO_CELL.has(trimmed)) return [trimmed]
-
-  return []
+  const parsed = parseRangeString(token.trim())
+  // A token that did not read at all expands to nothing, as before: the
+  // callers here are built-in range definitions, and a typo in one should
+  // leave a hand out rather than take a page down.
+  if (parsed.errors.length > 0) return []
+  return [...parsed.labels]
 }
 
 export function expandRangeTokens(tokens: string[]): string[] {

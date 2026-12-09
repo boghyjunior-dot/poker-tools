@@ -51,6 +51,10 @@ const PAGES = [
   'schedule',
   'tracker',
   'stats',
+  // Ranges: the fifth Grind screen, and the only one whose records are also
+  // read by pages outside Grind — every range picker on the site offers what
+  // is saved here. See supabase/migrations/0007_ranges.sql.
+  'ranges',
   // Always built, but inert without VITE_SUPABASE_URL and
   // VITE_SUPABASE_ANON_KEY, and never listed in the sitemap: see account.html.
   'account',

@@ -156,6 +156,7 @@ export async function restoreInCloud(stores: {
   schedule: readonly { id: string }[]
   library: readonly { id: string }[]
   bankrolls: readonly { id: string }[]
+  ranges: readonly { id: string }[]
 }): Promise<Record<StoreName, number>> {
   const supabase = await loadSupabase()
   if (supabase === null) throw new Error('not_configured')
@@ -177,5 +178,6 @@ export function countsOf(data: unknown): Record<StoreName, number> {
     schedule: one('schedule'),
     library: one('library'),
     bankrolls: one('bankrolls'),
+    ranges: one('ranges'),
   }
 }

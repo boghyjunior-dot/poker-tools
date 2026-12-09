@@ -26,6 +26,7 @@ import { localDay } from './localDay'
 import { parseStored as parseEntries, type Entry } from './tracker'
 import { parseStored as parseTournaments, type Tournament } from './schedule'
 import { parseBankrolls, type SiteBankroll } from './siteBankrolls'
+import { parseStoredRanges, type SavedRange } from './savedRanges'
 import { parseStoredLibrary, type SavedTournament } from './tournamentLibrary'
 
 /** What the file says it is, so another JSON file cannot be mistaken for one. */
@@ -54,12 +55,13 @@ export function isBackupFormat(format: unknown): boolean {
  */
 export const BACKUP_VERSION = 1
 
-/** The four stores, in the order the panel counts them out. */
+/** The stores, in the order the panel counts them out. */
 export const STORE_LABELS = {
   entries: 'Results',
   schedule: 'Schedule',
   library: 'Saved tournaments',
   bankrolls: 'Bankrolls',
+  ranges: 'Saved ranges',
 } as const
 
 export type StoreKey = keyof typeof STORE_LABELS
@@ -69,6 +71,7 @@ export interface BackupStores {
   schedule: Tournament[]
   library: SavedTournament[]
   bankrolls: SiteBankroll[]
+  ranges: SavedRange[]
 }
 
 export interface Backup {
@@ -79,10 +82,16 @@ export interface Backup {
   stores: BackupStores
 }
 
-export const STORE_KEYS: readonly StoreKey[] = ['entries', 'schedule', 'library', 'bankrolls']
+export const STORE_KEYS: readonly StoreKey[] = [
+  'entries',
+  'schedule',
+  'library',
+  'bankrolls',
+  'ranges',
+]
 
 export function emptyStores(): BackupStores {
-  return { entries: [], schedule: [], library: [], bankrolls: [] }
+  return { entries: [], schedule: [], library: [], bankrolls: [], ranges: [] }
 }
 
 export function buildBackup(
@@ -99,6 +108,7 @@ export function counts(stores: BackupStores): Record<StoreKey, number> {
     schedule: stores.schedule.length,
     library: stores.library.length,
     bankrolls: stores.bankrolls.length,
+    ranges: stores.ranges.length,
   }
 }
 
@@ -183,6 +193,10 @@ export function parseBackup(raw: unknown): BackupRead {
         schedule: parseTournaments(held.schedule),
         library: parseStoredLibrary(held.library),
         bankrolls: parseBankrolls(held.bankrolls),
+        // Absent from every backup written before ranges existed, which
+        // parses to an empty list rather than an error: an old backup is
+        // still a good backup of what it holds.
+        ranges: parseStoredRanges(held.ranges),
       },
     },
     error: null,

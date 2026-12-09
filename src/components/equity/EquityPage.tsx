@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import { cellStatesFromText } from '../../lib/rangeFormat'
+import { SavedRangePicker } from '../SavedRangePicker'
 import { EQUITY_PRESET_CATEGORIES, EQUITY_PRESET_RANGES, parsePredefinedRange } from '../../lib/predefinedRanges'
 import {
   calculateEquity,
@@ -239,6 +241,25 @@ export function EquityPage() {
     }, 0)
   }
 
+  /**
+   * One of your own ranges, which unlike a preset carries frequencies.
+   *
+   * Straight through the shared format, so a hand saved at 50% arrives here
+   * at 50% rather than rounded up to always.
+   */
+  const loadSavedRange = (text: string, target: 'hero' | 'villain') => {
+    const { states } = cellStatesFromText(text)
+    if (Object.keys(states).length === 0) return
+    if (target === 'hero') setHeroRange(states)
+    else {
+      setVillains((prev) =>
+        prev.map((villain, index) =>
+          index === activeVillain ? { ...villain, range: states, mode: 'range' } : villain,
+        ),
+      )
+    }
+  }
+
   const loadPreset = (rangeId: string, target: 'hero' | 'villain') => {
     const preset = EQUITY_PRESET_RANGES.find((range) => range.id === rangeId)
     if (!preset) return
@@ -311,7 +332,10 @@ export function EquityPage() {
             <HoleCardPicker cards={heroHand} onChange={setHeroHand} />
           ) : (
             <>
-              <PresetSelect onLoad={(id) => loadPreset(id, 'hero')} />
+              <div className="flex flex-wrap items-center gap-3">
+                <PresetSelect onLoad={(id) => loadPreset(id, 'hero')} />
+                <SavedRangePicker onPick={(text) => loadSavedRange(text, 'hero')} />
+              </div>
               <EquityMatrix
                 cellStates={heroRange}
                 onSetWeight={(row, col, weight) =>
@@ -389,7 +413,10 @@ export function EquityPage() {
                 />
               ) : (
                 <>
-                  <PresetSelect onLoad={(id) => loadPreset(id, 'villain')} />
+                  <div className="flex flex-wrap items-center gap-3">
+                    <PresetSelect onLoad={(id) => loadPreset(id, 'villain')} />
+                    <SavedRangePicker onPick={(text) => loadSavedRange(text, 'villain')} />
+                  </div>
                   <EquityMatrix
                     cellStates={currentVillain.range}
                     onSetWeight={(row, col, weight) =>
