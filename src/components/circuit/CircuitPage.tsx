@@ -48,6 +48,7 @@ import { Panel, PanelTitle, Problem, SignInToContinue } from '../leaderboard/cha
 import { AssetCard } from './AssetCard'
 import { BoardPanel } from './BoardPanel'
 import { CollectPanel } from './CollectPanel'
+import { TownBackdrop } from './TownBackdrop'
 import { TownMap } from './TownMap'
 import { FormMeter, RankTrack, Stat } from './circuitMeters'
 
@@ -234,6 +235,7 @@ export function CircuitPage() {
 
   return (
     <div className="min-h-screen px-4 py-6">
+      <TownBackdrop town={state?.town} />
       <div className="mx-auto w-full max-w-3xl">
         <BackToMenu className="mb-3" href="./home.html" />
         <h1 className="text-3xl font-bold text-white">{t('The Circuit')}</h1>
