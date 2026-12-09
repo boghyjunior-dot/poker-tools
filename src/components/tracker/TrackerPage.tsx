@@ -8,6 +8,18 @@ import {
 } from '../../lib/trackerStore'
 import { canSave, SAVE_DELAY_MS, type LoadSource } from '../../lib/persisted'
 import { explainGrindError } from '../../lib/grindErrors'
+import {
+  applyFilter,
+  clampPage,
+  isFiltering,
+  NO_FILTER,
+  pageCount,
+  pageOf,
+  pageRange,
+  sitesIn,
+  type PlaceFilter,
+  type ResultFilter,
+} from '../../lib/trackerFilter'
 import { SiteSelect, SiteTag } from '../SiteTag'
 import { siteOptions, UNKNOWN_SITE } from '../../lib/sites'
 import { loadLibraryFromDb, saveLibraryToDb } from '../../lib/libraryStore'
@@ -48,6 +60,201 @@ function Panel({ children, className = '' }: { children: React.ReactNode; classN
     <section className={`rounded-xl border border-slate-800 bg-slate-900/60 p-5 ${className}`}>
       {children}
     </section>
+  )
+}
+
+
+/** One labelled control in the filter row. */
+function Narrow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <label className="flex flex-col gap-1">
+      <span className="text-[11px] uppercase tracking-wide text-slate-500">{label}</span>
+      {children}
+    </label>
+  )
+}
+
+const NARROW_INPUT =
+  'rounded-lg border border-slate-700 bg-slate-950/60 px-2 py-1.5 text-sm text-slate-200 focus:border-indigo-500 focus:outline-none'
+
+/**
+ * The controls that decide which rows the table is cut from.
+ *
+ * Everything here is the same shape as the log itself: the rooms offered are
+ * the rooms played rather than every room the site knows, so a dropdown can
+ * never offer a filter that returns nothing. The count line is the one piece
+ * of feedback that matters — with a few thousand rows nobody can tell by
+ * looking whether a filter did anything.
+ */
+function ResultFilters({
+  filter,
+  onChange,
+  rooms,
+  total,
+  found,
+}: {
+  filter: ResultFilter
+  onChange: (change: Partial<ResultFilter>) => void
+  rooms: readonly string[]
+  total: number
+  found: number
+}) {
+  const t = useT()
+  const on = isFiltering(filter)
+
+  const places: { value: PlaceFilter; label: string }[] = [
+    { value: 'any', label: t('Anywhere') },
+    { value: 'ft', label: t('Final table') },
+    { value: 'itm', label: t('In the money') },
+    { value: 'other', label: t('No cash') },
+  ]
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-end gap-3">
+        <Narrow label={t('From')}>
+          <input
+            type="date"
+            value={filter.from}
+            onChange={(event) => onChange({ from: event.target.value })}
+            className={NARROW_INPUT}
+          />
+        </Narrow>
+        <Narrow label={t('To')}>
+          <input
+            type="date"
+            value={filter.to}
+            onChange={(event) => onChange({ to: event.target.value })}
+            className={NARROW_INPUT}
+          />
+        </Narrow>
+        <Narrow label={t('Room')}>
+          <select
+            value={filter.site}
+            onChange={(event) => onChange({ site: event.target.value })}
+            className={NARROW_INPUT}
+          >
+            <option value="">{t('Every room')}</option>
+            {rooms.map((room) => (
+              <option key={room} value={room}>
+                {room}
+              </option>
+            ))}
+          </select>
+        </Narrow>
+        <Narrow label={t('Buy-in from')}>
+          <input
+            type="number"
+            min="0"
+            inputMode="decimal"
+            placeholder={t('any')}
+            value={filter.minCost}
+            onChange={(event) => onChange({ minCost: event.target.value })}
+            className={`${NARROW_INPUT} w-24 text-right`}
+          />
+        </Narrow>
+        <Narrow label={t('Buy-in to')}>
+          <input
+            type="number"
+            min="0"
+            inputMode="decimal"
+            placeholder={t('any')}
+            value={filter.maxCost}
+            onChange={(event) => onChange({ maxCost: event.target.value })}
+            className={`${NARROW_INPUT} w-24 text-right`}
+          />
+        </Narrow>
+        <Narrow label={t('Finished')}>
+          <select
+            value={filter.place}
+            onChange={(event) => onChange({ place: event.target.value as PlaceFilter })}
+            className={NARROW_INPUT}
+          >
+            {places.map((place) => (
+              <option key={place.value} value={place.value}>
+                {place.label}
+              </option>
+            ))}
+          </select>
+        </Narrow>
+        {on && (
+          <button
+            type="button"
+            onClick={() => onChange(NO_FILTER)}
+            className="rounded-lg border border-slate-600 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700"
+          >
+            {t('Clear filters')}
+          </button>
+        )}
+      </div>
+
+      <p className="mt-3 text-xs text-slate-500">
+        {on
+          ? t('{found} of {total} results', {
+              found: formatMoney(found),
+              total: formatMoney(total),
+            })
+          : t('{total} results', { total: formatMoney(total) })}
+      </p>
+    </div>
+  )
+}
+
+/**
+ * Previous and next, with where you are.
+ *
+ * Hidden entirely on a log that fits on one page: a pager under fourteen rows
+ * is furniture. The row numbers are shown rather than only the page number,
+ * because "51–100 of 4,182" says how much is behind you and "page 2" does
+ * not.
+ */
+function Pager({
+  first,
+  last,
+  total,
+  page,
+  pages,
+  onPage,
+}: {
+  first: number
+  last: number
+  total: number
+  page: number
+  pages: number
+  onPage: (next: number) => void
+}) {
+  const t = useT()
+  if (pages <= 1) return null
+
+  const button =
+    'rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700 disabled:opacity-40 disabled:hover:bg-slate-800'
+
+  return (
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-3">
+      <p className="text-xs text-slate-500">
+        {t('Showing {first}–{last} of {total}', {
+          first: formatMoney(first),
+          last: formatMoney(last),
+          total: formatMoney(total),
+        })}
+      </p>
+      <div className="flex items-center gap-2">
+        <button type="button" onClick={() => onPage(page - 1)} disabled={page <= 1} className={button}>
+          {t('Previous')}
+        </button>
+        <span className="text-xs tabular-nums text-slate-400">
+          {t('{page} of {pages}', { page: String(page), pages: String(pages) })}
+        </span>
+        <button
+          type="button"
+          onClick={() => onPage(page + 1)}
+          disabled={page >= pages}
+          className={button}
+        >
+          {t('Next')}
+        </button>
+      </div>
+    </div>
   )
 }
 
@@ -270,6 +477,34 @@ export function TrackerPage() {
 
   const startingBankroll = startingTotal(rolls)
   const views = useMemo(() => buildViews(entries, startingBankroll), [entries, startingBankroll])
+
+  const [filter, setFilter] = useState<ResultFilter>(NO_FILTER)
+  const [page, setPage] = useState(1)
+  /**
+   * Newest first, then filtered, then cut into pages.
+   *
+   * The order is the reversal the table always did; what changed is that it
+   * happens once here rather than building a few thousand rows of JSX. The
+   * running bankroll is still worked out across the whole log in
+   * `buildViews`, so a filtered row shows the balance it actually left you
+   * on, not a balance recomputed from the rows that survived the filter.
+   */
+  const found = useMemo(() => applyFilter([...views].reverse(), filter), [views, filter])
+  const pages = pageCount(found.length)
+  // Derived rather than corrected in an effect: a narrower filter can leave
+  // `page` past the end, and the row to show is a question with an answer
+  // right now, not a state to fix up after a render.
+  const onPage = clampPage(page, found.length)
+  const rows = useMemo(() => pageOf(found, onPage), [found, onPage])
+  const shown = pageRange(found.length, onPage)
+  const roomsPlayed = useMemo(() => sitesIn(views), [views])
+
+  const narrow = (change: Partial<ResultFilter>) => {
+    setFilter((prev) => ({ ...prev, ...change }))
+    // Any change to what is being looked for starts at its first page: the
+    // page number belonged to the old list.
+    setPage(1)
+  }
   const rooms = useMemo(() => bankrollFields(entries, rolls), [entries, rolls])
   const accounts = useMemo(() => siteRolls(entries, rolls), [entries, rolls])
   const overdrawn = useMemo(() => underwater(accounts), [accounts])
@@ -668,6 +903,26 @@ export function TrackerPage() {
           </Panel>
 
           {views.length > 0 && (
+            <Panel>
+              <ResultFilters
+                filter={filter}
+                onChange={narrow}
+                rooms={roomsPlayed}
+                total={views.length}
+                found={found.length}
+              />
+            </Panel>
+          )}
+
+          {views.length > 0 && found.length === 0 && (
+            <Panel>
+              <p className="text-sm text-slate-400">
+                {t('No result matches that. Widen it, or clear the filters.')}
+              </p>
+            </Panel>
+          )}
+
+          {found.length > 0 && (
             <Panel className="overflow-x-auto">
               <table className="w-full min-w-[720px] text-sm">
                 <thead>
@@ -683,7 +938,7 @@ export function TrackerPage() {
                   </tr>
                 </thead>
                 <tbody className="text-slate-300">
-                  {[...views].reverse().map((view) => (
+                  {rows.map((view) => (
                     <tr key={view.id} className="border-b border-slate-800/60 last:border-0">
                       <td className="py-2 tabular-nums text-slate-500">{view.date}</td>
                       <td className="py-2 text-white">
@@ -721,6 +976,15 @@ export function TrackerPage() {
                   ))}
                 </tbody>
               </table>
+
+              <Pager
+                first={shown.first}
+                last={shown.last}
+                total={found.length}
+                page={onPage}
+                pages={pages}
+                onPage={setPage}
+              />
             </Panel>
           )}
         </div>

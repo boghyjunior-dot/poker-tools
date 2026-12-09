@@ -2909,4 +2909,21 @@ export const ro: Dictionary = {
     '{count} rânduri sunt în ¥ și rămân pe dinafară până pui un curs aici.',
   'Starts at the rate this site carries, read {date}. That is right for recent play and wrong for a year ago, so set what you were actually charged — each converted row writes the rate it used into its note.':
     'Pornește de la cursul pe care îl are site-ul, luat pe {date}. E corect pentru ce ai jucat recent și greșit pentru acum un an, așa că pune cât ai plătit de fapt — fiecare rând convertit își scrie în notiță cursul folosit.',
+  // --------------------------------- narrowing the results table down --
+  'Every room': 'Toate camerele',
+  'Buy-in from': 'Buy-in de la',
+  'Buy-in to': 'Buy-in până la',
+  'any': 'oricât',
+  'Finished': 'Final',
+  'Anywhere': 'Oriunde',
+  'Final table': 'Masă finală',
+  'In the money': 'În premii',
+  'No cash': 'Fără premiu',
+  '{total} results': 'Rezultate: {total}',
+  '{found} of {total} results': '{found} din {total} rezultate',
+  'No result matches that. Widen it, or clear the filters.':
+    'Niciun rezultat nu se potrivește. Lărgește căutarea sau șterge filtrele.',
+  'Showing {first}–{last} of {total}': 'Se afișează {first}–{last} din {total}',
+  'Previous': 'Înapoi',
+  '{page} of {pages}': '{page} din {pages}',
 }
