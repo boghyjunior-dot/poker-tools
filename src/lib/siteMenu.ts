@@ -184,6 +184,13 @@ export const MENU: MenuCategory[] = [
     blurb: 'Learn the spots, test yourself on them, and get paid for the hours.',
     items: [
       {
+        href: './ranges.html',
+        title: 'Ranges',
+        blurb: 'Build a range, name it, and use it in every tool that asks for one.',
+        icon: 'ranges',
+        ...SHIPPED,
+      },
+      {
         href: './charts.html',
         title: 'Preflop Charts',
         blurb: 'What to open, call and shove from every seat, at every stack.',
@@ -246,13 +253,6 @@ export const MENU: MenuCategory[] = [
         title: 'Stats',
         blurb: 'The same results read sideways, by stake, room and month.',
         icon: 'stats',
-        ...SHIPPED,
-      },
-      {
-        href: './ranges.html',
-        title: 'Ranges',
-        blurb: 'Build a range, name it, and use it in every tool that asks for one.',
-        icon: 'ranges',
         ...SHIPPED,
       },
     ],

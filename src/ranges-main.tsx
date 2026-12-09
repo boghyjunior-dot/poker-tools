@@ -1,4 +1,4 @@
-import './grind.css'
+import './index.css'
 import { SignInRequired } from './components/auth/SignInRequired.tsx'
 import { RangeBuilderPage } from './components/ranges/RangeBuilderPage.tsx'
 import { mount } from './mount.tsx'

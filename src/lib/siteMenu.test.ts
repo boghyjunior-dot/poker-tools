@@ -31,9 +31,9 @@ describe('the categories', () => {
       'Bankroll',
       'MTT Variance',
     ])
-    expect(titles('knowledge')).toEqual(['Preflop Charts', 'Quiz Me', 'The Circuit'])
+    expect(titles('knowledge')).toEqual(['Ranges', 'Preflop Charts', 'Quiz Me', 'The Circuit'])
     expect(titles('challenge')).toEqual(['Tournament Challenge'])
-    expect(titles('grind')).toEqual(['Schedule', 'Bankroll Tracker', 'Stats', 'Ranges'])
+    expect(titles('grind')).toEqual(['Schedule', 'Bankroll Tracker', 'Stats'])
   })
 
   it('says what each one is for, since a bare heading teaches nobody anything', () => {
