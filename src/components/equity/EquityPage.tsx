@@ -1,7 +1,5 @@
 import { useMemo, useState } from 'react'
-import { cellStatesFromText } from '../../lib/rangeFormat'
-import { useSavedRanges } from '../../lib/useSavedRanges'
-import { EQUITY_PRESET_CATEGORIES, EQUITY_PRESET_RANGES, parsePredefinedRange } from '../../lib/predefinedRanges'
+import { RangePicker } from './RangePicker'
 import {
   calculateEquity,
   formatMarginOfError,
@@ -241,39 +239,6 @@ export function EquityPage() {
     }, 0)
   }
 
-  /**
-   * One of your own ranges, which unlike a preset carries frequencies.
-   *
-   * Straight through the shared format, so a hand saved at 50% arrives here
-   * at 50% rather than rounded up to always.
-   */
-  const loadSavedRange = (text: string, target: 'hero' | 'villain') => {
-    const { states } = cellStatesFromText(text)
-    if (Object.keys(states).length === 0) return
-    if (target === 'hero') setHeroRange(states)
-    else {
-      setVillains((prev) =>
-        prev.map((villain, index) =>
-          index === activeVillain ? { ...villain, range: states, mode: 'range' } : villain,
-        ),
-      )
-    }
-  }
-
-  const loadPreset = (rangeId: string, target: 'hero' | 'villain') => {
-    const preset = EQUITY_PRESET_RANGES.find((range) => range.id === rangeId)
-    if (!preset) return
-    const states = parsePredefinedRange(preset) as RangeCellStates
-    if (target === 'hero') setHeroRange(states)
-    else {
-      setVillains((prev) =>
-        prev.map((villain, index) =>
-          index === activeVillain ? { ...villain, range: states, mode: 'range' } : villain,
-        ),
-      )
-    }
-  }
-
   const updateVillain = (index: number, patch: Partial<VillainSlot>) => {
     setVillains((prev) => prev.map((villain, i) => (i === index ? { ...villain, ...patch } : villain)))
   }
@@ -332,10 +297,7 @@ export function EquityPage() {
             <HoleCardPicker cards={heroHand} onChange={setHeroHand} />
           ) : (
             <>
-              <PresetSelect
-                onLoad={(id) => loadPreset(id, 'hero')}
-                onLoadSaved={(text) => loadSavedRange(text, 'hero')}
-              />
+              <RangePicker onPick={(range) => setHeroRange(range)} />
               <EquityMatrix
                 cellStates={heroRange}
                 onSetWeight={(row, col, weight) =>
@@ -413,9 +375,8 @@ export function EquityPage() {
                 />
               ) : (
                 <>
-                  <PresetSelect
-                    onLoad={(id) => loadPreset(id, 'villain')}
-                    onLoadSaved={(text) => loadSavedRange(text, 'villain')}
+                  <RangePicker
+                    onPick={(range) => updateVillain(activeVillain, { range, mode: 'range' })}
                   />
                   <EquityMatrix
                     cellStates={currentVillain.range}
@@ -662,76 +623,6 @@ function ModeToggle({
         </button>
       ))}
     </div>
-  )
-}
-
-/** Marks an option as one of the player's own, so the two cannot collide. */
-const SAVED = 'saved:'
-
-/**
- * One list for every range this page can load: yours first, then the
- * built-ins.
- *
- * Two dropdowns side by side was the obvious arrangement and the wrong one.
- * Picking a range is a single decision — this one, out of everything
- * available — and splitting it across two controls asks the player to know
- * which list a range is in before they can look for it.
- */
-function PresetSelect({
-  onLoad,
-  onLoadSaved,
-}: {
-  onLoad: (id: string) => void
-  onLoadSaved: (text: string) => void
-}) {
-  const t = useT()
-  const { ranges } = useSavedRanges()
-
-  return (
-    <select
-      defaultValue=""
-      onChange={(e) => {
-        const value = e.target.value
-        if (value.startsWith(SAVED)) {
-          const picked = ranges.find((range) => range.id === value.slice(SAVED.length))
-          if (picked) onLoadSaved(picked.text)
-        } else if (value) {
-          onLoad(value)
-        }
-        e.target.value = ''
-      }}
-      className="w-full rounded-md border border-slate-600 bg-slate-800 text-slate-200 text-xs px-2 py-1.5"
-    >
-      <option value="">{ranges.length > 0 ? t('Load a range…') : t('Load preset range…')}</option>
-      {/* Yours first: a range you built yourself is the one you came for. */}
-      {ranges.length > 0 && (
-        <optgroup label={t('Your ranges')}>
-          {ranges.map((range) => (
-            <option key={range.id} value={`${SAVED}${range.id}`} title={range.text}>
-              {range.name}
-            </option>
-          ))}
-        </optgroup>
-      )}
-      {/* Grouped only once there is more than one kind of thing in here: an
-          optgroup over a single category is a heading for a list that has
-          nothing to be distinguished from. */}
-      {EQUITY_PRESET_CATEGORIES.length > 1
-        ? EQUITY_PRESET_CATEGORIES.map((category) => (
-            <optgroup key={category} label={category}>
-              {EQUITY_PRESET_RANGES.filter((range) => range.category === category).map((range) => (
-                <option key={range.id} value={range.id} title={range.description}>
-                  {range.label}
-                </option>
-              ))}
-            </optgroup>
-          ))
-        : EQUITY_PRESET_RANGES.map((range) => (
-            <option key={range.id} value={range.id} title={range.description}>
-              {range.label}
-            </option>
-          ))}
-    </select>
   )
 }
 

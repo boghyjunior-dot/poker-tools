@@ -4,7 +4,7 @@ import { PokerTable } from './PokerTable'
 import { CallingRangeSection } from './CallingRangeSection'
 import { RangeDialog } from './RangeDialog'
 import { RequiredRangeSection } from './RequiredRangeSection'
-import { EQUITY_PRESET_CATEGORIES, EQUITY_PRESET_RANGES, parsePredefinedRange } from '../../lib/predefinedRanges'
+import { RangePicker } from './RangePicker'
 import {
   ACCURACY_LEVELS,
   accuracyLevel,
@@ -16,7 +16,7 @@ import {
 } from '../../lib/equity'
 import { handEquities, type HandEquityGrid } from '../../lib/callingRange'
 import { heroVsCells, type VillainCellGrid } from '../../lib/requiredRange'
-import { countRangeCombosFromStates, holeCardsToCombo, type RangeCellStates } from '../../lib/equityRange'
+import { countRangeCombosFromStates, holeCardsToCombo } from '../../lib/equityRange'
 import { formatMoney } from '../../lib/formatNumber'
 import { useT } from '../../lib/i18n'
 import { cellKey, type BoardCard, type RankIndex } from '../../types/poker'
@@ -478,27 +478,11 @@ export function TableSpotPanel({
    * it should not cost a scroll to the bottom of the page to do it.
    */
   const presetPicker = (ref?: React.Ref<HTMLSelectElement>) => (
-    <select
+    <RangePicker
       ref={ref}
-      value=""
-      aria-label={t('Load preset range…')}
-      onChange={(event) => {
-        const preset = EQUITY_PRESET_RANGES.find((item) => item.id === event.target.value)
-        if (preset) patch(selected, { range: parsePredefinedRange(preset) as RangeCellStates })
-      }}
+      onPick={(range) => patch(selected, { range })}
       className="rounded-md border border-slate-700 bg-slate-950/60 px-2 py-1 text-xs text-slate-300 focus:outline-none"
-    >
-      <option value="">{t('Load preset range…')}</option>
-      {EQUITY_PRESET_CATEGORIES.map((category) => (
-        <optgroup key={category} label={t(category)}>
-          {EQUITY_PRESET_RANGES.filter((preset) => preset.category === category).map((preset) => (
-            <option key={preset.id} value={preset.id} title={preset.description}>
-              {preset.label}
-            </option>
-          ))}
-        </optgroup>
-      ))}
-    </select>
+    />
   )
 
   /** A range is only meaningful on a villain who is still in the hand. */
