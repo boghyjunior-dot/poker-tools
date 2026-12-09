@@ -2901,4 +2901,12 @@ export const ro: Dictionary = {
     '{count} rânduri au avut re-entry și sunt taxate cu un buy-in pentru fiecare intrare.',
   '{count} day-one flights advanced to a later stage that is also in this batch. GG reprints the buy-in on both, so those entries are counted twice — worth checking after the import.':
     '{count} flight-uri de Day 1 au avansat într-o etapă care e și ea în lotul ăsta. GG retipărește buy-in-ul pe amândouă, așa că intrările alea sunt numărate de două ori — merită verificat după import.',
+  // ------------------------------------------------- yuan, into the log --
+  'Yuan per dollar': 'Yuani pe dolar',
+  '{count} rows are in ¥ and will be converted at this rate.':
+    '{count} rânduri sunt în ¥ și vor fi convertite la cursul ăsta.',
+  '{count} rows are in ¥ and stay out until this has a rate in it.':
+    '{count} rânduri sunt în ¥ și rămân pe dinafară până pui un curs aici.',
+  'Starts at the rate this site carries, read {date}. That is right for recent play and wrong for a year ago, so set what you were actually charged — each converted row writes the rate it used into its note.':
+    'Pornește de la cursul pe care îl are site-ul, luat pe {date}. E corect pentru ce ai jucat recent și greșit pentru acum un an, așa că pune cât ai plătit de fapt — fiecare rând convertit își scrie în notiță cursul folosit.',
 }

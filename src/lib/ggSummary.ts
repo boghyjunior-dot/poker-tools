@@ -59,6 +59,25 @@ export interface GgSummary {
   ticket: number
   /** Set when the summary ends in "advanced to DayN": there is no result yet. */
   advancedTo?: number
+  /** Set only on a row whose money was converted. See {@link inLogCurrency}. */
+  converted?: Converted
+}
+
+/**
+ * What a converted row used to be.
+ *
+ * Kept on the summary so the rate is written into the row's note rather than
+ * only into the figures. A buy-in of $16.46 says nothing about where it came
+ * from; "converted from ¥110 at 6.6832 per $" can be checked, and corrected
+ * by hand if the rate was wrong for that month.
+ */
+export interface Converted {
+  /** The symbol the money was written in. */
+  from: string
+  /** How many of it one dollar bought, as actually used. */
+  perUsd: number
+  /** The seat price as GG wrote it, before conversion. */
+  buyIn: number
 }
 
 /** Why a file did not become a row. The code is stable; the text is for people. */
@@ -269,6 +288,10 @@ export function parseGgSummary(text: string): GgParse {
  */
 export function summaryNote(summary: GgSummary): string | undefined {
   const parts: string[] = []
+  if (summary.converted) {
+    const { from, buyIn, perUsd } = summary.converted
+    parts.push(`converted from ${from}${buyIn} at ${perUsd} per ${LOG_CURRENCY}`)
+  }
   if (summary.reEntries > 0) {
     const label = summary.reEntries === 1 ? 're-entry' : 're-entries'
     parts.push(`${summary.reEntries} ${label} — entry counted ${summary.reEntries + 1} times`)
@@ -299,6 +322,34 @@ export function summaryNote(summary: GgSummary): string | undefined {
  * since both columns are money; only the ITM count moves, and the direction
  * chosen here is the one that never claims a cash that did not happen.
  */
+/**
+ * The same tournament, counted in the currency the log is kept in.
+ *
+ * Returns null rather than the summary unchanged when the rate is unusable,
+ * because the two outcomes must not look alike: a row that silently kept its
+ * yuan figures would read as a $110 buy-in and quietly wreck a year of ROI.
+ * The caller leaves it out instead and says so.
+ *
+ * Every money field moves together — buy-in, fee, prize pool, cash and
+ * ticket — and nothing else is touched. The rate is yuan per dollar, the way
+ * the rate table carries it, so the conversion is a division.
+ */
+export function inLogCurrency(summary: GgSummary, perUsd: number): GgSummary | null {
+  if (summary.currency === LOG_CURRENCY) return summary
+  if (!Number.isFinite(perUsd) || perUsd <= 0) return null
+  const inLog = (amount: number) => round2(amount / perUsd)
+  return {
+    ...summary,
+    currency: LOG_CURRENCY,
+    buyIn: inLog(summary.buyIn),
+    fee: inLog(summary.fee),
+    prizePool: inLog(summary.prizePool),
+    cashed: inLog(summary.cashed),
+    ticket: inLog(summary.ticket),
+    converted: { from: summary.currency, perUsd, buyIn: summary.buyIn },
+  }
+}
+
 export function entryFromSummary(summary: GgSummary, id: string = newEntryId()): Entry {
   const seats = 1 + summary.reEntries
   const money = round2(summary.cashed + summary.ticket)

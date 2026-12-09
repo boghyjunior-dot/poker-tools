@@ -235,3 +235,65 @@ You have advanced to Day2 with 24,278 chips.`,
     expect(findDoubleCharges([flight, nextMonth])).toEqual([])
   })
 })
+
+describe('a yuan batch with a rate to convert at', () => {
+  const yuan = (id: string) => `Tournament #${id}, Zodiac Heater ¥110, Hold'em No Limit
+Buy-in: ¥51.2+¥8.8+¥50
+710 Players
+Total Prize Pool: ¥71,852
+Tournament started 2025/11/20 16:30:00
+3rd : Hero, ¥2000`
+
+  const plan = planImport(
+    [file('a.txt', yuan('77')), file('b.txt', yuan('78')), summary('1', 'Daily A', '2025/11/01')],
+    [],
+    ids,
+    { '¥': 10 },
+  )
+
+  it('takes them in rather than leaving them out', () => {
+    expect(plan.entries).toHaveLength(3)
+    expect(plan.skipped).toEqual([])
+  })
+
+  it('files them at the converted price', () => {
+    const converted = plan.entries.filter((entry) => entry.buyIn === 10.12)
+    expect(converted).toHaveLength(2)
+    expect(converted[0].fee).toBe(0.88)
+    // A bounty event, so the return is logged as bounty rather than as cash.
+    expect(converted[0].bounties).toBe(200)
+    expect(converted[0].cashed).toBe(0)
+  })
+
+  it('leaves a row that was already in dollars at its own figures', () => {
+    const dollars = plan.entries.find((entry) => entry.name === 'Daily A')
+    expect(dollars?.buyIn).toBe(23)
+  })
+
+  it('says how many it converted and at what rate', () => {
+    expect(plan.conversions).toEqual([{ symbol: '¥', perUsd: 10, count: 2 }])
+  })
+
+  it('says nothing about conversion when there was none to do', () => {
+    expect(planImport([summary('1', 'Daily A', '2025/11/01')], [], ids).conversions).toEqual([])
+  })
+
+  it('still leaves out a currency it was given no rate for', () => {
+    const mixed = planImport(
+      [file('a.txt', yuan('77')), file('b.txt', yuan('78').replace(/¥/g, '£'))],
+      [],
+      ids,
+      { '¥': 10 },
+    )
+    expect(mixed.entries).toHaveLength(1)
+    expect(mixed.skipped).toEqual([{ file: 'b.txt', code: 'currency', detail: '£' }])
+  })
+
+  it('catches a re-import of converted rows by tournament number, not by price', () => {
+    // The second pass uses a different rate on purpose: what makes a row a
+    // duplicate is which tournament it was, and the rate must not change that.
+    const again = planImport([file('a.txt', yuan('77'))], plan.entries, ids, { '¥': 7 })
+    expect(again.entries).toEqual([])
+    expect(again.duplicates).toBe(1)
+  })
+})

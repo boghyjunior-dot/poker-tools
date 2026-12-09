@@ -15,7 +15,14 @@
  * later. They are reported instead.
  */
 
-import { entryFromSummary, parseGgSummary, LOG_CURRENCY, type GgSummary, type SkipCode } from './ggSummary'
+import {
+  entryFromSummary,
+  inLogCurrency,
+  parseGgSummary,
+  LOG_CURRENCY,
+  type GgSummary,
+  type SkipCode,
+} from './ggSummary'
 import type { Entry } from './tracker'
 
 export interface SourceFile {
@@ -37,6 +44,22 @@ export interface Skipped {
    * is the fact rather than the wording of it.
    */
   detail?: string
+}
+
+/**
+ * A count of rows converted out of one currency.
+ *
+ * Reported rather than just done, because a conversion is the one thing in
+ * this import that depends on a number the files do not contain. The panel
+ * shows the rate it used and lets it be changed before anything is added.
+ */
+export interface Conversion {
+  /** The symbol the money was written in. */
+  symbol: string
+  /** How many of it one dollar bought. */
+  perUsd: number
+  /** How many rows it applied to. */
+  count: number
 }
 
 /**
@@ -68,6 +91,26 @@ export interface ImportPlan {
   /** Of the ready rows, how many cost more than one buy-in. */
   reEntryRows: number
   doubleCharges: DoubleCharge[]
+  /** Of the ready rows, which were converted and at what rate. */
+  conversions: Conversion[]
+}
+
+/**
+ * The converted rows, grouped by the currency they came out of.
+ *
+ * One entry per symbol rather than per rate: a single batch is converted at
+ * one rate, because the rate comes from the panel and not from the files.
+ */
+function countConversions(accepted: readonly GgSummary[]): Conversion[] {
+  const counts = new Map<string, Conversion>()
+  for (const summary of accepted) {
+    if (!summary.converted) continue
+    const { from, perUsd } = summary.converted
+    const seen = counts.get(from)
+    if (seen) seen.count += 1
+    else counts.set(from, { symbol: from, perUsd, count: 1 })
+  }
+  return [...counts.values()].sort((a, b) => b.count - a.count)
 }
 
 /** The event behind a flight: the name without its trailing bracket. */
@@ -120,6 +163,13 @@ export function planImport(
   files: readonly SourceFile[],
   existing: readonly Entry[] = [],
   makeId: (index: number) => string = (index) => `gg-${Date.now().toString(36)}-${index}`,
+  /**
+   * Rates for currencies the log is not kept in, as symbol → units per
+   * dollar. A currency with no rate here is left out rather than guessed at,
+   * which is the default: pass nothing and the batch behaves as it always
+   * did.
+   */
+  rates: Readonly<Record<string, number>> = {},
 ): ImportPlan {
   const already = new Set(
     existing.map((entry) => entry.tournamentId).filter((id): id is string => Boolean(id)),
@@ -137,26 +187,28 @@ export function planImport(
     }
     const summary = parsed.summary
 
-    if (summary.currency !== LOG_CURRENCY) {
-      skipped.push({
-        file: file.name,
-        code: 'currency',
-        // Named rather than converted: the rates this app carries are a
-        // dated snapshot of three currencies, and the archive holds six.
-        // A wrong rate on an old result is a wrong bankroll forever.
-        detail: summary.currency,
-      })
+    // Converted only at a rate the caller supplied. The rates this app
+    // carries are a dated snapshot and the archive holds six currencies, so
+    // a rate picked here would be wrong for most months of most logs — and a
+    // wrong rate on an old result is a wrong bankroll forever. Named instead,
+    // with the symbol, when there is nothing to convert at.
+    const inLog =
+      summary.currency === LOG_CURRENCY
+        ? summary
+        : inLogCurrency(summary, rates[summary.currency] ?? 0)
+    if (inLog === null) {
+      skipped.push({ file: file.name, code: 'currency', detail: summary.currency })
       continue
     }
 
-    if (already.has(summary.tournamentId)) {
+    if (already.has(inLog.tournamentId)) {
       duplicates += 1
       skipped.push({ file: file.name, code: 'duplicate' })
       continue
     }
 
-    already.add(summary.tournamentId)
-    accepted.push(summary)
+    already.add(inLog.tournamentId)
+    accepted.push(inLog)
   }
 
   // Oldest first, so the rows land in the log the way the log is read.
@@ -171,6 +223,7 @@ export function planImport(
     skipped,
     duplicates,
     bountyRows: accepted.filter((summary) => summary.bounty).length,
+    conversions: countConversions(accepted),
     reEntryRows: accepted.filter((summary) => summary.reEntries > 0).length,
     doubleCharges: findDoubleCharges(accepted),
   }

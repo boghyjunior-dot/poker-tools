@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { planImport, skipCounts, type ImportPlan, type SourceFile } from '../../lib/ggImport'
 import type { SkipCode } from '../../lib/ggSummary'
+import { CURRENCIES, RATES_TAKEN } from '../../lib/currency'
 import { formatMoney } from '../../lib/formatNumber'
 import { useT, type TranslateFn } from '../../lib/i18n'
 import type { Entry } from '../../lib/tracker'
@@ -16,12 +17,25 @@ import type { Entry } from '../../lib/tracker'
  * been agreed to.
  *
  * The report is the feature as much as the parsing is. What it will not do is
- * repair anything silently: a tournament in yuan, a day-one flight whose
- * buy-in the final stage charges again, a bounty event whose return GG does
- * not split — each is named and left alone, because every rule that would fix
- * them is right most of the time, and the wrong tenth of a bankroll history
- * is not something you find a year later.
+ * repair anything silently: a day-one flight whose buy-in the final stage
+ * charges again, a bounty event whose return GG does not split — each is
+ * named and left alone, because every rule that would fix them is right most
+ * of the time, and the wrong tenth of a bankroll history is not something you
+ * find a year later.
+ *
+ * Yuan is the one thing it does convert, and only because the rate is on
+ * screen and editable before anything lands. The log is kept in one currency
+ * — every total, ROI and downswing on the Tracker and the Stats page adds its
+ * rows together — so a ¥ row has to become a $ row somewhere, and the honest
+ * place is here, in front of somebody who knows what month it was. The rate
+ * defaults to this app's snapshot, which is right for recent play and wrong
+ * for a year ago; each converted row records the rate it used in its note, so
+ * a wrong one can be found later instead of being indistinguishable from a
+ * cheap tournament.
  */
+
+/** The symbol GG writes yuan in, and the only currency this converts. */
+const YUAN = '¥'
 
 /** The same input element serves both buttons; this is what it was opened for. */
 type Mode = 'files' | 'folder'
@@ -62,14 +76,37 @@ export function GgImport({
   const t = useT()
   const input = useRef<HTMLInputElement>(null)
   const [mode, setMode] = useState<Mode>('files')
-  const [plan, setPlan] = useState<ImportPlan | null>(null)
+  const [files, setFiles] = useState<SourceFile[] | null>(null)
   const [reading, setReading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [showSkipped, setShowSkipped] = useState(false)
+  /**
+   * Held as typed rather than as a number, so the box can be emptied.
+   *
+   * An empty box is a real state and not zero: it means "I do not know the
+   * rate for this batch", and the yuan rows go back to being left out until
+   * it is filled in. Parsing on every keystroke would turn a half-typed
+   * "6." into 6 and convert a year of play at it.
+   */
+  const [rate, setRate] = useState(String(CURRENCIES.CNY.perUsd))
+
+  /**
+   * The plan, recomputed when the rate changes rather than once at read time.
+   *
+   * The files are what was picked; what they are worth depends on a number
+   * that is still being typed, so the plan is derived and not stored.
+   */
+  const plan = useMemo<ImportPlan | null>(() => {
+    if (!files) return null
+    const perUsd = Number(rate)
+    const rates: Record<string, number> =
+      Number.isFinite(perUsd) && perUsd > 0 ? { [YUAN]: perUsd } : {}
+    return planImport(files, existing, undefined, rates)
+  }, [files, existing, rate])
 
   const open = (next: Mode) => {
     setMode(next)
-    setPlan(null)
+    setFiles(null)
     setError(null)
     // After the mode has been applied to the element, or the first click
     // opens the picker the previous mode asked for.
@@ -91,7 +128,7 @@ export function GgImport({
         setError(t('No .txt files in there. GG writes one per tournament.'))
         return
       }
-      setPlan(planImport(files, existing))
+      setFiles(files)
     } catch (cause: unknown) {
       setError(cause instanceof Error ? cause.message : String(cause))
     } finally {
@@ -104,7 +141,7 @@ export function GgImport({
   const confirm = () => {
     if (!plan) return
     onAdd(plan.entries)
-    setPlan(null)
+    setFiles(null)
     setShowSkipped(false)
   }
 
@@ -138,7 +175,17 @@ export function GgImport({
         </p>
       )}
 
-      {plan && <Report plan={plan} onConfirm={confirm} onCancel={() => setPlan(null)} show={showSkipped} onShow={setShowSkipped} />}
+      {plan && (
+        <Report
+          plan={plan}
+          onConfirm={confirm}
+          onCancel={() => setFiles(null)}
+          show={showSkipped}
+          onShow={setShowSkipped}
+          rate={rate}
+          onRate={setRate}
+        />
+      )}
     </>
   )
 }
@@ -149,15 +196,27 @@ function Report({
   onCancel,
   show,
   onShow,
+  rate,
+  onRate,
 }: {
   plan: ImportPlan
   onConfirm: () => void
   onCancel: () => void
   show: boolean
   onShow: (next: boolean) => void
+  rate: string
+  onRate: (next: string) => void
 }) {
   const t = useT()
   const skips = skipCounts(plan)
+  const converted = plan.conversions.find((one) => one.symbol === YUAN)
+  // Shown whenever the batch holds yuan at all, converted or not: with the
+  // box empty those rows are sitting in "left out", and the way to get them
+  // in is the box, so taking it away would hide the fix.
+  const heldForRate = plan.skipped.filter(
+    (skip) => skip.code === 'currency' && skip.detail === YUAN,
+  ).length
+  const anyYuan = converted !== undefined || heldForRate > 0
   const cost = plan.entries.reduce((sum, entry) => sum + entry.buyIn + entry.fee, 0)
   const back = plan.entries.reduce((sum, entry) => sum + entry.cashed + entry.bounties, 0)
 
@@ -205,6 +264,39 @@ function Report({
               ))}
             </ul>
           )}
+        </div>
+      )}
+
+      {anyYuan && (
+        <div className="mt-3 rounded-md border border-sky-900/50 bg-sky-950/20 p-3 text-sky-200/90">
+          <label className="flex flex-wrap items-center gap-2">
+            <span>{t('Yuan per dollar')}</span>
+            <input
+              type="number"
+              inputMode="decimal"
+              min="0"
+              step="0.0001"
+              value={rate}
+              onChange={(event) => onRate(event.target.value)}
+              aria-label={t('Yuan per dollar')}
+              className="w-28 rounded border border-sky-800 bg-slate-900 px-2 py-1 text-right text-sky-100"
+            />
+          </label>
+          <p className="mt-1">
+            {converted
+              ? t('{count} rows are in ¥ and will be converted at this rate.', {
+                  count: String(converted.count),
+                })
+              : t('{count} rows are in ¥ and stay out until this has a rate in it.', {
+                  count: String(heldForRate),
+                })}
+          </p>
+          <p className="mt-1 text-sky-200/70">
+            {t(
+              'Starts at the rate this site carries, read {date}. That is right for recent play and wrong for a year ago, so set what you were actually charged — each converted row writes the rate it used into its note.',
+              { date: RATES_TAKEN },
+            )}
+          </p>
         </div>
       )}
 

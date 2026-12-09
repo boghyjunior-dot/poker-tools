@@ -6,6 +6,9 @@ import {
   parseReturn,
   parseTitle,
   summaryNote,
+  inLogCurrency,
+  LOG_CURRENCY,
+  type GgSummary,
 } from './ggSummary'
 
 /**
@@ -270,5 +273,68 @@ Tournament started 2025/11/01 00:00:00
       'fixed',
     )
     expect(entry.notes).toBeUndefined()
+  })
+})
+
+describe('counting a tournament in the log’s currency', () => {
+  const yuan = `Tournament #77, Zodiac Heater ¥110, Hold'em No Limit
+Buy-in: ¥51.2+¥8.8+¥50
+710 Players
+Total Prize Pool: ¥71,852
+Tournament started 2025/11/20 16:30:00
+3rd : Hero, ¥2000`
+
+  const read = (text: string): GgSummary => {
+    const parsed = parseGgSummary(text)
+    if (!parsed.ok) throw new Error(`unreadable: ${parsed.code}`)
+    return parsed.summary
+  }
+
+  it('leaves a row that is already in the log’s currency exactly as it was', () => {
+    const dollars = read(yuan.replace(/¥/g, '$'))
+    expect(inLogCurrency(dollars, 10)).toBe(dollars)
+  })
+
+  it('moves every money field at once', () => {
+    // Ten to the dollar, so the arithmetic is readable rather than inferred.
+    const converted = inLogCurrency(read(yuan), 10)
+    expect(converted).not.toBeNull()
+    expect(converted?.buyIn).toBe(10.12)
+    expect(converted?.fee).toBe(0.88)
+    expect(converted?.prizePool).toBe(7185.2)
+    expect(converted?.cashed).toBe(200)
+    expect(converted?.currency).toBe(LOG_CURRENCY)
+  })
+
+  it('leaves the counts alone — they were never money', () => {
+    const before = read(yuan)
+    const after = inLogCurrency(before, 10)
+    expect(after?.players).toBe(before.players)
+    expect(after?.position).toBe(before.position)
+    expect(after?.tournamentId).toBe(before.tournamentId)
+    expect(after?.bounty).toBe(before.bounty)
+  })
+
+  it('records what it came from, so the rate is not lost', () => {
+    expect(inLogCurrency(read(yuan), 6.6832)?.converted).toEqual({
+      from: '¥',
+      perUsd: 6.6832,
+      buyIn: 101.2,
+    })
+  })
+
+  it('writes the rate into the row’s note', () => {
+    const converted = inLogCurrency(read(yuan), 6.6832)
+    expect(converted).not.toBeNull()
+    const note = summaryNote(converted as GgSummary)
+    expect(note).toContain('converted from ¥101.2 at 6.6832 per $')
+  })
+
+  it('refuses a rate it cannot divide by, rather than keeping the yuan figures', () => {
+    // The dangerous outcome is a ¥110 buy-in landing in the log as $110, so
+    // every unusable rate has to be a refusal and not a pass-through.
+    for (const bad of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(inLogCurrency(read(yuan), bad), String(bad)).toBeNull()
+    }
   })
 })
