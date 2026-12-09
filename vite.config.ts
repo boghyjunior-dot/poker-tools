@@ -33,6 +33,11 @@ const PAGES = [
   // numbers were being checked against a solver. That review closed, so it
   // ships like the Equity Calculator did before it, password gate and all.
   'pushfold',
+  // Mystery Bounty: the last page on VITE_PUBLISH_IN_REVIEW, and the reason
+  // that variable no longer exists. It was held back while its numbers were
+  // read against real bounty structures rather than reasoned about, which is
+  // the same review the Equity Calculator and Push or Fold each waited out.
+  'bounty',
   // Grind: the front door and its three screens. They were held back behind
   // VITE_PUBLISH_GRIND because they were the only pages that kept anything
   // and the only place they kept it was one browser's IndexedDB — a year of
@@ -60,9 +65,6 @@ const PAGES = [
  */
 const LOCAL_ONLY: { name: string; variable: string; unlisted?: boolean }[] = [
   { name: 'roadmap', variable: 'VITE_PUBLISH_ROADMAP' },
-  // Mystery Bounty is the last page left on VITE_PUBLISH_IN_REVIEW; Push or
-  // Fold shared it until its own review closed.
-  { name: 'bounty', variable: 'VITE_PUBLISH_IN_REVIEW' },
   { name: 'charts', variable: 'VITE_PUBLISH_KNOWLEDGE' },
   { name: 'quiz', variable: 'VITE_PUBLISH_KNOWLEDGE' },
   // The Circuit: the minigame the drills pay for. On its own variable rather

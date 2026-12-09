@@ -4,8 +4,6 @@ import {
   FEATURE_KNOWLEDGE_ENABLED,
   FEATURE_KNOWLEDGE_PUBLISHED,
   FEATURE_PRACTICE_ENABLED,
-  FEATURE_REVIEW_ENABLED,
-  FEATURE_REVIEW_PUBLISHED,
   FEATURE_ROADMAP_ENABLED,
   FEATURE_ROADMAP_PUBLISHED,
 } from '../lib/featureFlags'
@@ -383,11 +381,10 @@ const TOOL_SECTIONS: Section[] = [
         href: 'bounty.html',
         icon: <BountyIcon />,
         title: 'Mystery Bounty',
-        ...local(FEATURE_REVIEW_ENABLED, FEATURE_REVIEW_PUBLISHED),
         description:
           'Work out what an average bounty is worth in cash and in big blinds, and how much wider it lets you call.',
         accent: 'border-fuchsia-800/60 hover:border-fuchsia-600/80',
-        status: 'in-review',
+        status: 'done',
       },
       {
         href: 'pushfold.html',

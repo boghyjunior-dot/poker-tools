@@ -53,18 +53,21 @@ export const FEATURE_ROADMAP_ENABLED = isEnabled(import.meta.env, ROADMAP_VARIAB
 /** True once the Roadmap is set to ship, so the page can stop calling itself local. */
 export const FEATURE_ROADMAP_PUBLISHED = isPublished(import.meta.env, ROADMAP_VARIABLE)
 
-export const REVIEW_VARIABLE = 'VITE_PUBLISH_IN_REVIEW'
-
-/**
- * Mystery Bounty is still being checked, so it runs locally and stays off the
- * live site until that review is finished. The Equity Calculator and Push or
- * Fold both sat behind this flag too, and each shipped once its own review
- * closed.
+/*
+ * Three pages shared a flag here, VITE_PUBLISH_IN_REVIEW, and none do now.
+ *
+ * It was never about whether a page was finished. All three — the Equity
+ * Calculator, Push or Fold and Mystery Bounty — worked from the day they
+ * were written; what they were waiting on was somebody reading their output
+ * against something other than the reasoning that produced it. A calculator
+ * that is confidently wrong is worse than one that is missing, because the
+ * number it hands you goes into a decision at a table and nothing about the
+ * page suggests checking it.
+ *
+ * Each left as its own review closed, which is why the variable outlived two
+ * of them. With the last one out, the flag would only be a switch nobody can
+ * throw, so it is gone rather than kept for the next page that wants one.
  */
-export const FEATURE_REVIEW_ENABLED = isEnabled(import.meta.env, REVIEW_VARIABLE)
-
-/** True once the tools under review are set to ship. */
-export const FEATURE_REVIEW_PUBLISHED = isPublished(import.meta.env, REVIEW_VARIABLE)
 
 export const LAST_LONGER_VARIABLE = 'VITE_PUBLISH_LAST_LONGER'
 
@@ -147,9 +150,9 @@ export const CIRCUIT_VARIABLE = 'VITE_PUBLISH_CIRCUIT'
  * It is the first page that pays people for using the rest of the site, which
  * makes shipping it a promise about numbers: once somebody has a town and a
  * rank, the price of a dealer school cannot quietly double. The faucet also
- * reaches into tools that are themselves held back — MDF Practice runs only
- * in the dev server, and Push or Fold is still in review — so on the live
- * site there would be one drill paying until those ship.
+ * reaches into a tool that is itself held back — MDF Practice runs only in
+ * the dev server — so on the live site there would be fewer drills paying
+ * than the page implies. Push or Fold was the other one, until it shipped.
  */
 export const FEATURE_CIRCUIT_ENABLED = isEnabled(import.meta.env, CIRCUIT_VARIABLE)
 

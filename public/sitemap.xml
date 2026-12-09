@@ -28,6 +28,10 @@
     <loc>https://www.snapper.poker/pushfold.html</loc>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://www.snapper.poker/bounty.html</loc>
+    <priority>0.8</priority>
+  </url>
   <!--
     grind.html, and deliberately not the three screens behind it. Those ask
     you to sign in, so all a search engine would ever see of them is a door;
