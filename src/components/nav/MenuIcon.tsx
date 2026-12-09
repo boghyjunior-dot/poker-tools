@@ -122,6 +122,48 @@ const SHAPES: Record<IconName, React.ReactNode> = {
       <path d="M3 9h18M3 15h18M9 3v18M15 3v18" />
     </>
   ),
+  // A sealed envelope: the bounty you do not know the size of.
+  bounty: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M3 7.5 12 13l9-5.5" />
+      <path d="M12 16.5v2M12 20.5v.01" strokeOpacity="0.5" />
+    </>
+  ),
+  // All of it forward, or none of it.
+  pushfold: (
+    <>
+      <path d="M12 3v11" />
+      <path d="M8 7l4-4 4 4" />
+      <path d="M4 17h16" />
+      <path d="M7 21h10" strokeOpacity="0.45" />
+    </>
+  ),
+  // A chart on a page.
+  charts: (
+    <>
+      <rect x="4" y="3" width="16" height="18" rx="2" />
+      <path d="M8 8h8M8 12h8M8 16h4" />
+    </>
+  ),
+  // Asked back at you.
+  quiz: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9.5a2.5 2.5 0 1 1 3.1 2.4c-.6.2-1 .8-1 1.4v.5" />
+      <path d="M12 17v.01" />
+    </>
+  ),
+  // A circuit of tables.
+  circuit: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="3.5" r="1.6" />
+      <circle cx="20.5" cy="12" r="1.6" />
+      <circle cx="12" cy="20.5" r="1.6" />
+      <circle cx="3.5" cy="12" r="1.6" />
+    </>
+  ),
   // A toolbox, for the rest of the suite.
   toolbox: (
     <>
