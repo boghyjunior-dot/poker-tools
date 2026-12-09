@@ -2910,20 +2910,55 @@ export const ro: Dictionary = {
   'Starts at the rate this site carries, read {date}. That is right for recent play and wrong for a year ago, so set what you were actually charged — each converted row writes the rate it used into its note.':
     'Pornește de la cursul pe care îl are site-ul, luat pe {date}. E corect pentru ce ai jucat recent și greșit pentru acum un an, așa că pune cât ai plătit de fapt — fiecare rând convertit își scrie în notiță cursul folosit.',
   // --------------------------------- narrowing the results table down --
-  'Every room': 'Toate camerele',
-  'Buy-in from': 'Buy-in de la',
-  'Buy-in to': 'Buy-in până la',
-  'any': 'oricât',
-  'Finished': 'Final',
-  'Anywhere': 'Oriunde',
-  'Final table': 'Masă finală',
-  'In the money': 'În premii',
-  'No cash': 'Fără premiu',
-  '{total} results': 'Rezultate: {total}',
-  '{found} of {total} results': '{found} din {total} rezultate',
-  'No result matches that. Widen it, or clear the filters.':
-    'Niciun rezultat nu se potrivește. Lărgește căutarea sau șterge filtrele.',
-  'Showing {first}–{last} of {total}': 'Se afișează {first}–{last} din {total}',
-  'Previous': 'Înapoi',
-  '{page} of {pages}': '{page} din {pages}',
+  "Every room": "Toate camerele",
+  "Buy-in from": "Buy-in de la",
+  "Buy-in to": "Buy-in până la",
+  "any": "oricât",
+  "Finished": "Final",
+  "Anywhere": "Oriunde",
+  "Final table": "Masă finală",
+  "In the money": "În premii",
+  "No cash": "Fără premiu",
+  "{total} results": "Rezultate: {total}",
+  "{found} of {total} results": "{found} din {total} rezultate",
+  "No result matches that. Widen it, or clear the filters.":
+    "Niciun rezultat nu se potrivește. Lărgește căutarea sau șterge filtrele.",
+  "Showing {first}–{last} of {total}": "Se afișează {first}–{last} din {total}",
+  "Previous": "Înapoi",
+  "{page} of {pages}": "{page} din {pages}",
+  // ------------------------------------- Kelly sizing from the log itself --
+  "Quarter Kelly": "Kelly un sfert",
+  "Runners": "Jucători",
+  "Paid places %": "Locuri plătite %",
+  "All rooms": "Toate camerele",
+  "if it were one account": "dacă ar fi un singur cont",
+  "Kelly sizing from your own numbers: the roll on each account, and the {roi} ROI this log measures over {count} tournaments at a {fee} fee. Per room, because a seat has to be paid for out of the account you are sitting at.":
+    "Sizing Kelly din cifrele tale: rollul de pe fiecare cont și ROI-ul de {roi} pe care îl măsoară acest jurnal pe {count} turnee, la un fee de {fee}. Pe camere, pentru că un loc se plătește din contul la care stai.",
+  "The log records neither, so these are the one assumption here. A bigger field swings harder and Kelly answers with a smaller seat.":
+    "Jurnalul nu înregistrează niciuna dintre ele, așa că aici sunt singura presupunere. Un field mai mare are varianță mai mare, iar Kelly răspunde cu un buy-in mai mic.",
+  "This log is not showing a profit, so Kelly stakes nothing: at a negative edge every size loses money and the slowest way to lose it is not to play. That is a verdict on the sample, not on you — {count} tournaments at this ROI is still well inside a normal downswing.":
+    "Jurnalul nu arată profit, așa că Kelly nu pariază nimic: cu edge negativ orice sumă pierde bani, iar cel mai lent mod de a-i pierde este să nu joci. E un verdict despre eșantion, nu despre tine — {count} turnee la acest ROI încap încă într-un downswing normal.",
+  'Quarter Kelly is the column to read. Full Kelly is the fastest-growing seat only if that ROI is exactly right, and measured over {count} tournaments it is a range several points wide — staking the top of it is how a winning player goes broke. Past "growth stops" the roll does not compound at all, however long you play.':
+    "Coloana de citit este Kelly un sfert. Kelly întreg este buy-in-ul care crește rollul cel mai repede doar dacă acel ROI este exact, iar măsurat pe {count} turnee este un interval de câteva puncte — a paria capătul lui de sus este felul în care un jucător câștigător ajunge pe zero. Peste „creșterea se oprește” rollul nu mai compune deloc, oricât ai juca.",
+
+  // ------------------------------- what the ITM rate can and cannot judge --
+  "{n} of {known} judged · {rest} bounty": "{n} din {known} evaluate · {rest} bounty",
+  "{rest} of these were bounty events, and GG reports prize and bounty as a single figure — so there is no way to tell a cash from a pile of knockouts. They are left out of the ITM rate entirely, top and bottom, which is why it reads over {known} tournaments rather than {total}. Profit and ROI use all {total}: those are exact.":
+    "{rest} dintre acestea au fost turnee bounty, iar GG raportează premiul și bounty-ul ca o singură sumă — deci nu există nicio cale de a deosebi un cash de o grămadă de knockout-uri. Sunt scoase complet din rata ITM, de la numărător și de la numitor, de aceea se citește pe {known} turnee și nu pe {total}. Profitul și ROI-ul folosesc toate cele {total}: acelea sunt exacte.",
+  // ------------------------- the Tracker's room table and add-result form --
+  "Money by room": "Banii pe camere",
+  "Each room is its own account, and $40 on one of them will not buy a seat on another. Put what you keep in each one here; everything above is the lot added together.":
+    "Fiecare cameră este un cont separat, iar $40 pe una dintre ele nu cumpără un loc pe alta. Pune aici ce ții în fiecare; tot ce este mai sus este totalul lor adunat.",
+  "Started with": "A început cu",
+  "On the account": "În cont",
+  "Starting bankroll on {room}": "Bankroll de start pe {room}",
+  "from ${amount} across {n} rooms": "de la ${amount} pe {n} camere",
+  "Your old starting bankroll had no room attached, so it is sitting under “No room” rather than being guessed at. Move it to the rooms you actually keep it on — the total does not change.":
+    "Vechiul tău bankroll de start nu avea nicio cameră atașată, așa că stă la „Fără cameră” în loc să fie ghicit. Mută-l pe camerele pe care îl ții efectiv — totalul nu se schimbă.",
+  "More has been staked on {rooms} than was ever on the account, so money arrived there that this log does not know about — a deposit, a transfer in from another room, or results tagged with the wrong one. The combined total hides this completely.":
+    "Pe {rooms} s-a pariat mai mult decât a fost vreodată în cont, deci au ajuns acolo bani despre care acest jurnal nu știe — un depozit, un transfer din altă cameră sau rezultate etichetate cu camera greșită. Totalul combinat ascunde complet asta.",
+  "Give it a buy-in or a cash amount, so there is a result to log.":
+    "Pune un buy-in sau o sumă încasată, ca să existe un rezultat de înregistrat.",
+  "Nothing stored yet.": "Nimic salvat încă.",
+  "Bounty, cannot tell": "Bounty, nu se poate ști",
 }

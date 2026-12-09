@@ -21,6 +21,7 @@ import {
   type ResultFilter,
 } from '../../lib/trackerFilter'
 import { SiteSelect, SiteTag } from '../SiteTag'
+import { StakesPanel } from './StakesPanel'
 import { siteOptions, UNKNOWN_SITE } from '../../lib/sites'
 import { loadLibraryFromDb, saveLibraryToDb } from '../../lib/libraryStore'
 import {
@@ -107,6 +108,7 @@ function ResultFilters({
     { value: 'ft', label: t('Final table') },
     { value: 'itm', label: t('In the money') },
     { value: 'other', label: t('No cash') },
+    { value: 'unknown', label: t('Bounty, cannot tell') },
   ]
 
   return (
@@ -644,8 +646,19 @@ export function TrackerPage() {
               />
               <Stat
                 label={t('ITM')}
-                value={`${totals.itmPct.toFixed(1)}%`}
-                sub={t('{n} of {total}', { n: totals.itmCount, total: totals.count })}
+                value={totals.itmKnown > 0 ? `${totals.itmPct.toFixed(1)}%` : '—'}
+                sub={
+                  // Over the rows that can answer it, and saying so when that
+                  // is not the whole log: a bare "6.9%" over a schedule of
+                  // PKOs is a figure the room itself contradicts.
+                  totals.itmKnown === totals.count
+                    ? t('{n} of {total}', { n: totals.itmCount, total: totals.count })
+                    : t('{n} of {known} judged · {rest} bounty', {
+                        n: totals.itmCount,
+                        known: totals.itmKnown,
+                        rest: totals.count - totals.itmKnown,
+                      })
+                }
               />
               <Stat
                 label={t('Worst downswing')}
@@ -658,6 +671,19 @@ export function TrackerPage() {
                 sub={t('best ${amount}', { amount: formatMoney(Math.max(0, totals.bestResult)) })}
               />
             </div>
+
+            {totals.itmKnown < totals.count && (
+              <p className="mt-3 rounded-md border border-amber-900/60 bg-amber-950/20 p-3 text-xs text-amber-200/90">
+                {t(
+                  '{rest} of these were bounty events, and GG reports prize and bounty as a single figure — so there is no way to tell a cash from a pile of knockouts. They are left out of the ITM rate entirely, top and bottom, which is why it reads over {known} tournaments rather than {total}. Profit and ROI use all {total}: those are exact.',
+                  {
+                    rest: formatMoney(totals.count - totals.itmKnown),
+                    known: formatMoney(totals.itmKnown),
+                    total: formatMoney(totals.count),
+                  },
+                )}
+              </p>
+            )}
 
             <div className="mt-4 flex flex-wrap items-center gap-2">
               {totals.count > 0 && (
@@ -788,6 +814,8 @@ export function TrackerPage() {
               </p>
             )}
           </Panel>
+
+          <StakesPanel views={views} rolls={rolls} />
 
           {views.length >= 2 && (
             <Panel>
