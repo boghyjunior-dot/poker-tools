@@ -25,7 +25,7 @@ describe('the four categories', () => {
     ])
     expect(titles('calculators')).toEqual(['Equity Calculator', 'Bankroll', 'MTT Variance'])
     expect(titles('challenge')).toEqual(['Tournament Challenge'])
-    expect(titles('grind')).toEqual(['Schedule', 'Bankroll Tracker', 'Stats'])
+    expect(titles('grind')).toEqual(['Schedule', 'Bankroll Tracker', 'Stats', 'Ranges'])
   })
 
   it('says what each one is for, since a bare heading teaches nobody anything', () => {

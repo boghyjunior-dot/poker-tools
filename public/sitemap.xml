@@ -33,7 +33,7 @@
     <priority>0.8</priority>
   </url>
   <!--
-    grind.html, and deliberately not the three screens behind it. Those ask
+    grind.html, and deliberately not the screens behind it. Those ask
     you to sign in, so all a search engine would ever see of them is a door;
     account.html is left out for the same reason. This one is the page that
     says what they are, and it is readable by anybody.

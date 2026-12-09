@@ -180,6 +180,15 @@ function StatsIcon() {
   )
 }
 
+function RangesIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8">
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <path d="M3 9h18M3 15h18M9 3v18M15 3v18" />
+    </svg>
+  )
+}
+
 function EquityIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="w-8 h-8">
@@ -471,10 +480,10 @@ const TOOL_SECTIONS: Section[] = [
     // cards here go straight to the screens, because a schedule you open
     // every evening should not be two clicks away.
     //
-    // The only three on this page that ask you to sign in, because they are
-    // the only three with anything to keep for you.
+    // The only ones on this page that ask you to sign in, because they are
+    // the only ones with anything to keep for you.
     name: 'Grind',
-    blurb: 'Your tournament schedule, your results, and what they add up to — kept in your account.',
+    blurb: 'Your tournament schedule, your results, your ranges, and what they add up to — kept in your account.',
     tools: [
       {
         href: 'schedule.html',
@@ -500,6 +509,15 @@ const TOOL_SECTIONS: Section[] = [
         title: 'Stats',
         description:
           'The same results read sideways: which stakes you are beating, which rooms earn their hours, and how this month compares.',
+        accent: 'border-green-800/60 hover:border-green-600/80',
+        status: 'done',
+      },
+      {
+        href: 'ranges.html',
+        icon: <RangesIcon />,
+        title: 'Ranges',
+        description:
+          'Your own hand ranges, painted or typed, saved under a name and offered in every tool on the site that asks for one.',
         accent: 'border-green-800/60 hover:border-green-600/80',
         status: 'done',
       },

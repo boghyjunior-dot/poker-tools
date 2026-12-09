@@ -115,6 +115,13 @@ const SHAPES: Record<IconName, React.ReactNode> = {
   ),
   // The same results, in columns.
   stats: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />,
+  // A hand matrix: the grid a range is painted on.
+  ranges: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="2" />
+      <path d="M3 9h18M3 15h18M9 3v18M15 3v18" />
+    </>
+  ),
   // A toolbox, for the rest of the suite.
   toolbox: (
     <>

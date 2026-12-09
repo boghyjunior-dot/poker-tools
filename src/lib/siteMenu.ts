@@ -35,6 +35,7 @@ export type IconName =
   | 'schedule'
   | 'tracker'
   | 'stats'
+  | 'ranges'
   | 'toolbox'
 
 export interface MenuItem {
@@ -154,7 +155,7 @@ export const MENU: MenuCategory[] = [
   {
     id: 'grind',
     name: 'Grind',
-    blurb: 'The three tools that keep what you put in them — in your account, on every device.',
+    blurb: 'The tools that keep what you put in them — in your account, on every device.',
     items: [
       {
         href: './schedule.html',
@@ -175,6 +176,13 @@ export const MENU: MenuCategory[] = [
         title: 'Stats',
         blurb: 'The same results read sideways, by stake, room and month.',
         icon: 'stats',
+        ...SHIPPED,
+      },
+      {
+        href: './ranges.html',
+        title: 'Ranges',
+        blurb: 'Build a range, name it, and use it in every tool that asks for one.',
+        icon: 'ranges',
         ...SHIPPED,
       },
     ],
