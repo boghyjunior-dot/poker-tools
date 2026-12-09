@@ -96,6 +96,70 @@ export const ASSET_COPY: Record<string, { name: string; blurb: string; perk?: st
     blurb: 'Sell seats to the thing everyone wants to be in.',
     perk: 'Holds your form up when you have been away, per level.',
   },
+
+  // Rozvadov.
+  'border-hotel': {
+    name: 'Rooms above the card room',
+    blurb: 'Nobody drives home from a border town at four in the morning.',
+  },
+  'rake-desk': {
+    name: 'A rake desk of your own',
+    blurb: 'One table in the corner, counted by somebody you trust.',
+    perk: 'The desk keeps paying an hour longer while you are away, per level.',
+  },
+  'munich-bus': {
+    name: 'The bus from Munich',
+    blurb: 'Fill it and the game is good. Do not fill it and you drove a bus.',
+    perk: 'Pays differently every week.',
+  },
+
+  // Barcelona.
+  'beach-bar': {
+    name: 'Beach bar',
+    blurb: 'The festival ends at two. This does not.',
+  },
+  'ept-stable': {
+    name: 'A stable at the EPT',
+    blurb: 'Six players, six pieces, and one of them runs good.',
+    perk: 'Swings hard enough to notice.',
+  },
+  'hospitality-suite': {
+    name: 'Hospitality suite',
+    blurb: 'Where the players you staked tell you how unlucky they were.',
+    perk: 'Keeps your form from falling as far, per level.',
+  },
+
+  // Monte Carlo.
+  'high-roller-piece': {
+    name: 'A piece of a high roller',
+    blurb: 'Ten percent of somebody playing for more than you have.',
+    perk: 'The swingiest thing you can own.',
+  },
+  'yacht-game': {
+    name: 'The game on the boat',
+    blurb: 'No name on the door, because there is no door.',
+  },
+  'junket-desk': {
+    name: 'Junket desk',
+    blurb: 'Bring the players who do not read the structure sheet.',
+    perk: 'Runs an hour longer unattended, per level.',
+  },
+
+  // Las Vegas.
+  'series-stable': {
+    name: 'Summer stable',
+    blurb: 'Forty players, sixty events, one spreadsheet nobody enjoys.',
+    perk: 'Pays differently every week.',
+  },
+  'bracelet-book': {
+    name: 'Bracelet book',
+    blurb: 'Take the other side of everybody who fancies their chances.',
+  },
+  'the-room': {
+    name: 'The room itself',
+    blurb: 'Not a seat in the game. The game.',
+    perk: 'Holds your form up no matter how long you have been away, per level.',
+  },
 }
 
 /** 0 to 4, as the database stores it. */
