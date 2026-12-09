@@ -2989,4 +2989,7 @@ export const ro: Dictionary = {
   "Yours:": "Ale tale:",
   "Load a saved range…": "Încarcă un range salvat…",
   "Untitled range": "Range fără nume",
+  "Load a range…": "Încarcă un range…",
+  "Your ranges": "Range-urile tale",
+  "Load preset range…": "Încarcă un range predefinit…",
 }

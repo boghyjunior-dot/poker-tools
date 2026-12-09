@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { cellStatesFromText } from '../../lib/rangeFormat'
-import { SavedRangePicker } from '../SavedRangePicker'
+import { useSavedRanges } from '../../lib/useSavedRanges'
 import { EQUITY_PRESET_CATEGORIES, EQUITY_PRESET_RANGES, parsePredefinedRange } from '../../lib/predefinedRanges'
 import {
   calculateEquity,
@@ -332,10 +332,10 @@ export function EquityPage() {
             <HoleCardPicker cards={heroHand} onChange={setHeroHand} />
           ) : (
             <>
-              <div className="flex flex-wrap items-center gap-3">
-                <PresetSelect onLoad={(id) => loadPreset(id, 'hero')} />
-                <SavedRangePicker onPick={(text) => loadSavedRange(text, 'hero')} />
-              </div>
+              <PresetSelect
+                onLoad={(id) => loadPreset(id, 'hero')}
+                onLoadSaved={(text) => loadSavedRange(text, 'hero')}
+              />
               <EquityMatrix
                 cellStates={heroRange}
                 onSetWeight={(row, col, weight) =>
@@ -413,10 +413,10 @@ export function EquityPage() {
                 />
               ) : (
                 <>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <PresetSelect onLoad={(id) => loadPreset(id, 'villain')} />
-                    <SavedRangePicker onPick={(text) => loadSavedRange(text, 'villain')} />
-                  </div>
+                  <PresetSelect
+                    onLoad={(id) => loadPreset(id, 'villain')}
+                    onLoadSaved={(text) => loadSavedRange(text, 'villain')}
+                  />
                   <EquityMatrix
                     cellStates={currentVillain.range}
                     onSetWeight={(row, col, weight) =>
@@ -665,19 +665,54 @@ function ModeToggle({
   )
 }
 
-function PresetSelect({ onLoad }: { onLoad: (id: string) => void }) {
+/** Marks an option as one of the player's own, so the two cannot collide. */
+const SAVED = 'saved:'
+
+/**
+ * One list for every range this page can load: yours first, then the
+ * built-ins.
+ *
+ * Two dropdowns side by side was the obvious arrangement and the wrong one.
+ * Picking a range is a single decision — this one, out of everything
+ * available — and splitting it across two controls asks the player to know
+ * which list a range is in before they can look for it.
+ */
+function PresetSelect({
+  onLoad,
+  onLoadSaved,
+}: {
+  onLoad: (id: string) => void
+  onLoadSaved: (text: string) => void
+}) {
+  const t = useT()
+  const { ranges } = useSavedRanges()
+
   return (
     <select
       defaultValue=""
       onChange={(e) => {
-        if (e.target.value) {
-          onLoad(e.target.value)
-          e.target.value = ''
+        const value = e.target.value
+        if (value.startsWith(SAVED)) {
+          const picked = ranges.find((range) => range.id === value.slice(SAVED.length))
+          if (picked) onLoadSaved(picked.text)
+        } else if (value) {
+          onLoad(value)
         }
+        e.target.value = ''
       }}
       className="w-full rounded-md border border-slate-600 bg-slate-800 text-slate-200 text-xs px-2 py-1.5"
     >
-      <option value="">Load preset range…</option>
+      <option value="">{ranges.length > 0 ? t('Load a range…') : t('Load preset range…')}</option>
+      {/* Yours first: a range you built yourself is the one you came for. */}
+      {ranges.length > 0 && (
+        <optgroup label={t('Your ranges')}>
+          {ranges.map((range) => (
+            <option key={range.id} value={`${SAVED}${range.id}`} title={range.text}>
+              {range.name}
+            </option>
+          ))}
+        </optgroup>
+      )}
       {/* Grouped only once there is more than one kind of thing in here: an
           optgroup over a single category is a heading for a list that has
           nothing to be distinguished from. */}
