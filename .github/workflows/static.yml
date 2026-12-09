@@ -10,11 +10,23 @@ permissions:
 concurrency:
   group: "pages"
   cancel-in-progress: false
+
+# Two jobs rather than one, which is what GitHub's own Pages template does
+# and the reason is timing. With the upload and the deploy as steps of a
+# single job, deploy-pages asks the API for the artifact it has just
+# finalised — 332ms after, in one run, and 662ms in the next — and the
+# metadata is not consistent yet, so it gets "Found 0 artifact(s)" and fails
+# a build that was otherwise green. That happened on three deploys in a row
+# while githubstatus reported every system operational. The job boundary is
+# the wait: `needs` makes the runner finish and settle the first job before
+# the second starts asking questions about its artifact.
+#
+# Do not re-run a failed deploy here with `gh run rerun --failed`. There is
+# one job per concern now, so that works properly, but when both were one
+# job it re-ran the upload too and left the run with two artifacts named
+# github-pages, which deploy-pages refuses to choose between.
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -64,6 +76,14 @@ jobs:
           # something the published site has always carried is not a change to
           # make by accident.
           include-hidden-files: true
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
