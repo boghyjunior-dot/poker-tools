@@ -232,3 +232,56 @@ describe('cutting rows into pages', () => {
     expect(pageRange(0, 1, 50)).toEqual({ first: 0, last: 0 })
   })
 })
+
+describe('a bounty event has its own bucket', () => {
+  // The ITM figure above the table leaves bounty events out, because GG
+  // reports prize and bounty as one number. The filter has to agree with it:
+  // calling these rows "no cash" would put them somewhere the stat says they
+  // do not belong.
+  const bounty = (over: Partial<Entry> & { id: string }) =>
+    entry({ bounty: true, ...over })
+
+  it('does not call a bounty event a miss', () => {
+    const [view] = views([bounty({ id: 'a', bounties: 300 })])
+    expect(placeOf(view)).toBe('unknown')
+  })
+
+  it('does not call one a cash either, even with money back', () => {
+    const [view] = views([bounty({ id: 'a', bounties: 900, position: 40 })])
+    expect(placeOf(view)).not.toBe('itm')
+    expect(placeOf(view)).toBe('unknown')
+  })
+
+  it('still calls a final table a final table, which the position does say', () => {
+    const [view] = views([bounty({ id: 'a', bounties: 900, position: 3 })])
+    expect(placeOf(view)).toBe('ft')
+  })
+
+  it('keeps the four buckets covering every row exactly once', () => {
+    const rows = views([
+      entry({ id: 'ft', position: 2, cashed: 500 }),
+      entry({ id: 'cash', position: 40, cashed: 60 }),
+      entry({ id: 'bust', position: 900 }),
+      bounty({ id: 'pko', position: 120, bounties: 44 }),
+    ])
+    // Keyed by id rather than by order: buildViews sorts the log, and what
+    // is being pinned is the bucketing, not the sort.
+    const buckets = Object.fromEntries(rows.map((view) => [view.id, placeOf(view)]))
+    expect(buckets).toEqual({ ft: 'ft', cash: 'itm', bust: 'other', pko: 'unknown' })
+  })
+
+  it('filters down to just the rows that cannot be judged', () => {
+    const rows = views([
+      entry({ id: 'cash', position: 40, cashed: 60 }),
+      bounty({ id: 'pko1', bounties: 20 }),
+      bounty({ id: 'pko2', bounties: 0 }),
+    ])
+    const found = applyFilter(rows, { ...NO_FILTER, place: 'unknown' })
+    expect(found.map((view) => view.id)).toEqual(['pko1', 'pko2'])
+  })
+
+  it('leaves a row alone when nothing says it was a bounty event', () => {
+    const [view] = views([entry({ id: 'a', cashed: 60, position: 40 })])
+    expect(placeOf(view)).toBe('itm')
+  })
+})

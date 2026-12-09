@@ -356,6 +356,7 @@ export function entryFromSummary(summary: GgSummary, id: string = newEntryId()):
   return {
     id,
     tournamentId: summary.tournamentId,
+    bounty: summary.bounty,
     date: summary.date,
     name: summary.name,
     site: GG_SITE,

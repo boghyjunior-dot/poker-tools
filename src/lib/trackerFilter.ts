@@ -32,7 +32,7 @@ import type { EntryView } from './tracker'
  * sometimes, and plenty of hand-typed rows leave it out — so position is
  * never required for anything except `ft`.
  */
-export type Place = 'ft' | 'itm' | 'other'
+export type Place = 'ft' | 'itm' | 'other' | 'unknown'
 
 /** Place, plus the option of not asking. */
 export type PlaceFilter = Place | 'any'
@@ -74,10 +74,17 @@ export const NO_FILTER: ResultFilter = {
 }
 
 /** Which bucket a row falls in. Exhaustive: every row is one of the three. */
-export function placeOf(view: Pick<EntryView, 'position' | 'itm'>): Place {
+export function placeOf(view: Pick<EntryView, 'position' | 'itm' | 'itmKnown'>): Place {
   if (view.position !== undefined && view.position >= 1 && view.position <= FINAL_TABLE) {
     return 'ft'
   }
+  // A bounty event that is not at a final table cannot be sorted any further:
+  // GG reports prize and bounty as one figure, so there is no telling a small
+  // cash from a couple of knockouts. Its own bucket rather than "no cash",
+  // which would be a claim the row does not support — and would put these
+  // rows in a different place from the ITM figure above the table, which
+  // leaves them out altogether.
+  if (view.itmKnown === false) return 'unknown'
   return view.itm ? 'itm' : 'other'
 }
 

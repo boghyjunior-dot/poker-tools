@@ -194,3 +194,77 @@ describe('csv export', () => {
     expect(csv).toContain('"The ""Big"" One"')
   })
 })
+
+describe('ITM on a schedule of bounty events', () => {
+  // The log this was written against: 4,744 GG rows, 2,929 of them bounty
+  // events. The page reported 6.98% ITM and the room reported three times
+  // that, because every bounty event was being counted as a miss.
+  const bounty = (over: Partial<Entry> = {}) =>
+    make({ bounty: true, notes: 'GG import: bounty event — …', ...over })
+
+  it('leaves a bounty event out of the figure rather than calling it a miss', () => {
+    const views = buildViews([
+      make({ id: 'a', cashed: 60 }),
+      make({ id: 'b' }),
+      bounty({ id: 'c', bounties: 900, position: 1 }),
+      bounty({ id: 'd' }),
+    ])
+    const totals = summarise(views)
+
+    // Two rows can answer the question and one of them cashed.
+    expect(totals.itmKnown).toBe(2)
+    expect(totals.itmCount).toBe(1)
+    expect(totals.itmPct).toBe(50)
+    // All four still count everywhere money is counted.
+    expect(totals.count).toBe(4)
+  })
+
+  it('drops the busts with the cashes, so the rate is not biased down', () => {
+    // One bounty cash against nine bounty busts. Keeping the busts and
+    // dropping the cash would read 0% over ten rows; the honest answer is
+    // that these rows do not say.
+    const rows: Entry[] = [
+      bounty({ id: 'win', bounties: 500, position: 2 }),
+      ...Array.from({ length: 9 }, (_, i) => bounty({ id: `bust${i}` })),
+    ]
+    const totals = summarise(buildViews(rows))
+
+    expect(totals.itmKnown).toBe(0)
+    expect(totals.itmPct).toBe(0)
+    expect(totals.count).toBe(10)
+  })
+
+  it('counts a bounty event once the flag says it was not one', () => {
+    const totals = summarise(buildViews([make({ cashed: 80, bounties: 20, bounty: false })]))
+    expect(totals.itmKnown).toBe(1)
+    expect(totals.itmPct).toBe(100)
+  })
+
+  it('reads the flag off the note on rows imported before it existed', () => {
+    const [old] = parseStored([
+      {
+        id: 'x',
+        date: '2026-01-01',
+        cashed: 0,
+        bounties: 900,
+        notes: 'GG import: 1 re-entry — entry counted 2 times; bounty event — GG does not split bounty from prize money',
+      },
+    ])
+    expect(old.bounty).toBe(true)
+    expect(buildViews([old])[0].itmKnown).toBe(false)
+  })
+
+  it('leaves an ordinary row alone, flag or note', () => {
+    const [plain] = parseStored([
+      { id: 'y', date: '2026-01-01', cashed: 50, bounties: 0, notes: 'typed in by hand' },
+    ])
+    expect(plain.bounty).toBeUndefined()
+    expect(buildViews([plain])[0].itmKnown).toBe(true)
+  })
+
+  it('reports no rate at all rather than a zero when nothing can be judged', () => {
+    const totals = summarise(buildViews([bounty({ bounties: 40 })]))
+    expect(totals.itmKnown).toBe(0)
+    expect(totals.itmPct).toBe(0)
+  })
+})

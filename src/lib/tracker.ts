@@ -37,6 +37,19 @@ export interface Entry {
    * predates the importer and most of it always will.
    */
   tournamentId?: string
+  /**
+   * A bounty event, where a return cannot be split into prize and bounty.
+   *
+   * GG's summary reports one figure for what came back, so a row that won
+   * $962 off a $2.50 seat is indistinguishable, in the file, from one that
+   * collected $962 of bounties and never reached the money. The profit is
+   * exact either way; what is lost is whether it was a cash.
+   *
+   * That is why this is recorded rather than worked out later: it is the
+   * difference between a row whose ITM is false and a row whose ITM is
+   * unknown, and only the file knows which.
+   */
+  bounty?: boolean
 }
 
 export interface EntryView extends Entry {
@@ -44,7 +57,17 @@ export interface EntryView extends Entry {
   profit: number
   /** Running bankroll after this entry, oldest first. */
   balance: number
+  /** Reached the paid places. Only meaningful where `itmKnown`. */
   itm: boolean
+  /**
+   * Whether this row can answer the ITM question at all.
+   *
+   * False on a bounty event, where the one figure GG reports may or may not
+   * contain prize money. Such a row is not an ITM miss, it is a row with no
+   * answer, and counting it as a miss is what made the figure on the page
+   * disagree with the room's own.
+   */
+  itmKnown: boolean
 }
 
 export interface Totals {
@@ -56,6 +79,8 @@ export interface Totals {
   roiPct: number
   itmCount: number
   itmPct: number
+  /** Tournaments the ITM figure could be worked out from. */
+  itmKnown: number
   averageBuyIn: number
   /** Biggest peak-to-trough fall in the running balance. */
   worstDrawdown: number
@@ -98,6 +123,7 @@ export function buildViews(entries: Entry[], startingBankroll = 0): EntryView[] 
       // not a cash, and a schedule of PKOs would otherwise report an ITM near
       // half — a number that would look like a world-beater and mean nothing.
       itm: Math.max(0, entry.cashed) > 0,
+      itmKnown: entry.bounty !== true,
     }
   })
 }
@@ -110,6 +136,7 @@ const EMPTY: Totals = {
   roiPct: 0,
   itmCount: 0,
   itmPct: 0,
+  itmKnown: 0,
   averageBuyIn: 0,
   worstDrawdown: 0,
   bestResult: 0,
@@ -121,6 +148,7 @@ export function summarise(views: EntryView[]): Totals {
   let staked = 0
   let returned = 0
   let itmCount = 0
+  let itmKnown = 0
   let buyInTotal = 0
   // The roll before the first entry is itself a peak: a fall from it is a real
   // drawdown, and seeding from the first *result* would hide the opening dip.
@@ -131,7 +159,14 @@ export function summarise(views: EntryView[]): Totals {
   for (const view of views) {
     staked += view.cost
     returned += Math.max(0, view.cashed) + Math.max(0, view.bounties)
-    if (view.itm) itmCount += 1
+    // Bounty events are left out of both halves of the fraction, not just
+    // the top: they are rows with no answer, and keeping their busts while
+    // dropping their cashes would understate the rate instead of declining
+    // to state it.
+    if (view.itmKnown) {
+      itmKnown += 1
+      if (view.itm) itmCount += 1
+    }
     buyInTotal += view.buyIn
     if (view.balance > peak) peak = view.balance
     worstDrawdown = Math.max(worstDrawdown, peak - view.balance)
@@ -147,7 +182,8 @@ export function summarise(views: EntryView[]): Totals {
     profit,
     roiPct: staked > 0 ? (profit / staked) * 100 : 0,
     itmCount,
-    itmPct: (itmCount / views.length) * 100,
+    itmKnown,
+    itmPct: itmKnown > 0 ? (itmCount / itmKnown) * 100 : 0,
     averageBuyIn: buyInTotal / views.length,
     worstDrawdown,
     bestResult,
@@ -195,6 +231,26 @@ const place = (value: unknown): number | undefined => {
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : undefined
 }
 
+/**
+ * Whether a stored row was a bounty event.
+ *
+ * Imports before the flag existed left the fact in the note and nowhere else,
+ * and there are thousands of those rows: dropping them from the ITM figure
+ * only when they happen to have returned money would keep every bounty-event
+ * bust in the denominator while losing its cashes from the numerator, which
+ * biases the number down rather than leaving it unknown. So the note is read
+ * where the flag is missing. New rows carry the flag and never reach the
+ * fallback.
+ */
+function storedBounty(entry: Record<string, unknown>): boolean | undefined {
+  if (typeof entry.bounty === 'boolean') return entry.bounty
+  if (typeof entry.notes === 'string' && entry.notes.includes(BOUNTY_NOTE)) return true
+  return undefined
+}
+
+/** The wording the importer has always used for it. */
+const BOUNTY_NOTE = 'bounty event'
+
 export function parseStored(raw: unknown): Entry[] {
   if (!Array.isArray(raw)) return []
   const out: Entry[] = []
@@ -218,6 +274,7 @@ export function parseStored(raw: unknown): Entry[] {
         typeof entry.tournamentId === 'string' && entry.tournamentId
           ? entry.tournamentId
           : undefined,
+      bounty: storedBounty(entry),
     })
   }
   return out
