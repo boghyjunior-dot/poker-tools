@@ -30,7 +30,7 @@ export function PasswordGate({ children }: { children: ReactNode }) {
   const [wrong, setWrong] = useState(false)
 
   // The title is the one thing worth changing while the page is shut: a tab
-  // called "Equity Calculator" that shows a password box is confusing, and a
+  // called "Push/Fold" that shows a password box is confusing, and a
   // bookmark of it is worse.
   useEffect(() => {
     if (open || typeof document === 'undefined') return

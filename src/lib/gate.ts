@@ -1,5 +1,5 @@
 /**
- * A password in front of two of the tools on the published site.
+ * A password in front of one of the tools on the published site.
  *
  * Be clear about what this is. The site is a folder of static files with
  * nothing behind it, so there is no server to check a password and no way to
