@@ -579,16 +579,16 @@ export const ro: Dictionary = {
     "Chart nou",
   "Import JSON":
     "Importă JSON",
-  "Re-sync the charts that ship with the app, keeping any you added":
-    "Resincronizează chart-urile livrate cu aplicația, păstrându-le pe cele adăugate de tine",
-  "Restore bundled":
-    "Restaurează cele incluse",
-  "Discard every saved chart and load only the bundled set":
-    "Șterge toate chart-urile salvate și încarcă doar setul inclus",
-  "Click again to wipe":
+  "Nothing to drill yet. Build a chart in the library first.":
+    "Nimic de exersat încă. Construiește întâi un chart în bibliotecă.",
+  "Delete every chart saved in this browser":
+    "Șterge toate chart-urile salvate în acest browser",
+  "Click again to delete":
     "Apasă din nou ca să ștergi",
-  "Reset all":
-    "Resetează tot",
+  "Delete all":
+    "Șterge tot",
+  "No charts yet. Build one with New chart, or bring a file in with Import JSON.":
+    "Niciun chart încă. Construiește unul cu New chart sau adu un fișier cu Import JSON.",
   "Export JSON":
     "Exportă JSON",
   "No charts match these filters. Widen them, or add a chart.":

@@ -3,7 +3,6 @@ import { BackToMenu } from '../BackToMenu'
 import { Footer } from '../Footer'
 import { ChartLegend, ChartMatrix } from './ChartMatrix'
 import { useT } from '../../lib/i18n'
-import starterFile from '../../content/preflopCharts.json'
 import { formatRange, parseRangeString } from '../../lib/rangeParser'
 import {
   COLOR_CLASSES,
@@ -32,18 +31,24 @@ import {
   standardLayers,
 } from '../../lib/preflopCharts'
 
-const STARTER_CHARTS = parseChartFile(JSON.stringify(starterFile)).charts
-
 type Mode = 'library' | 'drill'
 
+/**
+ * Whatever this browser has saved, and nothing else.
+ *
+ * The app used to ship eight charts and fall back to them whenever storage
+ * was empty or unreadable, which made an empty library impossible: deleting
+ * the last chart brought all eight back. The library is yours now, so empty
+ * is a state it is allowed to be in, and a browser that cannot read its own
+ * storage gets the same empty page rather than somebody else's ranges.
+ */
 function loadCharts(): PreflopChart[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return STARTER_CHARTS
-    const parsed = parseChartFile(raw)
-    return parsed.charts.length > 0 ? parsed.charts : STARTER_CHARTS
+    if (!raw) return []
+    return parseChartFile(raw).charts
   } catch {
-    return STARTER_CHARTS
+    return []
   }
 }
 
@@ -186,35 +191,23 @@ export function PreflopChartsPage() {
   }
 
   /**
-   * Saved charts shadow the bundled ones, so an updated shipped chart would
-   * never appear once anything has been saved. This pulls the bundled set back
-   * in, overwriting shipped charts by id but leaving the user's own untouched.
+   * Empty the library.
+   *
+   * Nothing here is recoverable once it is gone — there is no bundle to fall
+   * back to any more and the charts live in this browser — so it takes two
+   * clicks, and Export JSON sits next to it for anybody who wants a copy
+   * first.
    */
-  const restoreBundled = () => {
-    const bundledIds = new Set(STARTER_CHARTS.map((chart) => chart.id))
-    const mine = charts.filter((chart) => !bundledIds.has(chart.id))
-    save([...STARTER_CHARTS, ...mine])
-    setImportErrors([])
-    setImportNotice(
-      `Restored ${STARTER_CHARTS.length} bundled charts` +
-        (mine.length > 0 ? ` · kept your ${mine.length}` : ''),
-    )
-  }
-
-  /**
-   * Throw away everything stored and go back to exactly the bundled set.
-   * "Restore bundled" merges, so it cannot remove a chart that has been
-   * dropped from the bundle — this can. Destructive, so it takes two clicks.
-   */
-  const resetToBundled = () => {
+  const deleteAll = () => {
     if (!resetArmed) {
       setResetArmed(true)
       return
     }
-    save([...STARTER_CHARTS])
+    const gone = charts.length
+    save([])
     setResetArmed(false)
     setImportErrors([])
-    setImportNotice(`Reset to the ${STARTER_CHARTS.length} bundled charts`)
+    setImportNotice(gone === 1 ? 'Deleted your one chart' : `Deleted all ${gone} charts`)
   }
 
   const exportCharts = () => {
@@ -310,7 +303,7 @@ export function PreflopChartsPage() {
           </Panel>
 
           {mode === 'drill' ? (
-            <DrillPanel charts={visible} />
+            <DrillPanel charts={visible} libraryEmpty={charts.length === 0} />
           ) : (
             <>
               {draft && (
@@ -343,24 +336,17 @@ export function PreflopChartsPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={restoreBundled}
-                    title={t('Re-sync the charts that ship with the app, keeping any you added')}
-                    className="rounded-md border border-slate-600 bg-slate-800 px-3 py-1.5 text-sm text-slate-200 transition-colors hover:bg-slate-700"
-                  >
-                    {t('Restore bundled')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={resetToBundled}
+                    onClick={deleteAll}
                     onBlur={() => setResetArmed(false)}
-                    title={t('Discard every saved chart and load only the bundled set')}
+                    disabled={charts.length === 0}
+                    title={t('Delete every chart saved in this browser')}
                     className={`rounded-md border px-3 py-1.5 text-sm transition-colors ${
                       resetArmed
                         ? 'border-rose-600 bg-rose-950/60 text-rose-200 hover:bg-rose-900/60'
                         : 'border-slate-600 bg-slate-800 text-slate-200 hover:bg-slate-700'
                     }`}
                   >
-                    {resetArmed ? t('Click again to wipe') : t('Reset all')}
+                    {resetArmed ? t('Click again to delete') : t('Delete all')}
                   </button>
                   <button
                     type="button"
@@ -393,7 +379,9 @@ export function PreflopChartsPage() {
 
                 {visible.length === 0 ? (
                   <p className="py-8 text-center text-sm text-slate-500">
-                    {t('No charts match these filters. Widen them, or add a chart.')}
+                    {charts.length === 0
+                      ? t('No charts yet. Build one with New chart, or bring a file in with Import JSON.')
+                      : t('No charts match these filters. Widen them, or add a chart.')}
                   </p>
                 ) : (
                   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -859,7 +847,7 @@ function LayerEditor({
   )
 }
 
-function DrillPanel({ charts }: { charts: PreflopChart[] }) {
+function DrillPanel({ charts, libraryEmpty }: { charts: PreflopChart[]; libraryEmpty: boolean }) {
   const t = useT()
   const [question, setQuestion] = useState<DrillQuestion | null>(() => nextQuestion(charts))
   const [answer, setAnswer] = useState<string | null>(null)
@@ -885,7 +873,10 @@ function DrillPanel({ charts }: { charts: PreflopChart[] }) {
     return (
       <Panel>
         <p className="py-8 text-center text-sm text-slate-500">
-          {t('No charts in scope. Widen the filters above to drill.')}
+          {/* Widening a filter cannot help somebody who has not built a chart yet. */}
+          {libraryEmpty
+            ? t('Nothing to drill yet. Build a chart in the library first.')
+            : t('No charts in scope. Widen the filters above to drill.')}
         </p>
       </Panel>
     )

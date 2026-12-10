@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import starter from '../content/preflopCharts.json'
 import {
   COLOR_CLASSES,
   FORMATS,
@@ -40,6 +39,47 @@ const chart = (layers: { label: string; tokens: string }[]): PreflopChart => ({
 const seq = (values: number[]) => {
   let i = 0
   return () => values[i++ % values.length]
+}
+
+
+/**
+ * Two charts to test the library with.
+ *
+ * These tests used to read the eight charts the app shipped. Those are gone
+ * — the library is the player's own now — and borrowing real content as a
+ * fixture was always a little wrong anyway: it tied tests about parsing and
+ * sorting to decisions about how wide to open from the hijack, so editing a
+ * range could fail a test about alphabetical order.
+ *
+ * File-shaped, `version` and all, because that is what `parseChartFile`
+ * takes and the round trip below is the thing worth checking.
+ */
+const FIXTURE_FILE = {
+  version: 1,
+  charts: [
+    {
+      id: 'fixture-btn-40-rfi',
+      position: 'BTN',
+      format: 'cEV',
+      stackBb: 40,
+      action: 'RFI',
+      layers: [
+        { id: 'fixture-btn-40-rfi-l1', label: 'Raise', color: 'red', tokens: '22+, A2s+, KTs+, QJs, AJo+' },
+      ],
+    },
+    {
+      // A mix, so the half-frequency grading has something to grade.
+      id: 'fixture-sb-25-limp',
+      position: 'SB',
+      format: 'ICM',
+      stackBb: 25,
+      action: 'Limp or raise',
+      layers: [
+        { id: 'fixture-sb-25-limp-l1', label: 'Raise (mix)', color: 'red', tokens: 'A5s', frequency: 50 },
+        { id: 'fixture-sb-25-limp-l2', label: 'Limp', color: 'green', tokens: '22+, A2s+' },
+      ],
+    },
+  ],
 }
 
 describe('resolveChart', () => {
@@ -198,14 +238,14 @@ describe('parseChartFile', () => {
   })
 
   it('survives a round trip through serializeCharts', () => {
-    const original = parseChartFile(JSON.stringify(starter)).charts
+    const original = parseChartFile(JSON.stringify(FIXTURE_FILE)).charts
     const reparsed = parseChartFile(serializeCharts(original)).charts
     expect(reparsed.map((c) => c.id)).toEqual(original.map((c) => c.id))
   })
 })
 
 describe('library ordering', () => {
-  const charts = parseChartFile(JSON.stringify(starter)).charts
+  const charts = parseChartFile(JSON.stringify(FIXTURE_FILE)).charts
 
   it('groups by model, then sorts by position and stack depth', () => {
     const seed = charts[0]
@@ -233,52 +273,14 @@ describe('library ordering', () => {
     }
   })
 
-  it('lists the distinct stack depths in play', () => {
-    expect(distinctStacks(charts)).toEqual([100])
+  it('lists the distinct stack depths in play, shallowest first', () => {
+    expect(distinctStacks(charts)).toEqual([25, 40])
   })
 })
 
-describe('bundled starter charts', () => {
-  const charts = parseChartFile(JSON.stringify(starter)).charts
-
-  it('all load with no errors', () => {
-    expect(parseChartFile(JSON.stringify(starter)).errors).toEqual([])
-    expect(charts.length).toBeGreaterThanOrEqual(8)
-  })
-
-  it('have no unreadable range tokens', () => {
-    for (const spot of charts) {
-      expect(resolveChart(spot).errors).toEqual([])
-    }
-  })
-
-  it('open wider from later positions', () => {
-    const width = (position: string) =>
-      resolveChart(charts.find((c) => c.position === position && c.action === 'RFI')!).pct
-
-    const seats = ['UTG', 'UTG+1', 'LJ', 'HJ', 'CO', 'BTN']
-    for (let i = 1; i < seats.length; i++) {
-      expect(width(seats[i - 1]), seats[i]).toBeLessThan(width(seats[i]))
-    }
-  })
-
-  it('keep every range inside the deck', () => {
-    for (const spot of charts) {
-      const resolved = resolveChart(spot)
-      expect(resolved.combos).toBeGreaterThan(0)
-      expect(resolved.combos).toBeLessThanOrEqual(TOTAL_COMBOS)
-      expect(resolved.pct).toBeLessThanOrEqual(100)
-    }
-  })
-
-  it('give every BB defend chart a 3-bet range tighter than its calling range', () => {
-    const defends = charts.filter((c) => c.position === 'BB' && c.layers.length > 1)
-    expect(defends.length).toBeGreaterThan(0)
-    for (const bb of defends) {
-      const resolved = resolveChart(bb)
-      expect(resolved.layers[0].layer.label).toBe('3-bet')
-      expect(resolved.layers[0].combos).toBeLessThan(resolved.layers[1].combos)
-    }
+describe('models', () => {
+  it('supports chip EV and ICM, and nothing else', () => {
+    expect(FORMATS).toEqual(['cEV', 'ICM'])
   })
 })
 
@@ -367,103 +369,6 @@ describe('legacy colour names', () => {
   })
 })
 
-describe('starter charts follow the colour convention', () => {
-  const charts = parseChartFile(JSON.stringify(starter)).charts
-
-  it('paints every raise red, every shove dark red and every call green', () => {
-    for (const chartItem of charts) {
-      for (const layer of chartItem.layers) {
-        const expected = suggestColor(layer.label)
-        if (expected) expect(layer.color).toBe(expected)
-      }
-    }
-  })
-
-  it('uses only colours from the convention', () => {
-    const used = new Set(charts.flatMap((c) => c.layers.map((l) => l.color)))
-    for (const color of used) expect(['red', 'darkRed', 'green']).toContain(color)
-  })
-})
-
-describe('cEV and ICM coverage', () => {
-  const charts = parseChartFile(JSON.stringify(starter)).charts
-  const SEATS = ['UTG', 'UTG+1', 'LJ', 'HJ', 'CO', 'BTN', 'SB'] as const
-  const find = (format: string, position: string, stack: number) =>
-    charts.find((c) => c.format === format && c.position === position && c.stackBb === stack)
-
-  // Only cEV at 100bb ships for now; the other depths and the ICM set are
-  // waiting on ranges, so the bundle is deliberately just these eight.
-  it('still supports both models, even though only cEV ships today', () => {
-    // ICM charts were pulled pending ranges; the model side must stay ready.
-    expect(FORMATS).toEqual(['cEV', 'ICM'])
-  })
-
-  it('ships every position once, at cEV 100bb only', () => {
-    for (const seat of [...SEATS, 'BB']) {
-      expect(find('cEV', seat, 100), seat).toBeDefined()
-    }
-    expect(charts).toHaveLength(8)
-    expect(new Set(charts.map((c) => c.format))).toEqual(new Set(['cEV']))
-    expect(new Set(charts.map((c) => c.stackBb))).toEqual(new Set([100]))
-  })
-
-  it('plays the deep small blind as a limp strategy rather than raise-or-fold', () => {
-    const sb = find('cEV', 'SB', 100)!
-    const resolved = resolveChart(sb)
-
-    expect(sb.layers.map((l) => l.label)).toEqual(['Raise', 'Raise (mix)', 'Limp'])
-    // Raising is the small slice; limping is the bulk of it.
-    expect(resolved.layers[0].combos).toBeLessThan(resolved.layers[2].combos)
-    // Only the listed offsuit junk folds, so almost every hand plays.
-    expect(resolved.pct).toBeGreaterThan(88)
-  })
-
-  it('folds exactly the listed junk hands from the deep small blind', () => {
-    const resolved = resolveChart(find('cEV', 'SB', 100)!)
-    const folded = ['93o', '92o', '83o', '82o', '73o', '72o', '63o', '62o', '52o', '42o', '32o']
-    for (const hand of folded) expect(resolved.owner.has(hand), hand).toBe(false)
-    expect(TOTAL_COMBOS - resolved.combos).toBe(folded.length * 12)
-  })
-
-  it('raises suited broadways and big suited aces from the deep small blind', () => {
-    const sb = find('cEV', 'SB', 100)!
-    for (const hand of ['AKs', 'AQs', 'AJs', 'ATs']) {
-      expect(actionFor(sb, hand), hand).toBe('Raise')
-    }
-    // Suited broadways and the wheel aces are half-frequency, so either the
-    // raise or the limp is graded correct.
-    for (const hand of ['KQs', 'KTs', 'QTs', 'JTs', 'A5s', 'A2s']) {
-      expect(acceptedAnswers(sb, hand), hand).toEqual(['Raise (mix)', 'Limp'])
-    }
-    // Offsuit broadways and the rest come along as limps, not raises.
-    expect(actionFor(sb, 'AKo')).toBe('Limp')
-    expect(actionFor(sb, '22')).toBe('Limp')
-  })
-
-  it('paints every opening range red', () => {
-    for (const seat of SEATS) {
-      expect(find('cEV', seat, 100)!.layers[0].color, seat).toBe('red')
-    }
-  })
-
-  it('gives the big blind a defence chart rather than an opening one', () => {
-    const bb = find('cEV', 'BB', 100)!
-    expect(bb.action).toContain('vs BTN')
-    expect(bb.layers.some((layer) => layer.label === 'Call')).toBe(true)
-  })
-
-  it('parses every range in the library without error', () => {
-    for (const chartItem of charts) {
-      expect(resolveChart(chartItem).errors, chartItem.id).toEqual([])
-    }
-  })
-
-  it('gives every chart a unique id', () => {
-    const ids = charts.map((c) => c.id)
-    expect(new Set(ids).size).toBe(ids.length)
-  })
-})
-
 describe('mixed frequencies', () => {
   const mixedChart = (): PreflopChart => ({
     id: 'mix',
@@ -532,12 +437,14 @@ describe('mixed frequencies', () => {
     expect(withFreq(50)).toBe(50)
   })
 
-  it('gives the bundled small blind a half-frequency bluff layer', () => {
-    const charts = parseChartFile(JSON.stringify(starter)).charts
-    const sb = charts.find((c) => c.format === 'cEV' && c.position === 'SB' && c.stackBb === 100)!
+  it('accepts either answer for a hand in a half-frequency layer', () => {
+    const charts = parseChartFile(JSON.stringify(FIXTURE_FILE)).charts
+    const sb = charts.find((c) => c.position === 'SB')!
     const bluff = sb.layers.find((l) => l.label === 'Raise (mix)')!
     expect(bluff.frequency).toBe(50)
     // A wheel ace can be raised or limped; both are graded correct.
     expect(acceptedAnswers(sb, 'A5s')).toEqual(['Raise (mix)', 'Limp'])
+    // A hand only the full-frequency layer claims has one answer.
+    expect(acceptedAnswers(sb, '77')).toEqual(['Limp'])
   })
 })
