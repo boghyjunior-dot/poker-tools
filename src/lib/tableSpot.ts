@@ -250,12 +250,17 @@ export function moveHero(seats: readonly Seat[], step: number): Seat[] {
   const hero = seats[from]
   const sitting = seats[to]
 
-  // The seat keeps its position and loses its action; the player is what
-  // changes hands.
+  // The chips belong to the seat, not to whoever is sitting in it.
+  //
+  // Moving hero round the table asks the same question from somewhere else,
+  // and the stacks and bounties are the question: a button that is short and
+  // a big blind that covers is the spot being studied, so dragging those
+  // numbers round with hero rewrote the table every time you stepped. What
+  // changes seats is the player — hero's cards, a villain's range, and the
+  // badge saying which is which. The seat keeps its position, its stack, its
+  // bounty, and loses its action.
   const settle = (seat: Seat, player: Seat, isHero: boolean): Seat => ({
     ...seat,
-    stack: player.stack,
-    bountyAmount: player.bountyAmount,
     hand: player.hand ?? null,
     range: player.range,
     isHero,

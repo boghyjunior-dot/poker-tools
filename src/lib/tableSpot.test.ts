@@ -876,19 +876,33 @@ describe('moving hero round the table', () => {
     expect(heroOf(moveHero(moveHero(seats, -1), 1)).position).toBe('BB')
   })
 
-  it('takes hero’s stack with them, which is the whole point', () => {
-    const moved = moveHero(lineup(), 1)
-    expect(heroOf(moved).stack).toBe(25_000)
+  it('leaves the chips in the seat, so hero inherits what the seat had', () => {
+    const before = lineup()
+    const lj = before[0]
+    const moved = moveHero(before, 1)
+    // Hero walked into LJ's seat and plays LJ's stack, not the 25k they
+    // brought from the big blind. The table is the spot; hero only moves
+    // round it.
+    expect(heroOf(moved).stack).toBe(lj.stack)
+    expect(heroOf(moved).bountyAmount).toBe(lj.bountyAmount)
   })
 
-  it('gives the seat hero left to the player who was there, with their chips', () => {
+  it('leaves the seat hero came from holding its own chips', () => {
     const before = lineup()
-    const displaced = before[0]
+    const bbBefore = before[before.length - 1]
     const moved = moveHero(before, 1)
     const bb = moved[moved.length - 1]
     expect(bb.isHero).toBe(false)
-    expect(bb.stack).toBe(displaced.stack)
-    expect(bb.bountyAmount).toBe(displaced.bountyAmount)
+    expect(bb.stack).toBe(bbBefore.stack)
+    expect(bb.bountyAmount).toBe(bbBefore.bountyAmount)
+  })
+
+  it('moves nobody’s chips, wherever hero steps', () => {
+    const before = lineup()
+    const chips = (seats: Seat[]) => seats.map((seat) => [seat.stack, seat.bountyAmount])
+    for (const step of [1, -1, 3, -4]) {
+      expect(chips(moveHero(before, step)), `step ${step}`).toEqual(chips(before))
+    }
   })
 
   it('leaves every other seat exactly as it was', () => {
