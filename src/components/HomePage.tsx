@@ -432,7 +432,6 @@ const TOOL_SECTIONS: Section[] = [
         href: 'charts.html',
         icon: <ChartsIcon />,
         title: 'Preflop Charts',
-        ...local(FEATURE_KNOWLEDGE_ENABLED, FEATURE_KNOWLEDGE_PUBLISHED),
         description:
           'MTT ranges by position and stack depth, typed in as strings — then drill yourself on them hand by hand.',
         accent: 'border-teal-800/60 hover:border-teal-600/80',

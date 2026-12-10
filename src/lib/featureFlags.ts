@@ -115,10 +115,18 @@ export const FEATURE_CUTOFF_PUBLISHED = isPublished(import.meta.env, CUTOFF_VARI
 
 export const KNOWLEDGE_VARIABLE = 'VITE_PUBLISH_KNOWLEDGE'
 
-/** Preflop Charts and Quiz Me ship together, so they share one variable. */
+/*
+ * This held Preflop Charts as well, and holds only Quiz Me now.
+ *
+ * They shared it because they were written together, which is a reason for
+ * one commit and not for one switch. The charts are a reference you read and
+ * now build yourself; the quiz is a drill that marks you and pays EV for
+ * being right, and that second thing is the one still worth a look before it
+ * is on the live site.
+ */
 export const FEATURE_KNOWLEDGE_ENABLED = isEnabled(import.meta.env, KNOWLEDGE_VARIABLE)
 
-/** True once the knowledge tools are set to ship. */
+/** True once Quiz Me is set to ship. */
 export const FEATURE_KNOWLEDGE_PUBLISHED = isPublished(import.meta.env, KNOWLEDGE_VARIABLE)
 
 /*

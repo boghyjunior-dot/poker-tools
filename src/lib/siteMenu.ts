@@ -201,7 +201,7 @@ export const MENU: MenuCategory[] = [
         title: 'Preflop Charts',
         blurb: 'What to open, call and shove from every seat, at every stack.',
         icon: 'charts',
-        ...local(FEATURE_KNOWLEDGE_ENABLED, FEATURE_KNOWLEDGE_PUBLISHED),
+        ...SHIPPED,
       },
       {
         href: './quiz.html',

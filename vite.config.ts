@@ -55,6 +55,13 @@ const PAGES = [
   // read by pages outside Grind — every range picker on the site offers what
   // is saved here. See supabase/migrations/0007_ranges.sql.
   'ranges',
+  // Preflop Charts: held back behind VITE_PUBLISH_KNOWLEDGE, which it shared
+  // with Quiz Me. It ships on its own now and the variable is Quiz Me's
+  // alone — the two went behind one flag because they were written together,
+  // not because either needs the other. Listed in public/sitemap.xml by
+  // hand, as every page in this list must be: the build only adds a page to
+  // the sitemap when it is published out of LOCAL_ONLY below.
+  'charts',
   // Always built, but inert without VITE_SUPABASE_URL and
   // VITE_SUPABASE_ANON_KEY, and never listed in the sitemap: see account.html.
   'account',
@@ -69,7 +76,6 @@ const PAGES = [
  */
 const LOCAL_ONLY: { name: string; variable: string; unlisted?: boolean }[] = [
   { name: 'roadmap', variable: 'VITE_PUBLISH_ROADMAP' },
-  { name: 'charts', variable: 'VITE_PUBLISH_KNOWLEDGE' },
   { name: 'quiz', variable: 'VITE_PUBLISH_KNOWLEDGE' },
   // The Circuit: the minigame the drills pay for. On its own variable rather
   // than sharing one, because it is the only page that owes anybody money.
