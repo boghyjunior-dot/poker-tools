@@ -14,10 +14,11 @@
  * is somewhere to put it that is yours rather than the laptop's, and that
  * needs to know who you are.
  *
- * Which is not the same as a gate for its own sake. The page under this says
- * what it is and what it would keep, and `PasswordGate` — the other door on
- * this site — exists to withhold a tool. This one exists to be able to give
- * something back.
+ * Which is not the same as a gate for its own sake. This site used to have
+ * one of those — a password in front of a few of the tools, to withhold
+ * them — and it is gone. This door is the only one left, and it is here to
+ * be able to give something back rather than to keep anybody out: the page
+ * under it says what it is and what it would keep.
  *
  * It renders nothing of the page until the question is settled, because a
  * Grind screen's first act is to read a list and its second is to save one:

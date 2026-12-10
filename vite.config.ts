@@ -31,7 +31,7 @@ const PAGES = [
   'calculator',
   // Push or Fold: held back behind VITE_PUBLISH_IN_REVIEW while its EV
   // numbers were being checked against a solver. That review closed, so it
-  // ships like the Equity Calculator did before it, password gate and all.
+  // ships like the Equity Calculator does — openly, to anyone who finds it.
   'pushfold',
   // Mystery Bounty: the last page on VITE_PUBLISH_IN_REVIEW, and the reason
   // that variable no longer exists. It was held back while its numbers were
