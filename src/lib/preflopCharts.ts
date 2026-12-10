@@ -11,7 +11,7 @@
  */
 
 import { ALL_CELLS } from './matrix'
-import { parseRangeString } from './rangeParser'
+import { formatRange, parseRangeString } from './rangeParser'
 import { RANKS } from '../types/poker'
 
 export const POSITIONS = ['UTG', 'UTG+1', 'LJ', 'HJ', 'CO', 'BTN', 'SB', 'BB'] as const
@@ -186,6 +186,52 @@ export function resolveChart(chart: PreflopChart): ResolvedChart {
 
   const combos = layers.reduce((sum, layer) => sum + layer.combos, 0)
   return { layers, owner, combos, pct: (combos / TOTAL_COMBOS) * 100, errors }
+}
+
+/**
+ * The three lines the house colours exist for, in the order they beat each
+ * other. Strongest first, so that if somebody types overlapping ranges into
+ * them the shove wins over the raise and the raise over the call, which is
+ * the way the spot actually plays.
+ */
+export function standardLayers(): ChartLayer[] {
+  return [
+    { id: createId('layer'), label: 'All in', color: 'darkRed', tokens: '' },
+    { id: createId('layer'), label: 'Raise', color: 'red', tokens: '' },
+    { id: createId('layer'), label: 'Call', color: 'green', tokens: '' },
+  ]
+}
+
+/**
+ * Put one hand into one layer, or take it out of the chart when `layerId` is
+ * null.
+ *
+ * Exclusive, and that is the whole point of it. Layers resolve first-wins,
+ * so adding AKo to "Call" while "Raise" still lists it would resolve as a
+ * raise: the cell would not change colour and the click would look broken.
+ * Every other layer gives the hand up.
+ *
+ * Only a layer whose hands actually changed is rewritten, and it is
+ * rewritten as canonical shorthand. Painting is a deliberate act on the
+ * grid, so a layer the stroke touches coming back tidy is fair; a layer it
+ * never reaches keeps whatever was typed into it, exactly.
+ */
+export function paintHand(
+  chart: PreflopChart,
+  handLabel: string,
+  layerId: string | null,
+): PreflopChart {
+  return {
+    ...chart,
+    layers: chart.layers.map((layer) => {
+      const labels = new Set(parseRangeString(layer.tokens).labels)
+      const wanted = layer.id === layerId
+      if (labels.has(handLabel) === wanted) return layer
+      if (wanted) labels.add(handLabel)
+      else labels.delete(handLabel)
+      return { ...layer, tokens: formatRange(labels) }
+    }),
+  }
 }
 
 /** The action a chart prescribes for one hand. */

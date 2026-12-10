@@ -30,6 +30,8 @@ import {
   type LayerColor,
   type Position,
   type PreflopChart,
+  paintHand,
+  standardLayers,
 } from '../../lib/preflopCharts'
 
 const STARTER_CHARTS = parseChartFile(JSON.stringify(starterFile)).charts
@@ -118,7 +120,7 @@ const blankChart = (): PreflopChart => ({
   format: 'cEV',
   stackBb: 40,
   action: 'RFI',
-  layers: [{ id: createId('layer'), label: 'Open', color: 'red', tokens: '' }],
+  layers: standardLayers(),
 })
 
 export function PreflopChartsPage() {
@@ -322,6 +324,9 @@ export function PreflopChartsPage() {
                 <ChartEditor
                   draft={draft}
                   onChange={setDraft}
+                  onPaint={(update) => {
+                    setDraft((current) => (current === null ? null : update(current)))
+                  }}
                   onSave={commitDraft}
                   onCancel={() => setDraft(null)}
                 />
@@ -517,11 +522,23 @@ function ChartCard({
 function ChartEditor({
   draft,
   onChange,
+  onPaint,
   onSave,
   onCancel,
 }: {
   draft: PreflopChart
   onChange: (chart: PreflopChart) => void
+  /**
+   * Apply one stroke to whatever the draft is by then, rather than to the
+   * draft this render closed over.
+   *
+   * A drag fires a paint per cell, and several of those can land before
+   * React has re-rendered. Computed from the captured `draft`, each one
+   * would start from the same chart and the last to arrive would win, so a
+   * four-cell stroke painted one cell — which is exactly what it did before
+   * this took an updater.
+   */
+  onPaint: (update: (current: PreflopChart) => PreflopChart) => void
   onSave: () => void
   onCancel: () => void
 }) {
@@ -529,6 +546,17 @@ function ChartEditor({
   const resolved = useMemo(() => resolveChart(draft), [draft])
   // Layers whose colour the user picked by hand — naming them stops re-colouring.
   const [pinnedColors, setPinnedColors] = useState<Set<string>>(new Set())
+
+  /**
+   * Which layer the grid paints into, or null for the eraser.
+   *
+   * Held by id rather than by index so that removing a layer cannot quietly
+   * re-point the brush at a different one. If the layer it names goes away,
+   * `brush` below falls back to the first.
+   */
+  const [brushId, setBrushId] = useState<string | null>(draft.layers[0]?.id ?? null)
+  const [erasing, setErasing] = useState(false)
+  const brush = draft.layers.find((layer) => layer.id === brushId) ?? draft.layers[0]
 
   const setLayer = (index: number, patch: Partial<ChartLayer>) => {
     onChange({
@@ -699,7 +727,58 @@ function ChartEditor({
         </div>
 
         <div className="flex flex-col gap-2">
-          <ChartMatrix chart={draft} />
+          {/*
+            Paint the spot rather than spell it. The buttons are the chart's
+            own layers, so the colours on the palette are the colours on the
+            grid — there is no second list of actions to keep in step.
+          */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {draft.layers.map((layer) => {
+              const active = !erasing && layer.id === brush?.id
+              return (
+                <button
+                  key={layer.id}
+                  type="button"
+                  onClick={() => {
+                    setErasing(false)
+                    setBrushId(layer.id)
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] transition-colors ${
+                    active
+                      ? 'border-slate-400 bg-slate-800 text-white'
+                      : 'border-slate-700 text-slate-400 hover:bg-slate-800/60'
+                  }`}
+                >
+                  <span className={`h-3 w-3 rounded-sm ${COLOR_CLASSES[layer.color].swatch}`} />
+                  {layer.label.trim() || t('Unnamed')}
+                </button>
+              )
+            })}
+            <button
+              type="button"
+              onClick={() => {
+                setErasing(true)
+              }}
+              className={`rounded-md border px-2 py-1 text-[11px] transition-colors ${
+                erasing
+                  ? 'border-slate-400 bg-slate-800 text-white'
+                  : 'border-slate-700 text-slate-400 hover:bg-slate-800/60'
+              }`}
+            >
+              {t('Erase')}
+            </button>
+          </div>
+
+          <ChartMatrix
+            chart={draft}
+            onPaint={(label) => {
+              const target = erasing ? null : (brush?.id ?? null)
+              onPaint((current) => paintHand(current, label, target))
+            }}
+          />
+          <p className="text-[11px] text-slate-500">
+            {t('Click or drag the grid to paint. A hand belongs to one colour at a time.')}
+          </p>
           <ChartLegend chart={draft} />
         </div>
       </div>
