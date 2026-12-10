@@ -876,40 +876,72 @@ describe('moving hero round the table', () => {
     expect(heroOf(moveHero(moveHero(seats, -1), 1)).position).toBe('BB')
   })
 
-  it('leaves the chips in the seat, so hero inherits what the seat had', () => {
-    const before = lineup()
-    const lj = before[0]
-    const moved = moveHero(before, 1)
-    // Hero walked into LJ's seat and plays LJ's stack, not the 25k they
-    // brought from the big blind. The table is the spot; hero only moves
-    // round it.
-    expect(heroOf(moved).stack).toBe(lj.stack)
-    expect(heroOf(moved).bountyAmount).toBe(lj.bountyAmount)
+  it('keeps hero on their own chips, which is the whole point', () => {
+    const moved = moveHero(lineup(), 1)
+    expect(heroOf(moved).stack).toBe(25_000)
   })
 
-  it('leaves the seat hero came from holding its own chips', () => {
+  /**
+   * The one that matters, and the one the swap got wrong.
+   *
+   * The table draws hero at the bottom and everybody else at a fixed offset
+   * from them, so a seat's place on the felt is its distance from hero. If
+   * every player shifts by the same step hero did, every distance is
+   * unchanged and nothing appears to move: the chips and bounties sit still
+   * and the positions slide round under them. A swap broke this by moving
+   * two players and not the other four.
+   */
+  it('leaves every stack where it sits on the felt', () => {
     const before = lineup()
-    const bbBefore = before[before.length - 1]
-    const moved = moveHero(before, 1)
-    const bb = moved[moved.length - 1]
-    expect(bb.isHero).toBe(false)
-    expect(bb.stack).toBe(bbBefore.stack)
-    expect(bb.bountyAmount).toBe(bbBefore.bountyAmount)
-  })
-
-  it('moves nobody’s chips, wherever hero steps', () => {
-    const before = lineup()
-    const chips = (seats: Seat[]) => seats.map((seat) => [seat.stack, seat.bountyAmount])
+    const place = (seats: Seat[]) => {
+      const hero = seats.findIndex((seat) => seat.isHero)
+      return seats
+        .map((seat, index) => ({
+          seat: (index - hero + seats.length) % seats.length,
+          chips: [seat.stack, seat.bountyAmount],
+        }))
+        .sort((a, b) => a.seat - b.seat)
+    }
+    const start = place(before)
     for (const step of [1, -1, 3, -4]) {
-      expect(chips(moveHero(before, step)), `step ${step}`).toEqual(chips(before))
+      expect(place(moveHero(before, step)), `step ${step}`).toEqual(start)
     }
   })
 
-  it('leaves every other seat exactly as it was', () => {
+  it('gives every player a new position, not a new chair', () => {
     const before = lineup()
     const moved = moveHero(before, 1)
-    // Only the two seats that swapped players may differ.
-    for (let i = 1; i < before.length - 1; i++) expect(moved[i]).toEqual(before[i])
+    // Each position now holds the player who was one seat behind it, so the
+    // stacks read round the table in the same order, starting a seat later.
+    for (let i = 0; i < before.length; i++) {
+      const player = before[(i - 1 + before.length) % before.length]
+      expect(moved[i].stack, moved[i].position).toBe(player.stack)
+      expect(moved[i].bountyAmount, moved[i].position).toBe(player.bountyAmount)
+    }
+  })
+
+  it('keeps the villains’ actions with their positions', () => {
+    const before = lineup().map((seat, index) =>
+      index === 3 ? { ...seat, action: 'raise' as const, acted: true } : seat,
+    )
+    const moved = moveHero(before, 1)
+    // The button was opening before the step and is still opening after it.
+    expect(moved[3].action).toBe('raise')
+    expect(moved[3].position).toBe(before[3].position)
+  })
+
+  it('never lets hero inherit or leave behind an open', () => {
+    const before = lineup().map((seat, index) =>
+      index === 0 ? { ...seat, action: 'raise' as const, acted: true } : seat,
+    )
+    // Hero steps from the big blind onto the seat that was raising.
+    const moved = moveHero(before, 1)
+    expect(moved[0].isHero).toBe(true)
+    expect(moved[0].action).toBe('fold')
+    expect(moved[0].acted).toBe(false)
+    const vacated = moved[moved.length - 1]
+    expect(vacated.isHero).toBe(false)
+    expect(vacated.action).toBe('fold')
   })
 
   it('creates and loses no chips', () => {

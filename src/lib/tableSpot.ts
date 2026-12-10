@@ -246,33 +246,44 @@ export function moveHero(seats: readonly Seat[], step: number): Seat[] {
   const shift = Math.trunc(step) % seats.length
   if (shift === 0) return [...seats]
 
-  const to = (from + shift + seats.length) % seats.length
-  const hero = seats[from]
-  const sitting = seats[to]
+  const count = seats.length
+  const to = (from + shift + count) % count
 
-  // The chips belong to the seat, not to whoever is sitting in it.
+  // Nobody changes chairs: the button moves.
   //
-  // Moving hero round the table asks the same question from somewhere else,
-  // and the stacks and bounties are the question: a button that is short and
-  // a big blind that covers is the spot being studied, so dragging those
-  // numbers round with hero rewrote the table every time you stepped. What
-  // changes seats is the player — hero's cards, a villain's range, and the
-  // badge saying which is which. The seat keeps its position, its stack, its
-  // bounty, and loses its action.
-  const settle = (seat: Seat, player: Seat, isHero: boolean): Seat => ({
-    ...seat,
-    hand: player.hand ?? null,
-    range: player.range,
-    isHero,
-    action: 'fold' as const,
-    committed: null,
-    acted: false,
-  })
-
+  // This used to swap hero with whoever sat in the destination, which is two
+  // players standing up and trading places. It moved chips across the felt —
+  // the twenty-five thousand you had put in the big blind turned up on the
+  // button — and because the table draws hero at the bottom, the swap also
+  // spun every other card to a new spot on screen. Stepping one seat
+  // redrew the whole table.
+  //
+  // A real table does not work that way. Everybody keeps their chair, their
+  // chips and their bounty, and the button goes round, which gives everyone
+  // a new position. So every player shifts by the same step: hero lands on
+  // `to` still holding their own stack, and because the rotation moves the
+  // hero anchor by exactly that step too, every card stays exactly where it
+  // was on the felt. Only the position over each one changes.
+  //
+  // The action stays with the position rather than the player. "Button opens
+  // and it is on me" is the spot being studied, and it should survive hero
+  // walking round to ask it from one seat later.
   return seats.map((seat, index) => {
-    if (index === to) return settle(seat, hero, true)
-    if (index === from) return settle(seat, sitting, false)
-    return seat
+    const player = seats[(index - shift + count) % count]
+    const moved: Seat = {
+      ...seat,
+      stack: player.stack,
+      bountyAmount: player.bountyAmount,
+      hand: player.hand ?? null,
+      range: player.range,
+      isHero: index === to,
+    }
+    // The seat hero leaves and the seat hero takes both start clean: hero
+    // never carries a villain's open, and never leaves one behind.
+    if (index === to || index === from) {
+      return { ...moved, action: 'fold' as const, committed: null, acted: false }
+    }
+    return moved
   })
 }
 
