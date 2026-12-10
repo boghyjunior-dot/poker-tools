@@ -181,7 +181,13 @@ export const MENU: MenuCategory[] = [
   {
     id: 'knowledge',
     name: 'Knowledge',
-    blurb: 'Learn the spots, test yourself on them, and get paid for the hours.',
+    // Says what the category is about rather than listing what it does,
+    // because what it does changes with the build. Everything here but the
+    // Circuit is held back from the live site, where this blurb therefore
+    // sits above Ranges on its own — and the old wording promised a test to
+    // take and hours to get paid for, neither of which is there. A subject
+    // is true whether one tool is showing or four.
+    blurb: 'Which hands to play, and from where.',
     items: [
       {
         href: './ranges.html',
